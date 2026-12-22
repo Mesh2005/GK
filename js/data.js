@@ -39,18 +39,19 @@ const PAGES = [
 
 /* Home page slideshow: the headline word, the picture and which part of it to keep in view */
 const SLIDES = [
-  { job: "nurse", image: "assets/img/nurse.jpg", focus: "8%" },
-  { job: "developer", image: "assets/img/it.jpg", focus: "25%" },
-  { job: "manager", image: "assets/img/business.jpg", focus: "10%" },
-  { job: "teacher", image: "assets/img/childhood.jpg", focus: "22%" }
+  { job: "nurse", image: "assets/img/nurse.jpg", focus: "46% 8%" },
+  { job: "developer", image: "assets/img/it.jpg", focus: "42% 25%" },
+  { job: "manager", image: "assets/img/business.jpg", focus: "36% 10%" },
+  { job: "teacher", image: "assets/img/childhood.jpg", focus: "27% 22%" }
 ];
 
-/* Home page course cards: a name from COURSES, a photo and a 3D object */
+/* Home page course names: a name from COURSES and a photo */
 const SHOWN = [
-  { name: "B.Sc. Nursing", photo: "uniform", object: "nursing" },
-  { name: "Higher National Diploma in IT / Computing", photo: "code-desk", object: "it" },
-  { name: "Higher National Diploma in Business", photo: "office", object: "business" },
-  { name: "NVQ Level 2 Certificate in Early Childhood Education", photo: "draw", object: "childhood" }
+  { name: "B.Sc. Nursing", photo: "uniform" },
+  { name: "Higher National Diploma in IT / Computing", photo: "code-desk" },
+  { name: "Higher National Diploma in Business", photo: "office" },
+  { name: "NVQ Level 2 Certificate in Early Childhood Education", photo: "draw" },
+  { name: "MBA Marketing", photo: "meeting" }
 ];
 
 const LESSONS = [

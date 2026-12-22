@@ -13,7 +13,6 @@ const pic = (src, sizes, extra = 'loading="lazy"') => {
   return `src="${src}" ${list ? `srcset="${list.map(([w, real]) => `assets/img/${name}-${w}.webp ${real}w`).join(", ")}" sizes="${sizes}"` : ""} decoding="async" ${extra}`;
 };
 const photo = (src, sizes, extra = 'loading="lazy"') => `<img ${pic(src, sizes, extra)} alt="">`;
-const object = (name, sizes) => `<img src="assets/3d/${name}-600.webp" srcset="assets/3d/${name}-600.webp 600w, assets/3d/${name}-1200.webp 1200w" sizes="${sizes}" alt="" loading="lazy" decoding="async">`;
 
 /* Saved courses: kept in this browser only */
 const keyOf = c => `${c.name}|${c.place}|${c.university || ""}`;
@@ -38,7 +37,7 @@ const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5
 const slug = p => p.page.replace(".html", "");
 const link = p => `<a href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}${p.inside ? ' class="in"' : p.name === "Apply" ? ' class="btn"' : ""}><img src="assets/pages/${slug(p)}-s.webp" alt="" loading="lazy" decoding="async" width="390" height="488"><span>${p.name}</span></a>`;
 const firstIn = PAGES.findIndex(p => p.inside);
-$("#header").innerHTML = `<a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "10rem", "")} alt="The Pacific Kalvin Academy, home"></a>
+$("#header").innerHTML = `<a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "12rem", "")} alt="The Pacific Kalvin Academy, home"></a>
   <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu" aria-label="Main">${PAGES.map((p, i) => (i === firstIn ? "<p>Study Abroad</p>" : "") + link(p)).join("")}
   <a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${SITE.phone}</a></nav>`;
@@ -110,7 +109,7 @@ $("#footer").innerHTML = `<img ${pic("assets/img/crest.png", "8rem")} alt="">
   <div class="talk"><a href="${SITE.phoneLink}">${SITE.phone}</a><br>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</div>
   <p>The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
 if (!["contact.html", "apply.html"].includes(page)) {
-  document.body.insertAdjacentHTML("beforeend", `<a class="btn wa" href="${waLink("Hello, I would like to ask about a course.")}" target="_blank" rel="noopener">Chat on WhatsApp</a>`);
+  document.body.insertAdjacentHTML("beforeend", `<a class="btn wa away" href="${waLink("Hello, I would like to ask about a course.")}" target="_blank" rel="noopener">Chat on WhatsApp</a>`);
   /* it waits until the opening has been read, and steps aside for the footer */
   const wa = $(".wa"), place = () => wa.classList.toggle("away", scrollY < innerHeight * .6 || $("#footer").getBoundingClientRect().top < innerHeight);
   addEventListener("scroll", place, { passive: true });
@@ -119,15 +118,33 @@ if (!["contact.html", "apply.html"].includes(page)) {
 
 /* Home */
 const find = name => `courses.html?find=${encodeURIComponent(name)}`;
-if ($("#courses")) $("#courses").innerHTML = SHOWN.map(c => `<a class="course shot" href="${find(c.name)}"><img src="assets/img/${c.photo}-900.webp" srcset="assets/img/${c.photo}-500.webp 500w, assets/img/${c.photo}-900.webp 900w" sizes="(max-width:1249px) 48vw, 25vw" alt="" loading="lazy" decoding="async">${object(c.object, "(max-width:1249px) 35vw, 17vw")}<h3>${c.name}</h3></a>`).join("");
+if ($("#courses")) {
+  /* pointing at a name shows its photo in the arch */
+  const shot = (c, sizes) => `<img src="assets/img/${c.photo}-900.webp" srcset="assets/img/${c.photo}-500.webp 500w, assets/img/${c.photo}-900.webp 900w" sizes="${sizes}" alt="" loading="lazy" decoding="async">`;
+  $("#pick-photo").innerHTML = SHOWN.map(c => shot(c, "(max-width:960px) 1px, 32vw")).join("");
+  $("#courses").innerHTML = SHOWN.map(c => `<a href="${find(c.name)}">${shot(c, "5rem")}<span>${c.name}</span></a>`).join("");
+  const pics = $$("#pick-photo img"), names = $$("#courses a"), on = i => pics.forEach((x, k) => x.classList.toggle("on", k === i));
+  names.forEach((x, i) => { x.onpointerenter = x.onfocus = () => on(i); });
+  on(0);
+}
 if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:960px) 50vw, 25vw")}<h3>${c.name}</h3></a>`).join("");
 $$(".total").forEach(x => { x.textContent = COURSES.length; });
 if ($("#screen")) {
-  /* slideshow on the laptop screen; the headline follows it */
-{const s=$("#screen"),n=$("#dots"),role=$("#role");s.innerHTML=SLIDES.map((c,i)=>photo(c.image,"(max-width:960px) 60vw, 34vw",`style="--p:50% ${c.focus}" ${i?'fetchpriority="low"':""}`)).join("");n.innerHTML=SLIDES.map(c=>`<button aria-label="Show ${c.job}"><i></i></button>`).join("")+'<button class="hold" aria-label="Pause slideshow"></button>';
- const im=$$("img",s),bs=$$("button:not(.hold)",n),h=$(".hold",n);let now=0,play=!calm,left=0;
- const show=i=>{now=i%im.length;left=0;im.forEach((x,k)=>x.classList.toggle("on",k==now));bs.forEach((x,k)=>x.setAttribute("aria-pressed",k==now));role.innerHTML=`<b>${SLIDES[now].job}</b><svg viewBox="0 0 200 20" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M3 14C50 3 130 2 197 11"/></svg>`};
- bs.forEach((b,i)=>b.onclick=()=>show(i));const lab=()=>{h.classList.toggle("off",!play);h.setAttribute("aria-label",play?"Pause slideshow":"Play slideshow")};h.onclick=()=>{play=!play;lab()};show(0);lab();setInterval(()=>{if(play&&!document.hidden&&scrollY<innerHeight&&(left+=250)>=4500)show(now+1)},250)}
+  /* four arches: one at a time opens wide, and the headline follows it */
+  const box = $("#screen"), role = $("#role"), hold = $(".hold");
+  box.innerHTML = SLIDES.map((c, i) => `<button class="bay" aria-label="Show ${c.job}">${photo(c.image, "(max-width:960px) 70vw, 45vw", `style="object-position:${c.focus}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}`)}</button>`).join("");
+  const bays = $$(".bay", box);
+  let now = 0, play = !calm, spent = 0;
+  const show = i => {
+    now = i % bays.length; spent = 0;
+    bays.forEach((x, k) => { x.classList.toggle("on", k === now); x.setAttribute("aria-pressed", k === now); });
+    role.innerHTML = `<b>${SLIDES[now].job}</b>`;
+  };
+  const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause slideshow" : "Play slideshow"); };
+  bays.forEach((x, i) => { x.onclick = () => show(i); });
+  hold.onclick = () => { play = !play; label(); };
+  show(0); label();
+  setInterval(() => { if (play && !document.hidden && scrollY < innerHeight && (spent += 250) >= 4500) show(now + 1); }, 250);
 }
 
 /* Video player */
