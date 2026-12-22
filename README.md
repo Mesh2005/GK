@@ -4,7 +4,8 @@ A static website. There is nothing to install or build: open `index.html` in a b
 
 - `js/data.js` holds the content that changes often: phone number, courses, lessons, countries and programmes.
 - `css/style.css` holds the design, and `js/site.js` holds the menus, slideshow, map and forms.
-- `assets` holds the photos and sample videos.
+- `assets` holds the photos and sample videos. Each photo has smaller `.webp` copies, and every device loads the one that fits its screen.
+- To change a photo, add it under a new file name and use that name in the page or in `js/data.js`. A photo without copies still works, but loads more slowly.
 
 ## Before launch
 

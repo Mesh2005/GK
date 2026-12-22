@@ -8,15 +8,21 @@ const tint = c => document.documentElement.style.setProperty("--tint", c.tint);
 
 /* Menu and footer, shared by every page */
 const NAV = [["courses.html", "Courses"], ["about.html", "About"], ["staff.html", "Staff"], ["contact.html", "Contact"]];
-/* menus use the small copy of each photo, saved as name-s.jpg */
-const small = src => src.replace(".jpg", "-s.jpg");
-const abroad = COUNTRIES.map(c => `<a class="card" href="${c.page}" style="--c:#eef3f6"${page === c.page ? ' aria-current="page"' : ""}><img src="${small(c.image)}" alt=""><span><b>Study in ${c.name}</b><small>${c.note}</small></span></a>`).join("");
+/* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
+   A photo that is not in this list is simply loaded as it is, so give a new photo a new file name. */
+const COPIES = {"crest":[[300,300]],"abeysinghe":[[300,300],[700,522]],"iau":[[300,182]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"kalaielan":[[300,300],[700,700]],"logo":[[300,300]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"student-s":[[300,300],[700,700]],"ugc":[[300,226]],"sankalpana":[[300,300],[700,700]],"wes":[[300,300]],"whed":[[300,300]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1800]],"nursing":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]]};
+const pic = (src, sizes, extra = 'loading="lazy"') => {
+  const name = src.split("/").pop().split(".")[0], list = COPIES[name];
+  return `src="${src}" ${list ? `srcset="${list.map(([w, real]) => `assets/img/${name}-${w}.webp ${real}w`).join(", ")}" sizes="${sizes}"` : ""} decoding="async" ${extra}`;
+};
+const CARD = "(max-width: 900px) 100vw, 25vw";
+const abroad = COUNTRIES.map(c => `<a class="card" href="${c.page}" style="--c:#eef3f6"${page === c.page ? ' aria-current="page"' : ""}><img ${pic(c.image, CARD)} alt=""><span><b>Study in ${c.name}</b><small>${c.note}</small></span></a>`).join("");
 const atAbroad = COUNTRIES.some(c => c.page === page);
 const atCourses = page === "courses.html" || COURSES.some(c => c.page === page);
-const cards = COURSES.map(c => `<a class="card" href="${c.page}" style="--c:${c.tint}"><img src="${small(c.image)}" alt="" style="object-position:${c.fx} ${c.fy}"><span><b>${c.name}</b><small>${c.levels[0].short} to ${c.levels.at(-1).short}</small></span></a>`).join("");
+const cards = COURSES.map(c => `<a class="card" href="${c.page}" style="--c:${c.tint}"><img ${pic(c.image, CARD)} alt="" style="object-position:${c.fx} ${c.fy}"><span><b>${c.name}</b><small>${c.levels[0].short} to ${c.levels.at(-1).short}</small></span></a>`).join("");
 $("#header").innerHTML = `<a class="skip" href="#main">Skip to content</a>
   <div class="bar">
-    <a class="logo" href="index.html"><img src="assets/img/logo.png" alt="The Pacific Kalvin Academy, home"></a>
+    <a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "8rem", "")} alt="The Pacific Kalvin Academy, home"></a>
     <nav id="nav" aria-label="Main"><span class="glide"></span>
       <button class="item" aria-expanded="false" aria-controls="mega-courses"${atCourses ? ' aria-current="true"' : ""}>Courses<i></i></button>
       <button class="item" aria-expanded="false" aria-controls="mega-abroad"${atAbroad ? ' aria-current="true"' : ""}>Study Abroad<i></i></button>
@@ -29,11 +35,11 @@ $("#header").innerHTML = `<a class="skip" href="#main">Skip to content</a>
       <div class="mega-foot"><a class="link" href="courses.html">See all courses</a><a class="link" href="index.html#find">Help me choose a level</a></div></div>
   </div>`;
 document.body.insertAdjacentHTML("beforeend", `<dialog id="menu" aria-label="Menu">
-  <div class="menu-top"><a class="logo" href="index.html"><img src="assets/img/logo.png" alt="The Pacific Kalvin Academy, home"></a><button class="burger x" aria-label="Close menu"><i></i></button></div>
+  <div class="menu-top"><a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "8rem", "")} alt="The Pacific Kalvin Academy, home"></a><button class="burger x" aria-label="Close menu"><i></i></button></div>
   <nav aria-label="Mobile"><a href="courses.html" style="--i:0"${atCourses ? ' aria-current="true"' : ""}>Courses</a>
-    <details style="--i:1"${atAbroad ? " open" : ""}><summary${atAbroad ? ' aria-current="true"' : ""}>Study Abroad</summary><div>${COUNTRIES.map(c => `<a href="${c.page}"${page === c.page ? ' aria-current="page"' : ""}><img src="${small(c.image)}" alt="">${c.name}</a>`).join("")}</div></details>
+    <details style="--i:1"${atAbroad ? " open" : ""}><summary${atAbroad ? ' aria-current="true"' : ""}>Study Abroad</summary><div>${COUNTRIES.map(c => `<a href="${c.page}"${page === c.page ? ' aria-current="page"' : ""}><img ${pic(c.image, "4rem")} alt="">${c.name}</a>`).join("")}</div></details>
     ${NAV.slice(1).map(([h, t], i) => `<a href="${h}" style="--i:${i + 2}"${page === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
-  <div class="cards">${cards}</div>
+  <div class="cards">${cards.replaceAll(CARD, "4rem")}</div>
   <div class="menu-act"><a class="btn white" href="apply.html">Apply</a><a class="btn line" href="${SITE.phoneLink}">Call</a><a class="btn line" href="https://wa.me/${SITE.whatsapp}">WhatsApp</a></div>
 </dialog>`);
 {
@@ -95,7 +101,7 @@ document.body.insertAdjacentHTML("beforeend", `<dialog id="menu" aria-label="Men
   }, { passive: true });
 }
 $("#footer").innerHTML = `<div class="foot">
-    <img src="assets/img/crest.png" alt="">
+    <img ${pic("assets/img/crest.png", "9rem")} alt="">
     <div><h2>Courses</h2>${COURSES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
     <div><h2>Study Abroad</h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
     <div><h2>Academy</h2><a href="about.html">About us</a><a href="staff.html">Staff</a><a href="apply.html">Apply</a></div>
@@ -105,6 +111,9 @@ document.body.insertAdjacentHTML("beforeend", `<a class="btn wa" href="${waLink(
 
 /* Video player */
 function setVideo(box, src, poster, title, autoplay) {
+  /* the still picture before playing: a size that suits this screen */
+  const name = poster.split("/").pop().split(".")[0], need = box.clientWidth * Math.min(devicePixelRatio || 1, 2);
+  if (COPIES[name]) poster = `assets/img/${name}-${(COPIES[name].find(([, real]) => real >= need) || COPIES[name].at(-1))[0]}.webp`;
   box.innerHTML = `<video playsinline preload="none" poster="${poster}" src="${src}" aria-label="${title}"></video>
     <button class="play"><span><span class="tri"></span></span><span class="sr">Play ${title}</span></button>`;
   const v = $("video", box), b = $(".play", box);
@@ -117,8 +126,8 @@ function setVideo(box, src, poster, title, autoplay) {
 if ($("#panels")) {
   const box = $("#panels"), roll = $("#roll"), TIME = 4000;
   let now = -1, playing = !calm, spent = 0, last = performance.now();
-  box.innerHTML = COURSES.map(c => `<div class="panel" style="--fx:${c.fx};--fy:${c.fy}">
-      <img src="${c.image}" alt="">
+  box.innerHTML = COURSES.map((c, i) => `<div class="panel" style="--fx:${c.fx};--fy:${c.fy}">
+      <img ${pic(c.image, "(max-width: 900px) 120vw, 68vw", i ? 'fetchpriority="low"' : 'fetchpriority="high"')} alt="">
       <button class="hit">${c.name}</button>
       <div class="cap"><p>${c.summary}</p><a class="btn white see" href="${c.page}">See the course</a></div>
     </div>`).join("") + `<button class="hold"></button>`;
@@ -215,7 +224,7 @@ $$(".belts").forEach(b => {
 
 /* Courses page */
 if ($("#course-list")) $("#course-list").innerHTML = COURSES.map(c => `<a class="course rise" href="${c.page}">
-  <img src="${c.image}" alt="" style="object-position:50% ${c.fy}"><div><div><h2>${c.name}</h2><p class="lead">${c.summary}</p></div><span class="btn white">See the course</span></div></a>`).join("");
+  <img ${pic(c.image, "100vw")} alt="" style="object-position:50% ${c.fy}"><div><div><h2>${c.name}</h2><p class="lead">${c.summary}</p></div><span class="btn white">See the course</span></div></a>`).join("");
 
 /* Single course page */
 if ($("#course")) {
@@ -383,7 +392,7 @@ if ($("#application")) {
 if ($("#ask-subject")) {
   const box = $("#ask-subject"), place = box.dataset.country;
   box.innerHTML = COURSES.map(c => `<a href="${waLink(`Hello, I would like to study ${c.id === "it" ? "IT" : c.name.toLowerCase()} in ${place}. What are my options?`)}" target="_blank" rel="noopener" style="--c:${c.tint}">${c.name}</a>`).join("");
-  $("#others").innerHTML = COUNTRIES.filter(c => c.name !== place).map(c => `<a class="card" href="${c.page}" style="--c:#eef3f6"><img src="${small(c.image)}" alt=""><span><b>Study in ${c.name}</b><small>${c.note}</small></span></a>`).join("");
+  $("#others").innerHTML = COUNTRIES.filter(c => c.name !== place).map(c => `<a class="card" href="${c.page}" style="--c:#eef3f6"><img ${pic(c.image, CARD)} alt=""><span><b>Study in ${c.name}</b><small>${c.note}</small></span></a>`).join("");
 }
 
 /* Counsellor card: a tapped question is sent like a chat message, then answered */
