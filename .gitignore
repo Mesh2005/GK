@@ -1,0 +1,5 @@
+# demo copies and preview pictures, kept on the computer only
+*.zip
+demo-preview*
+.claude/
+.env*
