@@ -15,45 +15,98 @@ const pic = (src, sizes, extra = 'loading="lazy"') => {
 const photo = (src, sizes, extra = 'loading="lazy"') => `<img ${pic(src, sizes, extra)} alt="">`;
 const object = (name, sizes) => `<img src="assets/3d/${name}-600.webp" srcset="assets/3d/${name}-600.webp 600w, assets/3d/${name}-1200.webp 1200w" sizes="${sizes}" alt="" loading="lazy" decoding="async">`;
 
-/* Menu and footer, shared by every page */
-const here = h => page === h ? ' aria-current="page"' : "";
-const inCourses = page === "courses.html" || COURSES.some(c => c.page === page), abroad = COUNTRIES.some(c => c.page === page);
-const list = (name, items, on) => `<div class="dd"><button aria-expanded="false"${on ? ' aria-current="true"' : ""}>${name}</button><div class="panel">${items}</div></div>`;
-$("#header").innerHTML = `<a href="index.html"><img ${pic("assets/img/logo.png", "8rem", "")} alt="The Pacific Kalvin Academy, home"></a>
-  <nav aria-label="Main"><a href="index.html"${here("index.html")}>Home</a>
-  ${list("Courses", COURSES.map(c => `<a href="${c.page}"${here(c.page)}>${photo(c.image, "4rem")}${c.name}</a>`).join("") + '<a class="all" href="courses.html">See all courses</a>', inCourses)}
-  ${list("Study Abroad", COUNTRIES.map(c => `<a href="${c.page}"${here(c.page)}>${photo(c.image, "4rem")}Study in ${c.name}</a>`).join(""), abroad)}
-  <a href="about.html"${here("about.html")}>About</a><a href="staff.html"${here("staff.html")}>Staff</a><a href="contact.html"${here("contact.html")}>Contact</a></nav>
-  <a class="btn" href="apply.html">Apply</a><button class="burger" aria-label="Menu" aria-expanded="false"></button>`;
+/* Saved courses: kept in this browser only */
+const keyOf = c => `${c.name}|${c.place}|${c.university || ""}`;
+const saved = {
+  all() { try { return JSON.parse(localStorage.getItem("tpk-saved")) || []; } catch { return []; } },
+  has(c) { return this.all().includes(keyOf(c)); },
+  flip(c) {
+    const k = keyOf(c), now = this.all();
+    try { localStorage.setItem("tpk-saved", JSON.stringify(now.includes(k) ? now.filter(x => x !== k) : [...now, k])); } catch { /* storage is off: nothing to keep */ }
+    this.show();
+  },
+  show() {
+    const n = this.all().length, a = $(".kept");
+    a.hidden = !n;
+    a.innerHTML = `${HEART}<span>Saved</span><b>${n}</b>`;
+  }
+};
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.1 3 6.300 5.200 4.200 7.800 4.200c1.700 0 3.300.9 4.200 2.400.9-1.500 2.500-2.400 4.200-2.400 2.600 0 4.800 2.100 4.800 4.900 0 3.500-2.500 6.900-9 11.400z"/></svg>';
+
+/* Side panel, shared by every page. On a computer it stays open, and pointing at a name shows that page.
+   On phones and tablets the same links open as a wall of page pictures. */
+const slug = p => p.page.replace(".html", "");
+const link = p => `<a href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}${p.inside ? ' class="in"' : p.name === "Apply" ? ' class="btn"' : ""}><img src="assets/pages/${slug(p)}-s.webp" alt="" loading="lazy" decoding="async" width="390" height="488"><span>${p.name}</span></a>`;
+const firstIn = PAGES.findIndex(p => p.inside);
+$("#header").innerHTML = `<a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "10rem", "")} alt="The Pacific Kalvin Academy, home"></a>
+  <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Main">${PAGES.map((p, i) => (i === firstIn ? "<p>Study Abroad</p>" : "") + link(p)).join("")}
+  <a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${SITE.phone}</a></nav>`;
+saved.show();
 {
-  const wide = () => innerWidth > 960, all = $$(".dd");
-  all.forEach(d => {
-    const b = $("button", d);
-    let timer, opened = 0;
-    const set = on => {
-      if (on) all.forEach(x => x !== d && x.close());
-      clearTimeout(timer);
-      d.classList.toggle("on", on);
-      b.setAttribute("aria-expanded", on);
-    };
-    d.close = () => set(false);
-    d.onpointerenter = e => { if (e.pointerType === "mouse" && wide()) { if (!d.classList.contains("on")) opened = Date.now(); set(true); } };
-    d.onpointerleave = e => { if (e.pointerType === "mouse" && wide()) timer = setTimeout(() => set(false), 220); };
-    /* a click straight after hovering must not shut the list the hover just opened */
-    b.onclick = () => { if (Date.now() - opened > 350) set(!d.classList.contains("on")); };
-    d.onkeydown = e => { if (e.key === "Escape" && d.classList.contains("on")) { set(false); b.focus(); e.stopPropagation(); } };
-    d.onfocusout = e => { if (wide() && e.relatedTarget && !d.contains(e.relatedTarget)) set(false); };
-  });
-  const head = $("#header"), burger = $(".burger"), menu = on => { head.classList.toggle("open", on); burger.setAttribute("aria-expanded", on); };
+  const head = $("#header"), burger = $(".burger"), wide = matchMedia("(min-width:1100px) and (hover:hover)");
+  const menu = on => {
+    head.classList.toggle("open", on);
+    burger.setAttribute("aria-expanded", on);
+    burger.textContent = on ? "Close" : "Menu";
+    document.documentElement.classList.toggle("held", on);
+    $$("#main, #footer, .wa").forEach(x => { x.inert = on; });
+  };
   burger.onclick = () => menu(!head.classList.contains("open"));
-  addEventListener("pointerdown", e => {
-    if (wide() && !e.target.closest(".dd")) all.forEach(d => d.close());
-    if (!wide() && !e.target.closest("#header")) menu(false);
+  wide.onchange = () => { menu(false); hide(); };
+
+  /* previews */
+  document.body.insertAdjacentHTML("beforeend", `<div class="peek" aria-hidden="true"><div class="film">${PAGES.map(p => `<img data-src="assets/pages/${slug(p)}.webp" alt="">`).join("")}</div><div class="about"><b></b><span></span><i>Click to open</i></div></div>`);
+  const peek = $(".peek"), pics = $$(".film img", peek), links = PAGES.map(p => $(`nav a[href="${p.page}"]`, head));
+  let now = -1, timer, busy = false;
+  const show = i => {
+    clearTimeout(timer);
+    if (i === now || busy) return;
+    now = i;
+    const p = PAGES[i];
+    pics[i].src ||= pics[i].dataset.src;
+    pics.forEach((x, k) => x.classList.toggle("on", k === i));
+    links.forEach((x, k) => x.classList.toggle("seen", k === i));
+    $("b", peek).textContent = p.inside ? `Study in ${p.name}` : p.name;
+    $("span", peek).textContent = p.note;
+    $("i", peek).textContent = p.page === page ? "You are here" : "Click to open";
+    peek.classList.add("on");
+  };
+  const hide = () => { clearTimeout(timer); if (busy) return; now = -1; peek.classList.remove("on"); links.forEach(x => x.classList.remove("seen")); };
+  const later = (f, t) => { clearTimeout(timer); timer = setTimeout(f, t); };
+  /* the picture grows until it is the page, then the page itself opens */
+  const jump = i => {
+    if (busy) return;
+    const go = () => { location.href = PAGES[i].page; };
+    if (calm || now !== i || !pics[i].complete) return go();
+    busy = true;
+    const a = peek.getBoundingClientRect(), left = head.getBoundingClientRect().right;
+    peek.classList.add("grow");
+    peek.animate([{ left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, translate: "0 0" }, { left: `${left}px`, top: 0, width: `${innerWidth - left}px`, height: `${innerHeight}px`, borderRadius: 0, translate: "0 0" }], { duration: 420, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" }).onfinish = go;
+  };
+  links.forEach((a, i) => {
+    a.onpointerenter = e => { if (wide.matches && e.pointerType === "mouse") later(() => show(i), now < 0 ? 90 : 40); };
+    a.onfocus = () => { if (wide.matches && a.matches(":focus-visible")) show(i); };
+    a.onblur = () => later(hide, 120);
+    a.onclick = e => {
+      if (!wide.matches || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      if (PAGES[i].page === page && !location.search) { e.preventDefault(); hide(); scrollTo({ top: 0 }); return; }
+      e.preventDefault();
+      jump(i);
+    };
   });
-  addEventListener("keydown", e => { if (e.key === "Escape" && head.classList.contains("open")) { menu(false); burger.focus(); } });
+  $(".logo").onpointerenter = $(".kept").onpointerenter = $(".call").onpointerenter = () => later(hide, 120);
+  head.onpointerenter = () => { if (wide.matches) pics.forEach(x => { x.src ||= x.dataset.src; }); };
+  head.onpointerleave = () => later(hide, 260);
+  peek.onpointerenter = () => clearTimeout(timer);
+  peek.onpointerleave = () => later(hide, 260);
+  peek.onclick = () => { if (PAGES[now].page === page) hide(); else jump(now); };
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; hide(); if (head.classList.contains("open")) { menu(false); burger.focus(); } });
+  /* coming back with the browser's back button */
+  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 }
 $("#footer").innerHTML = `<img ${pic("assets/img/crest.png", "8rem")} alt="">
-  <nav aria-label="Footer"><a href="courses.html">Courses</a><a href="about.html">About</a><a href="staff.html">Staff</a><a href="contact.html">Contact</a><a href="apply.html">Apply</a></nav>
+  <nav aria-label="Footer">${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</nav>
   <div class="talk"><a href="${SITE.phoneLink}">${SITE.phone}</a><br>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</div>
   <p>The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
 if (!["contact.html", "apply.html"].includes(page)) {
@@ -65,18 +118,15 @@ if (!["contact.html", "apply.html"].includes(page)) {
 }
 
 /* Home */
-/* the photo behind each course's object; three sizes of each are in assets/img */
-const SHOTS = { nursing: "uniform", it: "code-desk", business: "office", childhood: "draw" };
-const card = c => `<a class="course shot" href="${c.page}"><img src="assets/img/${SHOTS[c.id]}-900.webp" srcset="assets/img/${SHOTS[c.id]}-500.webp 500w, assets/img/${SHOTS[c.id]}-900.webp 900w" sizes="(max-width:1180px) 48vw, 25vw" alt="" loading="lazy" decoding="async">${object(c.id, "(max-width:1180px) 35vw, 17vw")}<h3>${c.name}</h3></a>`;
-const land = c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:960px) 50vw, 25vw")}<h3>${c.name}</h3></a>`;
-const tile = (c, href, more = "") => `<a class="course" href="${href}"${more}><h3>${c.name}</h3>${object(c.id, "(max-width:960px) 50vw, 25vw")}</a>`;
-if ($("#courses")) $("#courses").innerHTML = COURSES.map(card).join("");
-if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(land).join("");
+const find = name => `courses.html?find=${encodeURIComponent(name)}`;
+if ($("#courses")) $("#courses").innerHTML = SHOWN.map(c => `<a class="course shot" href="${find(c.name)}"><img src="assets/img/${c.photo}-900.webp" srcset="assets/img/${c.photo}-500.webp 500w, assets/img/${c.photo}-900.webp 900w" sizes="(max-width:1249px) 48vw, 25vw" alt="" loading="lazy" decoding="async">${object(c.object, "(max-width:1249px) 35vw, 17vw")}<h3>${c.name}</h3></a>`).join("");
+if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:960px) 50vw, 25vw")}<h3>${c.name}</h3></a>`).join("");
+$$(".total").forEach(x => { x.textContent = COURSES.length; });
 if ($("#screen")) {
   /* slideshow on the laptop screen; the headline follows it */
-{const s=$("#screen"),n=$("#dots"),role=$("#role");s.innerHTML=COURSES.map((c,i)=>photo(c.image,"(max-width:960px) 60vw, 34vw",`style="--p:50% ${c.fy}" ${i?'fetchpriority="low"':""}`)).join("");n.innerHTML=COURSES.map(c=>`<button aria-label="${c.name}"><i></i></button>`).join("")+'<button class="hold" aria-label="Pause slideshow"></button>';
+{const s=$("#screen"),n=$("#dots"),role=$("#role");s.innerHTML=SLIDES.map((c,i)=>photo(c.image,"(max-width:960px) 60vw, 34vw",`style="--p:50% ${c.focus}" ${i?'fetchpriority="low"':""}`)).join("");n.innerHTML=SLIDES.map(c=>`<button aria-label="Show ${c.job}"><i></i></button>`).join("")+'<button class="hold" aria-label="Pause slideshow"></button>';
  const im=$$("img",s),bs=$$("button:not(.hold)",n),h=$(".hold",n);let now=0,play=!calm,left=0;
- const show=i=>{now=i%im.length;left=0;im.forEach((x,k)=>x.classList.toggle("on",k==now));bs.forEach((x,k)=>x.setAttribute("aria-pressed",k==now));role.innerHTML=`<b>${COURSES[now].job}</b><svg viewBox="0 0 200 20" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M3 14C50 3 130 2 197 11"/></svg>`};
+ const show=i=>{now=i%im.length;left=0;im.forEach((x,k)=>x.classList.toggle("on",k==now));bs.forEach((x,k)=>x.setAttribute("aria-pressed",k==now));role.innerHTML=`<b>${SLIDES[now].job}</b><svg viewBox="0 0 200 20" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M3 14C50 3 130 2 197 11"/></svg>`};
  bs.forEach((b,i)=>b.onclick=()=>show(i));const lab=()=>{h.classList.toggle("off",!play);h.setAttribute("aria-label",play?"Pause slideshow":"Play slideshow")};h.onclick=()=>{play=!play;lab()};show(0);lab();setInterval(()=>{if(play&&!document.hidden&&scrollY<innerHeight&&(left+=250)>=4500)show(now+1)},250)}
 }
 
@@ -93,76 +143,81 @@ function setVideo(box, src, poster, title, autoplay) {
   if (autoplay) start();
 }
 
-/* Finder sentence */
-if ($("#f-done")) {
-  const done = ["O/L", "A/L", "a diploma", "a bachelor's degree", "a master's degree"];
-  const a = $("#f-done"), b = $("#f-subject"), out = $("#answer");
-  done.forEach((d, i) => a.add(new Option(d, i)));
-  COURSES.forEach((c, i) => b.add(new Option(c.id === "it" ? "IT" : c.name.toLowerCase(), i)));
-  a.value = 1;
-  const draw = user => {
-    const c = COURSES[b.value], l = c.levels[c.startAt[a.value]];
-    out.innerHTML = `<div><p>Start with</p><h3>${l.name}</h3></div><p>${l.time ? `Takes ${l.time}. ` : ""}${l.focus}</p>
-      <a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I have finished ${done[a.value]} and I am interested in ${l.name} (${c.name}). Can you help me apply?`)}">Ask on WhatsApp</a>`;
-  };
-  a.onchange = b.onchange = () => draw(true);
-  draw();
-}
-
-/* Qualification levels, each one step further in */
-function levels(el, c) {
-  el.innerHTML = c.levels.map((l, i) => `<div class="level" style="--i:${i}"><button aria-expanded="false"><b>${l.short}</b><span>${l.time || ""}</span></button>
-    <div class="more"><div><p><strong>${l.name}.</strong> ${l.focus}</p><a class="link" href="apply.html?course=${encodeURIComponent(c.name)}&level=${encodeURIComponent(l.name)}">Apply for this level</a></div></div></div>`).join("");
-  const rows = $$(".level", el);
-  const open = i => rows.forEach((r, k) => {
-    const on = k === i && !r.classList.contains("on");
-    r.classList.toggle("on", on);
-    $("button", r).setAttribute("aria-expanded", on);
-  });
-  rows.forEach((r, i) => $("button", r).onclick = () => open(i));
-  open(0);
-}
-/* Single course page */
-if ($("#course")) {
-  const c = COURSES.find(x => x.page === page);
-  const list = $("#lessons"), all = c.lessons.map(l => typeof l === "string" ? { title: l } : l);
-  list.innerHTML = all.map((l, i) => `<li><button><span>${i + 1}</span><span>${l.title}</span></button></li>`).join("");
+/* Sample lessons */
+if ($("#lessons")) {
+  const list = $("#lessons");
+  list.innerHTML = LESSONS.map((l, i) => `<li><button><span>${i + 1}</span><span>${l.title}</span></button></li>`).join("");
   const show = (i, play) => {
-    setVideo($("#c-player"), all[i].video || c.sample, c.image, all[i].title, play);
+    const l = LESSONS[i];
+    setVideo($("#c-player"), l.video, l.image, l.title, play);
     $$("button", list).forEach((b, k) => b.setAttribute("aria-pressed", k === i));
   };
   $$("button", list).forEach((b, i) => b.onclick = () => show(i, true));
   show(0);
-  levels($("#levels"), c);
 }
 
-/* Degree search */
-if ($("#degrees")) {
-  const draw = () => {
-    const q = $("#q").value.trim().toLowerCase();
-    let n = 0;
-    $("#degrees").innerHTML = DEGREES.map(g => {
-      const items = g.items.filter(x => `${g.group} ${x}`.toLowerCase().includes(q));
-      n += items.length;
-      return items.length ? `<details${q ? " open" : ""}><summary>${g.group}<span>${items.length}</span></summary><p>${g.note}</p><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></details>` : "";
-    }).join("");
-    $("#count").textContent = n ? `${n} ${n === 1 ? "programme" : "programmes"}` : "No programme matches that search. Try a shorter word, or ask us on WhatsApp.";
+/* The course list. <div class="course-list" data-place="India"> shows one country, without data-place it shows everything */
+$$(".course-list").forEach(box => {
+  const place = box.dataset.place, all = COURSES.filter(c => !place || c.place === place), STEP = 12;
+  const wrap = box.closest(".has-courses");
+  if (wrap) wrap.hidden = !all.length;
+  if (!all.length) return;
+  $$(".no-courses").forEach(x => { x.hidden = true; });
+  const uniq = k => [...new Set(all.map(c => c[k]).filter(Boolean))], cats = uniq("category"), unis = uniq("university");
+  box.innerHTML = `<div class="tools"><label class="sr" for="q">Search courses</label><input class="search" id="q" type="search" placeholder="Try nursing, computer or MBA" autocomplete="off">
+    ${place ? "" : `<button class="only" aria-pressed="false">${HEART}Saved</button>`}</div>
+    ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Category">${["All", ...cats].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>` : ""}
+    ${unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option>${x}</option>`).join("")}</select></label>` : ""}
+    <p id="count" role="status"></p><div class="rows"></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
+  const q = $(".search", box), rows = $(".rows", box), only = $(".only", box), every = $(".all", box), send = $(".send", box), uni = $(".uni select", box);
+  let cat = "", full = false, mine = !place && query.has("saved");
+  const where = c => [c.place === "Online" ? "Online" : place ? "" : c.place, c.university].filter(Boolean).join(", ");
+  const draw = open => {
+    const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), exact = q.value.trim().toLowerCase();
+    const hits = all.filter(c => (!mine || saved.has(c)) && (!cat || c.category === cat) && (!uni || !uni.value || c.university === uni.value)
+      && words.every(w => `${c.name} ${c.place} ${c.university || ""} ${c.category || ""} ${c.about || ""}`.toLowerCase().includes(w)));
+    /* names that match come before courses that only mention the word */
+    if (words.length) { const rank = c => { const n = c.name.toLowerCase(); return n === exact ? 0 : words.every(w => n.includes(w)) ? 1 : 2; }; hits.sort((a, b) => rank(a) - rank(b)); }
+    const list = full || mine || words.length ? hits : hits.slice(0, STEP);
+    if (only) only.setAttribute("aria-pressed", mine);
+    $("#count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "course" : "courses"}` : mine ? "Nothing saved yet. Tap the heart beside a course to keep it here." : "No course matches that search. Try a shorter word, or ask us on WhatsApp.";
+    rows.replaceChildren(...list.map((c, i) => {
+      const r = document.createElement("div");
+      r.className = "row";
+      r.innerHTML = `<button class="name" aria-expanded="false"><b>${c.name}</b><span>${where(c)}</span><span>${c.time || ""}</span></button><button class="heart" aria-label="Save ${c.name}" aria-pressed="${saved.has(c)}">${HEART}</button>
+        <div class="more"><div>${c.about ? `<p>${c.about}</p>` : ""}<a class="link" href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}">Apply for this course</a><a class="link" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")}).`)}">Ask on WhatsApp</a></div></div>`;
+      const b = $(".name", r), h = $(".heart", r);
+      b.onclick = () => b.setAttribute("aria-expanded", r.classList.toggle("on"));
+      h.onclick = () => { saved.flip(c); h.setAttribute("aria-pressed", saved.has(c)); if (mine) draw(); };
+      if (open && !i) b.click();
+      return r;
+    }));
+    every.hidden = list.length === hits.length;
+    every.textContent = `Show all ${hits.length} courses`;
+    send.hidden = !mine || !hits.length;
+    send.href = waLink("Hello, I would like to ask about these courses:\n" + hits.map(c => `- ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")})`).join("\n"));
   };
-  $("#q").oninput = draw;
-  draw();
-}
+  q.oninput = () => { mine = false; draw(); };
+  if (only) only.onclick = () => { mine = !mine; q.value = ""; draw(); };
+  every.onclick = () => { full = true; draw(); $$(".name", rows)[STEP].focus({ preventScroll: true }); };
+  $$(".cats button", box).forEach((b, i) => b.onclick = () => { cat = i ? cats[i - 1] : ""; $$(".cats button", box).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+  if (uni) uni.onchange = () => draw();
+  const wanted = !place && query.get("find");
+  if (wanted) q.value = wanted;
+  draw(wanted);
+  if (wanted || mine) box.scrollIntoView({ block: "start", behavior: "instant" });
+});
+/* names offered while typing in the forms */
+$$("#course-names").forEach(x => { x.innerHTML = [...new Set(COURSES.map(c => c.name))].map(n => `<option value="${n}">`).join(""); });
 
 /* Question form: opens WhatsApp with the message written */
 if ($("#apply")) {
-  const f = $("#apply"), sel = f.course, wanted = query.get("course");
-  const opts = [...COURSES.map(c => c.name), ...COUNTRIES.map(c => `Study in ${c.name}`), "Scholarship", "Not sure yet"];
-  if (wanted && !opts.includes(wanted)) opts.unshift(wanted);
-  opts.forEach(o => sel.add(new Option(o, o)));
-  if (wanted) sel.value = wanted;
+  const f = $("#apply"), sel = f.course;
+  sel.value = query.get("course") || "";
   f.onsubmit = e => {
     e.preventDefault();
     const m = f.message.value.trim();
-    window.open(waLink(`Hello, my name is ${f.fullname.value.trim()}. I am interested in: ${sel.value}.${m ? " " + m : ""}`), "_blank", "noopener");
+    window.open(waLink(`Hello, my name is ${f.fullname.value.trim()}. ${sel.value.trim() ? `I am interested in: ${sel.value.trim()}.` : ""}${m ? " " + m : ""}`), "_blank", "noopener");
     $("#sent").textContent = "WhatsApp opened in a new tab. Press send there to reach the academy.";
   };
 }
@@ -175,22 +230,10 @@ if ($("#application")) {
   const size = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
   let step = 0;
 
-  /* the level list follows the subject, and links can fill in both */
-  COURSES.forEach(c => f.subject.add(new Option(c.name, c.name)));
+  /* links can fill in the course and the place */
   COUNTRIES.forEach(c => f.place.add(new Option(c.name, c.name)));
-  $("#programmes").innerHTML = DEGREES.flatMap(g => g.items.map(x => `<option value="${g.group}: ${x.replace(/, \d.*$/, "")}">`)).join("");
-  const fillLevels = () => {
-    const c = COURSES.find(x => x.name === f.subject.value);
-    f.level.length = 0;
-    f.level.add(new Option("Not sure, please advise me", "Not sure"));
-    if (c) c.levels.forEach(l => f.level.add(new Option(l.name, l.name)));
-  };
-  const showProgramme = () => { $("#programme-box").hidden = f.place.value !== "India"; };
-  const pre = (field, value) => { if (value && [...field.options].some(o => o.value === value)) field.value = value; };
-  pre(f.subject, query.get("course")); fillLevels();
-  pre(f.level, query.get("level")); pre(f.place, query.get("where")); showProgramme();
-  f.subject.onchange = fillLevels;
-  f.place.onchange = showProgramme;
+  f.course.value = query.get("course") || "";
+  if ([...f.place.options].some(o => o.value === query.get("where"))) f.place.value = query.get("where");
   if (!SITE.applyUrl) $("#app-preview").hidden = false;
 
   /* documents stay in the browser until the application is sent */
@@ -225,8 +268,7 @@ if ($("#application")) {
   const names = key => files[key].length ? files[key].map(x => x.name).join(", ") : "Not added, to be sent later";
   const rows = () => [
     [0, "Name", f.fullname.value.trim()], [0, "Phone or WhatsApp", f.phone.value.trim()], [0, "Email", f.email.value.trim() || "Not given"],
-    [1, "Subject", f.subject.value], [1, "Level", f.level.value], [1, "Where", f.place.value],
-    ...(f.place.value === "India" && f.programme.value.trim() ? [[1, "Programme", f.programme.value.trim()]] : []),
+    [1, "Course", f.course.value.trim() || "Not sure, please advise me"], [1, "Where", f.place.value],
     [1, "Finished so far", f.finished.value], [1, "Scholarship check", f.scholarship.checked ? "Yes" : "No"],
     ...(f.note.value.trim() ? [[1, "Message", f.note.value.trim()]] : []),
     [2, "Passport or NIC", names("identity")], [2, "Results sheet", names("results")]
@@ -250,7 +292,7 @@ if ($("#application")) {
     $(".mail", done).hidden = sent;
     $("#again").hidden = sent;
     if (!sent) {
-      $(".mail-top", done).textContent = `New application: ${f.fullname.value.trim()}, ${f.subject.value}`;
+      $(".mail-top", done).textContent = `New application: ${f.fullname.value.trim()}${f.course.value.trim() ? `, ${f.course.value.trim()}` : ""}`;
       table($(".mail dl", done));
       $("#app-wa").href = waLink("Hello, I would like to apply.\n" + rows().filter(r => r[0] < 2).map(r => `${r[1]}: ${r[2]}`).join("\n"));
     }
@@ -283,9 +325,9 @@ if ($("#application")) {
   go(0, false);
 }
 
-/* Country pages: each subject opens a ready-written WhatsApp question */
-if ($("#ask-subject")) {
-  const box = $("#ask-subject"), place = box.dataset.country;
-  box.innerHTML = COURSES.map(c => tile(c, waLink(`Hello, I would like to study ${c.id === "it" ? "IT" : c.name.toLowerCase()} in ${place}. What are my options?`), ' target="_blank" rel="noopener"')).join("");
-}
+/* Country pages: a question that opens in WhatsApp, already written */
+if ($("#ask")) $("#ask").onsubmit = e => {
+  e.preventDefault();
+  window.open(waLink(`Hello, I would like to study ${e.target.subject.value.trim()} in ${e.target.dataset.country}. What are my options?`), "_blank", "noopener");
+};
 if ($("#questions")) $("#questions").innerHTML = QUESTIONS.map(x => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join("");

@@ -28,7 +28,7 @@
   <div><a class="phone" href="tel:+94718830555">071 8830 555</a><a class="link" href="https://wa.me/94718830555">Message us on WhatsApp</a><p>Monday to Friday, 9:00 am to 5:00 pm.<br>Closed Saturday and Sunday.</p><p>Have your passport or National Identity Card and your A/L results sheet ready.</p></div>
   <form id="apply" class="box apply">
     <div><label for="fullname">Your name</label><input id="fullname" name="fullname" autocomplete="name" required></div>
-    <div><label for="course-sel">What do you want to study?</label><select id="course-sel" name="course"></select></div>
+    <div><label for="course-sel">What do you want to study?</label><input id="course-sel" name="course" list="course-names" autocomplete="off" placeholder="Start typing, for example nursing"><datalist id="course-names"></datalist></div>
     <div><label for="message">Anything we should know? (optional)</label><textarea id="message" name="message" rows="4"></textarea></div>
     <button class="btn">Continue in WhatsApp</button><p id="sent" role="status"></p>
   </form>

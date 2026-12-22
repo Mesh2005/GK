@@ -38,13 +38,11 @@
         <div class="moves"><button class="btn">Next: your course</button></div>
       </fieldset>
       <fieldset hidden><legend tabindex="-1">Your course</legend>
+        <div class="field"><label for="a-course">Which course?</label><small id="h-course">Start typing to see the list. Leave it empty if you are not sure.</small><input id="a-course" name="course" list="course-names" autocomplete="off" placeholder="" aria-describedby="h-course"><datalist id="course-names"></datalist></div>
         <div class="pair">
-          <div class="field"><label for="a-subject">Subject</label><select id="a-subject" name="subject" required><option value="">Choose a subject</option></select></div>
-          <div class="field"><label for="a-level">Level</label><select id="a-level" name="level"></select></div>
           <div class="field"><label for="a-place">Where do you want to study?</label><select id="a-place" name="place"><option>Online, from Sri Lanka</option></select></div>
           <div class="field"><label for="a-finished">What have you finished?</label><select id="a-finished" name="finished" required><option value="">Choose one</option><option>O/L</option><option>A/L</option><option>A diploma</option><option>A bachelor's degree</option><option>A master's degree</option></select></div>
         </div>
-        <div class="field" id="programme-box" hidden><label for="a-programme">Programme in India (optional)</label><input id="a-programme" name="programme" list="programmes"><datalist id="programmes"></datalist></div>
         <label class="tick"><input type="checkbox" name="scholarship"><span>Check if I qualify for a scholarship</span></label>
         <div class="field"><label for="a-note">Message (optional)</label><textarea id="a-note" name="note" rows="3"></textarea></div>
         <div class="moves"><button type="button" class="btn plain" data-go="0">Back</button><button class="btn">Next: documents</button></div>
