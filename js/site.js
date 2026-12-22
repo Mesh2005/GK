@@ -32,19 +32,38 @@ const saved = {
 };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.1 3 6.300 5.200 4.200 7.800 4.200c1.700 0 3.300.9 4.200 2.400.9-1.500 2.500-2.400 4.200-2.400 2.600 0 4.800 2.100 4.800 4.900 0 3.500-2.500 6.900-9 11.400z"/></svg>';
 
-/* Side panel, shared by every page. On a computer it stays open, and pointing at a name shows that page.
+/* Side panel, shared by every page. On a computer it is a narrow strip of icons that grows when it is
+   pointed at, and pointing at a name shows that page.
    On phones and tablets the same links open as a wall of page pictures. */
 const slug = p => p.page.replace(".html", "");
-const link = p => `<a href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}${p.inside ? ' class="in"' : p.name === "Apply" ? ' class="btn"' : ""}><img src="assets/pages/${slug(p)}-s.webp" alt="" loading="lazy" decoding="async" width="390" height="488"><span>${p.name}</span></a>`;
-const firstIn = PAGES.findIndex(p => p.inside);
-$("#header").innerHTML = `<a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "12rem", "")} alt="The Pacific Kalvin Academy, home"></a>
+const ICONS = {
+  Home: "M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6",
+  Courses: "M12 6.5C10 5 7 4.500 3 4.500V18c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2ZM12 6.500V20",
+  "Study Abroad": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18",
+  About: "M3 9.500 12 4l9 5.500ZM5.500 9.500V17M10 9.500V17M14 9.500V17M18.500 9.500V17M3 20h18M4.500 17h15",
+  Staff: "M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M16 5a3.300 3.300 0 0 1 0 6.300M18 14.500c2.300.8 3.500 2.700 3.500 5.500",
+  Contact: "M3 5h18v13H3ZM3 6l9 7 9-7",
+  Apply: "M13 20H5V4h14v6M8.500 8.500h7M8.500 12.500h4M20.500 13.500l-6 6-2.500.5.5-2.500 6-6Z",
+  phone: "M5 3.500h4l1.700 4.500-2.300 1.700a12 12 0 0 0 5.900 5.900L16 13.300l4.500 1.700v4c0 1-.7 1.500-1.500 1.500C10.500 20.500 3.500 13.500 3.500 5c0-.8.5-1.500 1.500-1.500Z",
+  menu: "M4 7h16M4 12h16M4 17h16"
+};
+const icon = name => ICONS[name] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>` : "";
+const link = p => `<a href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}${p.inside ? ' class="in"' : p.name === "Apply" ? ' class="btn"' : ""}><img src="assets/pages/${slug(p)}-s.webp" alt="" loading="lazy" decoding="async" width="390" height="488">${icon(p.name)}<span>${p.name}</span></a>`;
+/* the countries stay folded under Study Abroad until it is pointed at or tapped */
+const inside = PAGES.filter(p => p.inside), firstIn = PAGES.indexOf(inside[0]);
+const foldHTML = `<div class="fold${inside.some(p => p.page === page) ? " here" : ""}"><button aria-expanded="false" aria-controls="abroad"><i class="four">${inside.map(p => `<img src="assets/pages/${slug(p)}-s.webp" alt="" loading="lazy" decoding="async">`).join("")}</i>${icon("Study Abroad")}<span>Study Abroad</span></button><div class="inside" id="abroad"><div>${inside.map(link).join("")}</div></div></div>`;
+$("#header").innerHTML = `<a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "12rem", "")} alt="The Pacific Kalvin Academy, home"><img class="seal" ${pic("assets/img/crest.png", "5rem", "")} alt=""></a>
   <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
-  <nav id="menu" aria-label="Main">${PAGES.map((p, i) => (i === firstIn ? "<p>Study Abroad</p>" : "") + link(p)).join("")}
-  <a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${SITE.phone}</a></nav>`;
+  <nav id="menu" aria-label="Main"><div class="bars" aria-hidden="true">${icon("menu")}<span>Menu</span></div>${PAGES.map((p, i) => i === firstIn ? foldHTML : p.inside ? "" : link(p)).join("")}
+  <a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${icon("phone")}<span>${SITE.phone}</span></a></nav>`;
 saved.show();
 {
   const head = $("#header"), burger = $(".burger"), wide = matchMedia("(min-width:1100px) and (hover:hover)");
+  const group = $(".fold", head), opener = $("button", group);
+  const fold = on => { group.classList.toggle("on", on); opener.setAttribute("aria-expanded", on); };
+  const full = on => head.classList.toggle("full", on);
   const menu = on => {
+    fold(false); full(false);
     head.classList.toggle("open", on);
     burger.setAttribute("aria-expanded", on);
     burger.textContent = on ? "Close" : "Menu";
@@ -55,36 +74,54 @@ saved.show();
   wide.onchange = () => { menu(false); hide(); };
 
   /* previews */
-  document.body.insertAdjacentHTML("beforeend", `<div class="peek" aria-hidden="true"><div class="film">${PAGES.map(p => `<img data-src="assets/pages/${slug(p)}.webp" alt="">`).join("")}</div><div class="about"><b></b><span></span><i>Click to open</i></div></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="peek" aria-hidden="true"><div class="film">${PAGES.map(p => `<img data-src="assets/pages/${slug(p)}.webp" alt="">`).join("")}</div><div class="about"><b></b><span></span><i>Click to open</i></div></div>`);
   const peek = $(".peek"), pics = $$(".film img", peek), links = PAGES.map(p => $(`nav a[href="${p.page}"]`, head));
   let now = -1, timer, busy = false;
+  /* a picture that is leaving stays where it had moved to while it fades */
+  const rest = () => { if (now >= 0) pics[now].style.transform = getComputedStyle(pics[now]).transform; };
   const show = i => {
     clearTimeout(timer);
     if (i === now || busy) return;
+    if (PAGES[i].page === page) return hide();
+    rest();
     now = i;
     const p = PAGES[i];
+    pics[i].style.transform = "";
     pics[i].src ||= pics[i].dataset.src;
     pics.forEach((x, k) => x.classList.toggle("on", k === i));
     links.forEach((x, k) => x.classList.toggle("seen", k === i));
     $("b", peek).textContent = p.inside ? `Study in ${p.name}` : p.name;
     $("span", peek).textContent = p.note;
-    $("i", peek).textContent = p.page === page ? "You are here" : "Click to open";
     peek.classList.add("on");
   };
-  const hide = () => { clearTimeout(timer); if (busy) return; now = -1; peek.classList.remove("on"); links.forEach(x => x.classList.remove("seen")); };
+  const hide = () => { clearTimeout(timer); if (busy) return; rest(); now = -1; peek.classList.remove("on"); links.forEach(x => x.classList.remove("seen")); };
   const later = (f, t) => { clearTimeout(timer); timer = setTimeout(f, t); };
   /* the picture grows until it is the page, then the page itself opens */
   const jump = i => {
     if (busy) return;
     const go = () => { location.href = PAGES[i].page; };
     if (calm || now !== i || !pics[i].complete) return go();
+    const a = peek.getBoundingClientRect(), left = parseFloat(getComputedStyle(document.body).paddingLeft), w = innerWidth - left, size = a.width / w, pic = pics[i];
+    const moved = new DOMMatrix(getComputedStyle(pic).transform).m42 / size, ease = { duration: 560, easing: "cubic-bezier(.45,0,.1,1)", fill: "forwards" };
     busy = true;
-    const a = peek.getBoundingClientRect(), left = head.getBoundingClientRect().right;
+    fold(false); full(false);
     peek.classList.add("grow");
-    peek.animate([{ left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`, translate: "0 0" }, { left: `${left}px`, top: 0, width: `${innerWidth - left}px`, height: `${innerHeight}px`, borderRadius: 0, translate: "0 0" }], { duration: 420, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" }).onfinish = go;
+    pic.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], ease);
+    peek.animate([
+      { transform: `translate(${a.left - left}px,${a.top}px) scale(${size})`, clipPath: `inset(0 0 ${Math.max(0, innerHeight - a.height / size)}px)` },
+      { transform: "none", clipPath: "inset(0 0 0px)" }
+    ], ease).onfinish = go;
   };
+  /* names below the countries would jump away from the pointer if the list closed at once,
+     so it closes when the pointer goes to a name above it or leaves the panel */
+  const away = () => { hide(); if (!wide.matches || busy) return; if (!$(":focus-visible", group)) fold(false); if (!$(":focus-visible", head)) full(false); };
+  let finger = false;
+  opener.onpointerenter = e => { if (wide.matches && e.pointerType === "mouse") later(() => { fold(true); hide(); }, 120); };
+  opener.onpointerdown = e => { finger = e.pointerType !== "mouse"; };
+  opener.onclick = e => { if (wide.matches) full(true); fold(wide.matches && e.detail && !finger ? true : !group.classList.contains("on")); };
+  group.onfocusout = e => { if (wide.matches && e.relatedTarget && !group.contains(e.relatedTarget)) fold(false); };
   links.forEach((a, i) => {
-    a.onpointerenter = e => { if (wide.matches && e.pointerType === "mouse") later(() => show(i), now < 0 ? 90 : 40); };
+    a.onpointerenter = e => { if (wide.matches && e.pointerType === "mouse") later(() => { if (i < firstIn) fold(false); show(i); }, now < 0 ? 240 : 40); };
     a.onfocus = () => { if (wide.matches && a.matches(":focus-visible")) show(i); };
     a.onblur = () => later(hide, 120);
     a.onclick = e => {
@@ -94,13 +131,19 @@ saved.show();
       jump(i);
     };
   });
-  $(".logo").onpointerenter = $(".kept").onpointerenter = $(".call").onpointerenter = () => later(hide, 120);
-  head.onpointerenter = () => { if (wide.matches) pics.forEach(x => { x.src ||= x.dataset.src; }); };
-  head.onpointerleave = () => later(hide, 260);
+  $(".logo").onpointerenter = $(".kept").onpointerenter = $(".call").onpointerenter = $(".bars").onpointerenter = () => later(away, 120);
+  head.onpointerenter = e => { if (wide.matches && !busy && e.pointerType === "mouse") full(true); };
+  /* once the page has settled, load the pictures one by one, so that the first preview opens without waiting */
+  const fetchAll = async () => { for (const x of pics) { if (!wide.matches) return; x.src ||= x.dataset.src; await x.decode().catch(() => {}); } };
+  addEventListener("load", () => setTimeout(fetchAll, 600));
+  head.onfocusin = () => { if (wide.matches && $(":focus-visible", head)) full(true); };
+  head.onfocusout = e => { if (wide.matches && !head.contains(e.relatedTarget) && !head.matches(":hover")) later(away, 120); };
+  document.addEventListener("pointerdown", e => { if (wide.matches && !head.contains(e.target) && !peek.contains(e.target)) away(); });
+  head.onpointerleave = () => later(away, 320);
   peek.onpointerenter = () => clearTimeout(timer);
-  peek.onpointerleave = () => later(hide, 260);
-  peek.onclick = () => { if (PAGES[now].page === page) hide(); else jump(now); };
-  addEventListener("keydown", e => { if (e.key !== "Escape") return; hide(); if (head.classList.contains("open")) { menu(false); burger.focus(); } });
+  peek.onpointerleave = () => later(away, 320);
+  peek.onclick = () => jump(now);
+  addEventListener("keydown", e => { if (e.key !== "Escape") return; hide(); if (group.contains(document.activeElement)) opener.focus(); fold(false); if (wide.matches) full(false); if (head.classList.contains("open")) { menu(false); burger.focus(); } });
   /* coming back with the browser's back button */
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 }

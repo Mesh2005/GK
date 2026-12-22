@@ -7,6 +7,7 @@ A static website. There is nothing to install or build: open `index.html` in a b
 - `assets` holds the photos, sample videos, fonts and, in `assets/pages`, the page pictures shown in the side panel. Each photo has smaller `.webp` copies, and every device loads the one that fits its screen.
 - To change a photo, add it under a new file name and use that name in the page or in `js/data.js`. A photo without copies still works, but loads more slowly.
 - Courses are one list in `js/data.js`. Add `university: "..."` or `category: "..."` to a course and the filters appear on the Courses page by themselves once there are two or more to choose from.
+- On computers the side panel is a narrow strip of icons that grows when it is pointed at. The icons are in `ICONS` in `js/site.js`, by page name.
 - After changing a page, remake its picture for the side panel (`node .claude/previews.cjs` on the design computer).
 - Earlier designs are saved as `v16`, `v17`, `v18` and `v19` (the side panel in the version 18 style): `git checkout v18` shows that version, and `git checkout main` returns to the current one.
 
