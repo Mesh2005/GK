@@ -5,7 +5,7 @@ A static website. There is nothing to install or build: open `index.html` in a b
 - `js/data.js` holds the content that changes often: phone number, the pages in the side panel, courses, lessons and countries.
 - `css/style.css` holds the design, and `js/site.js` holds the side panel, page previews, course list, slideshow, video player and forms.
 - `assets` holds the photos, sample videos, fonts and, in `assets/pages`, the page pictures shown in the side panel. Each photo has smaller `.webp` copies, and every device loads the one that fits its screen.
-- To change a photo, add it under a new file name and use that name in the page or in `js/data.js`. A photo without copies still works, but loads more slowly.
+- To change a photo, start from an original at least 2800 px wide, save its `.webp` copies in the same widths as the old ones under a new name, and list the widths in `COPIES` in `js/site.js` or in the page. Tall crops need `sizes` based on their height, or the browser loads a copy that looks soft.
 - Courses are one list in `js/data.js`. Add `university: "..."` or `category: "..."` to a course and the filters appear on the Courses page by themselves once there are two or more to choose from.
 - On computers the side panel is a narrow strip of icons that grows when it is pointed at. The icons are in `ICONS` in `js/site.js`, by page name.
 - After changing a page, remake its picture for the side panel (`node .claude/previews.cjs` on the design computer).

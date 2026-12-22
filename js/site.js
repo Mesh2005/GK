@@ -7,7 +7,7 @@ const query = new URLSearchParams(location.search);
 
 /* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
    A photo that is not in this list is simply loaded as it is, so give a new photo a new file name. */
-const COPIES = {"crest":[[300,300]],"abeysinghe":[[300,300],[700,522]],"iau":[[300,182]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"kalaielan":[[300,300],[700,700]],"logo":[[300,300]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"student-s":[[300,300],[700,700]],"ugc":[[300,226]],"sankalpana":[[300,300],[700,700]],"wes":[[300,300]],"whed":[[300,300]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1800]],"nurse":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]]};
+const COPIES = {"crest":[[240,240],[480,480],[900,900]],"abeysinghe":[[300,300],[700,522]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"kalaielan":[[300,300],[700,700]],"logo":[[360,360],[700,700]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"sankalpana":[[300,300],[700,700]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"nurse":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2600,2600]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]]};
 const pic = (src, sizes, extra = 'loading="lazy"') => {
   const name = src.split("/").pop().split(".")[0], list = COPIES[name];
   return `src="${src}" ${list ? `srcset="${list.map(([w, real]) => `assets/img/${name}-${w}.webp ${real}w`).join(", ")}" sizes="${sizes}"` : ""} decoding="async" ${extra}`;
@@ -74,7 +74,7 @@ saved.show();
   wide.onchange = () => { menu(false); hide(); };
 
   /* previews */
-  document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="peek" aria-hidden="true"><div class="film">${PAGES.map(p => `<img data-src="assets/pages/${slug(p)}.webp" alt="">`).join("")}</div><div class="about"><b></b><span></span><i>Click to open</i></div></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="peek" aria-hidden="true"><div class="film">${PAGES.map(p => `<img sizes="calc(100vw - 5.5rem)" data-set="assets/pages/${slug(p)}.webp 1200w, assets/pages/${slug(p)}-1900.webp 1900w, assets/pages/${slug(p)}-2700.webp 2700w" alt="">`).join("")}</div><div class="about"><b></b><span></span><i>Click to open</i></div></div>`);
   const peek = $(".peek"), pics = $$(".film img", peek), links = PAGES.map(p => $(`nav a[href="${p.page}"]`, head));
   let now = -1, timer, busy = false;
   /* a picture that is leaving stays where it had moved to while it fades */
@@ -87,7 +87,7 @@ saved.show();
     now = i;
     const p = PAGES[i];
     pics[i].style.transform = "";
-    pics[i].src ||= pics[i].dataset.src;
+    pics[i].srcset ||= pics[i].dataset.set;
     pics.forEach((x, k) => x.classList.toggle("on", k === i));
     links.forEach((x, k) => x.classList.toggle("seen", k === i));
     $("b", peek).textContent = p.inside ? `Study in ${p.name}` : p.name;
@@ -134,7 +134,7 @@ saved.show();
   $(".logo").onpointerenter = $(".kept").onpointerenter = $(".call").onpointerenter = $(".bars").onpointerenter = () => later(away, 120);
   head.onpointerenter = e => { if (wide.matches && !busy && e.pointerType === "mouse") full(true); };
   /* once the page has settled, load the pictures one by one, so that the first preview opens without waiting */
-  const fetchAll = async () => { for (const x of pics) { if (!wide.matches) return; x.src ||= x.dataset.src; await x.decode().catch(() => {}); } };
+  const fetchAll = async () => { for (const x of pics) { while (head.classList.contains("full")) await new Promise(r => setTimeout(r, 400)); if (!wide.matches) return; x.srcset ||= x.dataset.set; await x.decode().catch(() => {}); } };
   addEventListener("load", () => setTimeout(fetchAll, 600));
   head.onfocusin = () => { if (wide.matches && $(":focus-visible", head)) full(true); };
   head.onfocusout = e => { if (wide.matches && !head.contains(e.relatedTarget) && !head.matches(":hover")) later(away, 120); };
@@ -163,19 +163,19 @@ if (!["contact.html", "apply.html"].includes(page)) {
 const find = name => `courses.html?find=${encodeURIComponent(name)}`;
 if ($("#courses")) {
   /* pointing at a name shows its photo in the arch */
-  const shot = (c, sizes) => `<img src="assets/img/${c.photo}-900.webp" srcset="assets/img/${c.photo}-500.webp 500w, assets/img/${c.photo}-900.webp 900w" sizes="${sizes}" alt="" loading="lazy" decoding="async">`;
-  $("#pick-photo").innerHTML = SHOWN.map(c => shot(c, "(max-width:960px) 1px, 32vw")).join("");
-  $("#courses").innerHTML = SHOWN.map(c => `<a href="${find(c.name)}">${shot(c, "5rem")}<span>${c.name}</span></a>`).join("");
+  const shot = (c, sizes) => `<img src="assets/img/${c.photo}-900.webp" srcset="${[500, 900, 1500, 2200].map(w => `assets/img/${c.photo}-${w}.webp ${w}w`).join(", ")}" sizes="${sizes}" alt="" loading="lazy" decoding="async">`;
+  $("#pick-photo").innerHTML = SHOWN.map(c => shot(c, "(max-width:960px) 1px, (min-width:3200px) 2050px, (min-width:2200px) 1440px, min(76vw, 1110px)")).join("");
+  $("#courses").innerHTML = SHOWN.map(c => `<a href="${find(c.name)}">${shot(c, "9rem")}<span>${c.name}</span></a>`).join("");
   const pics = $$("#pick-photo img"), names = $$("#courses a"), on = i => pics.forEach((x, k) => x.classList.toggle("on", k === i));
   names.forEach((x, i) => { x.onpointerenter = x.onfocus = () => on(i); });
   on(0);
 }
-if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:960px) 50vw, 25vw")}<h3>${c.name}</h3></a>`).join("");
+if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:600px) 70vw, (max-width:960px) 69vw, (min-width:3200px) 2050px, (min-width:2200px) 1440px, min(79vw, 1095px)")}<h3>${c.name}</h3></a>`).join("");
 $$(".total").forEach(x => { x.textContent = COURSES.length; });
 if ($("#screen")) {
   /* four arches: one at a time opens wide, and the headline follows it */
   const box = $("#screen"), role = $("#role"), hold = $(".hold");
-  box.innerHTML = SLIDES.map((c, i) => `<button class="bay" aria-label="Show ${c.job}">${photo(c.image, "(max-width:960px) 70vw, 45vw", `style="object-position:${c.focus}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}`)}</button>`).join("");
+  box.innerHTML = SLIDES.map((c, i) => `<button class="bay" aria-label="Show ${c.job}">${photo(c.image, "(max-width:560px) 110vw, (max-width:960px) 100vw, (min-width:3200px) 1800px, (min-width:2200px) 1260px, max(50vw, 900px)", `style="object-position:${c.focus}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}`)}</button>`).join("");
   const bays = $$(".bay", box);
   let now = 0, play = !calm, spent = 0;
   const show = i => {
