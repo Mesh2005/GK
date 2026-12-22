@@ -38,7 +38,7 @@ const COURSES = [
     job: "nurse", tint: "#cfddff", fx: "46%", fy: "8%", /* headline word, page colour, picture focus */
     startAt: [0, 3, 4, 5, 6], /* suggested level after O/L, A/L, diploma, bachelor's, master's */
     name: "Nursing",
-    image: "assets/img/nursing.jpg",
+    image: "assets/img/nurse.jpg",
     sample: "assets/video/nursing.mp4",
     summary: "From healthcare assistant to registered nurse, specialist and researcher.",
     levels: [

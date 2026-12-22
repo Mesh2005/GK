@@ -7,14 +7,13 @@ const query = new URLSearchParams(location.search);
 
 /* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
    A photo that is not in this list is simply loaded as it is, so give a new photo a new file name. */
-const COPIES = {"crest":[[300,300]],"abeysinghe":[[300,300],[700,522]],"iau":[[300,182]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"kalaielan":[[300,300],[700,700]],"logo":[[300,300]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"student-s":[[300,300],[700,700]],"ugc":[[300,226]],"sankalpana":[[300,300],[700,700]],"wes":[[300,300]],"whed":[[300,300]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1800]],"nursing":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]]};
+const COPIES = {"crest":[[300,300]],"abeysinghe":[[300,300],[700,522]],"iau":[[300,182]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"kalaielan":[[300,300],[700,700]],"logo":[[300,300]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]],"student-s":[[300,300],[700,700]],"ugc":[[300,226]],"sankalpana":[[300,300],[700,700]],"wes":[[300,300]],"whed":[[300,300]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1800]],"nurse":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,2600]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2600,1900]]};
 const pic = (src, sizes, extra = 'loading="lazy"') => {
   const name = src.split("/").pop().split(".")[0], list = COPIES[name];
   return `src="${src}" ${list ? `srcset="${list.map(([w, real]) => `assets/img/${name}-${w}.webp ${real}w`).join(", ")}" sizes="${sizes}"` : ""} decoding="async" ${extra}`;
 };
 const photo = (src, sizes, extra = 'loading="lazy"') => `<img ${pic(src, sizes, extra)} alt="">`;
 const object = (name, sizes) => `<img src="assets/3d/${name}-600.webp" srcset="assets/3d/${name}-600.webp 600w, assets/3d/${name}-1200.webp 1200w" sizes="${sizes}" alt="" loading="lazy" decoding="async">`;
-const COLOUR = { nursing: "#d9eff3", it: "#e0e8f4", business: "#fdefd0", childhood: "#fde4dd" };
 
 /* Menu and footer, shared by every page */
 const here = h => page === h ? ' aria-current="page"' : "";
@@ -53,11 +52,9 @@ $("#header").innerHTML = `<a href="index.html"><img ${pic("assets/img/logo.png",
   });
   addEventListener("keydown", e => { if (e.key === "Escape" && head.classList.contains("open")) { menu(false); burger.focus(); } });
 }
-$("#footer").innerHTML = `<img ${pic("assets/img/crest.png", "9rem")} alt="">
-  <div><h2>Courses</h2>${COURSES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
-  <div><h2>Study Abroad</h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
-  <div><h2>Academy</h2><a href="about.html">About us</a><a href="staff.html">Staff</a><a href="apply.html">Apply</a></div>
-  <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</div>
+$("#footer").innerHTML = `<img ${pic("assets/img/crest.png", "8rem")} alt="">
+  <nav aria-label="Footer"><a href="courses.html">Courses</a><a href="about.html">About</a><a href="staff.html">Staff</a><a href="contact.html">Contact</a><a href="apply.html">Apply</a></nav>
+  <div class="talk"><a href="${SITE.phoneLink}">${SITE.phone}</a><br>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</div>
   <p>The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
 if (!["contact.html", "apply.html"].includes(page)) {
   document.body.insertAdjacentHTML("beforeend", `<a class="btn wa" href="${waLink("Hello, I would like to ask about a course.")}" target="_blank" rel="noopener">Chat on WhatsApp</a>`);
@@ -68,16 +65,16 @@ if (!["contact.html", "apply.html"].includes(page)) {
 }
 
 /* Home */
-const land = c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:960px) 60vw, 40vw")}<div><h3>${c.name}</h3>${c.note}</div></a>`;
+const land = c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:960px) 50vw, 25vw")}<h3>${c.name}</h3></a>`;
+const tile = (c, href, more = "") => `<a class="course" href="${href}"${more}><h3>${c.name}</h3>${object(c.id, "(max-width:960px) 50vw, 25vw")}</a>`;
+if ($("#courses")) $("#courses").innerHTML = COURSES.map(c => tile(c, c.page)).join("");
+if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(land).join("");
 if ($("#screen")) {
   /* slideshow on the laptop screen; the headline follows it */
 {const s=$("#screen"),n=$("#dots"),role=$("#role");s.innerHTML=COURSES.map((c,i)=>photo(c.image,"(max-width:960px) 60vw, 34vw",`style="--p:50% ${c.fy}" ${i?'fetchpriority="low"':""}`)).join("");n.innerHTML=COURSES.map(c=>`<button aria-label="${c.name}"><i></i></button>`).join("")+'<button class="hold" aria-label="Pause slideshow"></button>';
  const im=$$("img",s),bs=$$("button:not(.hold)",n),h=$(".hold",n);let now=0,play=!calm,left=0;
  const show=i=>{now=i%im.length;left=0;im.forEach((x,k)=>x.classList.toggle("on",k==now));bs.forEach((x,k)=>x.setAttribute("aria-pressed",k==now));role.innerHTML=`<b>${COURSES[now].job}</b><svg viewBox="0 0 200 20" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M3 14C50 3 130 2 197 11"/></svg>`};
  bs.forEach((b,i)=>b.onclick=()=>show(i));const lab=()=>{h.classList.toggle("off",!play);h.setAttribute("aria-label",play?"Pause slideshow":"Play slideshow")};h.onclick=()=>{play=!play;lab()};show(0);lab();setInterval(()=>{if(play&&!document.hidden&&scrollY<innerHeight&&(left+=250)>=4500)show(now+1)},250)}
-  $("#courses").innerHTML = COURSES.map(c => `<a class="course" href="${c.page}">${photo(c.image, "(max-width:1180px) 45vw, 25vw", `loading="lazy" style="object-position:${c.fx} ${c.fy}"`)}<div><h3>${c.name}</h3><p>${c.summary}</p><span>${c.levels[0].short} to ${c.levels.at(-1).short}</span></div></a>`).join("");
-  $("#lands").innerHTML = COUNTRIES.map(land).join("");
-  {const s=$("#stack");s.innerHTML=QUESTIONS.map(x=>`<div class="q"><h3>${x.q}</h3><p>${x.a}</p></div>`).join("");const q=$$(".q",s);let n=0;const d=()=>q.forEach((x,i)=>{const k=(i-n+q.length)%q.length;x.style.setProperty("--k",Math.min(k,2));x.classList.toggle("on",!k);x.setAttribute("aria-hidden",!!k);if(k>2)x.style.zIndex=1;else x.style.zIndex=""});const[a,b]=$$(".turn button");a.onclick=()=>{n=(n+q.length-1)%q.length;d()};b.onclick=()=>{n=(n+1)%q.length;d()};d()}
 }
 
 /* Video player */
@@ -122,9 +119,6 @@ function levels(el, c) {
   rows.forEach((r, i) => $("button", r).onclick = () => open(i));
   open(0);
 }
-/* Courses page */
-if ($("#course-list")) $("#course-list").innerHTML = COURSES.map(c => `<a class="subject" href="${c.page}" style="--c:${COLOUR[c.id]}"><h2>${c.name}</h2><p>${c.summary}</p><b>${c.levels[0].short} to ${c.levels.at(-1).short}</b>${object(c.id, "(max-width:960px) 80vw, 30vw")}</a>`).join("");
-
 /* Single course page */
 if ($("#course")) {
   const c = COURSES.find(x => x.page === page);
@@ -147,7 +141,7 @@ if ($("#degrees")) {
     $("#degrees").innerHTML = DEGREES.map(g => {
       const items = g.items.filter(x => `${g.group} ${x}`.toLowerCase().includes(q));
       n += items.length;
-      return items.length ? `<section><h3>${g.group}</h3><p>${g.note}</p><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></section>` : "";
+      return items.length ? `<details${q ? " open" : ""}><summary>${g.group}<span>${items.length}</span></summary><p>${g.note}</p><ul>${items.map(x => `<li>${x}</li>`).join("")}</ul></details>` : "";
     }).join("");
     $("#count").textContent = n ? `${n} ${n === 1 ? "programme" : "programmes"}` : "No programme matches that search. Try a shorter word, or ask us on WhatsApp.";
   };
@@ -289,6 +283,6 @@ if ($("#application")) {
 /* Country pages: each subject opens a ready-written WhatsApp question */
 if ($("#ask-subject")) {
   const box = $("#ask-subject"), place = box.dataset.country;
-  box.innerHTML = COURSES.map(c => `<a href="${waLink(`Hello, I would like to study ${c.id === "it" ? "IT" : c.name.toLowerCase()} in ${place}. What are my options?`)}" target="_blank" rel="noopener" style="--c:${COLOUR[c.id]}">${c.name}${object(c.id, "(max-width:960px) 40vw, 20vw")}</a>`).join("");
+  box.innerHTML = COURSES.map(c => tile(c, waLink(`Hello, I would like to study ${c.id === "it" ? "IT" : c.name.toLowerCase()} in ${place}. What are my options?`), ' target="_blank" rel="noopener"')).join("");
 }
-if ($("#others")) $("#others").innerHTML = COUNTRIES.filter(c => c.page !== page).map(land).join("");
+if ($("#questions")) $("#questions").innerHTML = QUESTIONS.map(x => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join("");
