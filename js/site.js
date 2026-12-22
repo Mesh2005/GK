@@ -65,9 +65,12 @@ if (!["contact.html", "apply.html"].includes(page)) {
 }
 
 /* Home */
+/* the photo behind each course's object; three sizes of each are in assets/img */
+const SHOTS = { nursing: "uniform", it: "code-desk", business: "office", childhood: "draw" };
+const card = c => `<a class="course shot" href="${c.page}"><img src="assets/img/${SHOTS[c.id]}-900.webp" srcset="assets/img/${SHOTS[c.id]}-500.webp 500w, assets/img/${SHOTS[c.id]}-900.webp 900w" sizes="(max-width:1180px) 48vw, 25vw" alt="" loading="lazy" decoding="async">${object(c.id, "(max-width:1180px) 35vw, 17vw")}<h3>${c.name}</h3></a>`;
 const land = c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:960px) 50vw, 25vw")}<h3>${c.name}</h3></a>`;
 const tile = (c, href, more = "") => `<a class="course" href="${href}"${more}><h3>${c.name}</h3>${object(c.id, "(max-width:960px) 50vw, 25vw")}</a>`;
-if ($("#courses")) $("#courses").innerHTML = COURSES.map(c => tile(c, c.page)).join("");
+if ($("#courses")) $("#courses").innerHTML = COURSES.map(card).join("");
 if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(land).join("");
 if ($("#screen")) {
   /* slideshow on the laptop screen; the headline follows it */
