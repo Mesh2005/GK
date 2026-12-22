@@ -14,17 +14,17 @@
 <link rel="icon" href="assets/img/crest.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..700&family=Figtree:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&display=swap">
 <script src="js/data.js"></script>
 <script>document.documentElement.classList.add("js"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm");</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="apply.html">
+<a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<div class="app-page">
-<section class="top"><h1><span class="ln">Apply</span></h1><div><p class="lead">It takes a few minutes. Have a photo or scan of your passport or NIC and your results sheet ready. You can also send them later.</p></div></section>
-<section class="sec two" style="padding-top:clamp(2.5rem,5vw,4.5rem)">
+<div class="app-page"><section class="top"><div><h1>Apply</h1><p class="lead">It takes a few minutes. Have a photo or scan of your passport or NIC and your results sheet ready. You can also send them later.</p></div><div class="obj"><img src="assets/3d/form-1200.webp" srcset="assets/3d/form-600.webp 600w, assets/3d/form-1200.webp 1200w" sizes="(max-width:960px) 88vw, 40rem" width="1500" height="1074" alt="" style="height:auto" fetchpriority="high"></div></section>
+<section class="sec two">
   <div class="app-side"><ol id="steps" aria-label="Steps"><li>Your details</li><li>Your course</li><li>Documents</li><li>Check</li></ol></div>
   <div class="app-col">
     <p id="app-preview" hidden>Preview version. This form does not send applications yet.</p>
@@ -32,7 +32,7 @@
       <fieldset><legend tabindex="-1">Your details</legend>
         <div class="field"><label for="a-name">Full name</label><small id="h-name">As it appears on your passport or NIC</small><input id="a-name" name="fullname" autocomplete="name" aria-describedby="h-name" required pattern=".*\S.*"></div>
         <div class="pair">
-          <div class="field"><label for="a-phone">Phone or WhatsApp number</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+() \-]{9,20}" title="Enter a phone number, such as 071 234 5678"></div>
+          <div class="field"><label for="a-phone">Phone or WhatsApp number</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+\(\) \-]{9,20}" title="Enter a phone number, such as 071 234 5678"></div>
           <div class="field"><label for="a-email">Email (optional)</label><input id="a-email" name="email" type="email" autocomplete="email"></div>
         </div>
         <div class="moves"><button class="btn">Next: your course</button></div>
@@ -70,8 +70,7 @@
       <div id="app-wa-box" class="moves"><a class="btn" id="app-wa" target="_blank" rel="noopener">Send the details on WhatsApp</a><button type="button" class="btn plain" id="again">Back to my answers</button></div>
     </div>
   </div>
-</section>
-</div>
+</section></div>
 </main>
 <footer id="footer"></footer>
 <script src="js/site.js"></script>
