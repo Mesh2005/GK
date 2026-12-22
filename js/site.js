@@ -181,7 +181,7 @@ $$(".course-list").forEach(box => {
   if (!all.length) return;
   $$(".no-courses").forEach(x => { x.hidden = true; });
   const uniq = k => [...new Set(all.map(c => c[k]).filter(Boolean))], cats = uniq("category"), unis = uniq("university");
-  box.innerHTML = `<div class="tools"><label class="sr" for="q">Search courses</label><input class="search" id="q" type="search" placeholder="Try nursing, computer or MBA" autocomplete="off">
+  box.innerHTML = `<div class="tools"><label class="sr" for="q">Search courses</label><input class="search" id="q" type="search" placeholder="Try nursing" autocomplete="off">
     ${place ? "" : `<button class="only" aria-pressed="false">${HEART}Saved</button>`}</div>
     ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Category">${["All", ...cats].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>` : ""}
     ${unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option>${x}</option>`).join("")}</select></label>` : ""}
