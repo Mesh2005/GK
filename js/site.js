@@ -60,10 +60,11 @@ saved.show();
 {
   const head = $("#header"), burger = $(".burger"), wide = matchMedia("(min-width:1100px) and (hover:hover)");
   const group = $(".fold", head), opener = $("button", group);
-  const fold = on => { group.classList.toggle("on", on); opener.setAttribute("aria-expanded", on); };
-  const full = on => head.classList.toggle("full", on);
+  /* the countries and previews only ever open inside the wide panel, so opening one widens it and narrowing it closes the list */
+  const fold = on => { if (on && wide.matches) full(true); group.classList.toggle("on", on); opener.setAttribute("aria-expanded", on); };
+  const full = on => { head.classList.toggle("full", on); if (!on) fold(false); };
   const menu = on => {
-    fold(false); full(false);
+    full(false);
     head.classList.toggle("open", on);
     burger.setAttribute("aria-expanded", on);
     burger.textContent = on ? "Close" : "Menu";
@@ -76,13 +77,17 @@ saved.show();
   /* previews */
   document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="peek" aria-hidden="true"><div class="film">${PAGES.map(p => `<img sizes="calc(100vw - 5.5rem)" data-set="assets/pages/${slug(p)}.webp 1200w, assets/pages/${slug(p)}-1900.webp 1900w, assets/pages/${slug(p)}-2700.webp 2700w" alt="">`).join("")}</div><div class="about"><b></b><span></span><i>Click to open</i></div></div>`);
   const peek = $(".peek"), pics = $$(".film img", peek), links = PAGES.map(p => $(`nav a[href="${p.page}"]`, head));
-  let now = -1, timer, busy = false;
+  let now = -1, timer, busy = false, arrived = false;
+  try { arrived = !!sessionStorage.getItem("tpk-arrived"); sessionStorage.removeItem("tpk-arrived"); } catch { /* storage is off */ }
   /* a picture that is leaving stays where it had moved to while it fades */
   const rest = () => { if (now >= 0) pics[now].style.transform = getComputedStyle(pics[now]).transform; };
   const show = i => {
     clearTimeout(timer);
     if (i === now || busy) return;
-    if (PAGES[i].page === page) return hide();
+    /* just arrived through the panel: do not cover the new page with its own picture */
+    if (PAGES[i].page === page && arrived) return hide();
+    arrived = false;
+    full(true);
     rest();
     now = i;
     const p = PAGES[i];
@@ -92,6 +97,7 @@ saved.show();
     links.forEach((x, k) => x.classList.toggle("seen", k === i));
     $("b", peek).textContent = p.inside ? `Study in ${p.name}` : p.name;
     $("span", peek).textContent = p.note;
+    $("i", peek).textContent = p.page === page ? "You are here" : "Click to open";
     peek.classList.add("on");
   };
   const hide = () => { clearTimeout(timer); if (busy) return; rest(); now = -1; peek.classList.remove("on"); links.forEach(x => x.classList.remove("seen")); };
@@ -99,12 +105,17 @@ saved.show();
   /* the picture grows until it is the page, then the page itself opens */
   const jump = i => {
     if (busy) return;
-    const go = () => { location.href = PAGES[i].page; };
+    const go = () => {
+      try { sessionStorage.setItem("tpk-arrived", 1); } catch { /* storage is off */ }
+      location.href = PAGES[i].page;
+      /* the page never came: put the panel back to work */
+      setTimeout(() => { busy = false; peek.getAnimations({ subtree: true }).forEach(x => x.cancel()); peek.classList.remove("grow"); hide(); }, 8000);
+    };
     if (calm || now !== i || !pics[i].complete) return go();
     const a = peek.getBoundingClientRect(), left = parseFloat(getComputedStyle(document.body).paddingLeft), w = innerWidth - left, size = a.width / w, pic = pics[i];
     const moved = new DOMMatrix(getComputedStyle(pic).transform).m42 / size, ease = { duration: 560, easing: "cubic-bezier(.45,0,.1,1)", fill: "forwards" };
     busy = true;
-    fold(false); full(false);
+    full(false);
     peek.classList.add("grow");
     pic.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], ease);
     peek.animate([
@@ -116,12 +127,12 @@ saved.show();
      so it closes when the pointer goes to a name above it or leaves the panel */
   const away = () => { hide(); if (!wide.matches || busy) return; if (!$(":focus-visible", group)) fold(false); if (!$(":focus-visible", head)) full(false); };
   let finger = false;
-  opener.onpointerenter = e => { if (wide.matches && e.pointerType === "mouse") later(() => { fold(true); hide(); }, 120); };
-  opener.onpointerdown = e => { finger = e.pointerType !== "mouse"; };
+  opener.onpointerenter = e => { if (wide.matches && e.pointerType !== "touch") later(() => { fold(true); hide(); }, 120); };
+  opener.onpointerdown = e => { finger = e.pointerType === "touch"; };
   opener.onclick = e => { if (wide.matches) full(true); fold(wide.matches && e.detail && !finger ? true : !group.classList.contains("on")); };
   group.onfocusout = e => { if (wide.matches && e.relatedTarget && !group.contains(e.relatedTarget)) fold(false); };
   links.forEach((a, i) => {
-    a.onpointerenter = e => { if (wide.matches && e.pointerType === "mouse") later(() => { if (i < firstIn) fold(false); show(i); }, now < 0 ? 240 : 40); };
+    a.onpointerenter = e => { if (wide.matches && e.pointerType !== "touch") later(() => { if (i < firstIn) fold(false); show(i); }, now < 0 ? 240 : 40); };
     a.onfocus = () => { if (wide.matches && a.matches(":focus-visible")) show(i); };
     a.onblur = () => later(hide, 120);
     a.onclick = e => {
@@ -131,18 +142,20 @@ saved.show();
       jump(i);
     };
   });
-  $(".logo").onpointerenter = $(".kept").onpointerenter = $(".call").onpointerenter = $(".bars").onpointerenter = () => later(away, 120);
-  head.onpointerenter = e => { if (wide.matches && !busy && e.pointerType === "mouse") full(true); };
+  $(".logo").onpointerenter = $(".kept").onpointerenter = $(".call").onpointerenter = $(".bars").onpointerenter = () => { if (wide.matches) later(() => { hide(); fold(false); }, 120); };
+  /* "move" as well as "enter": the pointer may already be over the panel when the page opens */
+  head.onpointerenter = e => { if (e.pointerType !== "touch") clearTimeout(timer); };
+  head.onpointermove = e => { if (wide.matches && !busy && e.pointerType !== "touch" && !head.classList.contains("full")) full(true); };
   /* once the page has settled, load the pictures one by one, so that the first preview opens without waiting */
   const fetchAll = async () => { for (const x of pics) { while (head.classList.contains("full")) await new Promise(r => setTimeout(r, 400)); if (!wide.matches) return; x.srcset ||= x.dataset.set; await x.decode().catch(() => {}); } };
   addEventListener("load", () => setTimeout(fetchAll, 600));
   head.onfocusin = () => { if (wide.matches && $(":focus-visible", head)) full(true); };
   head.onfocusout = e => { if (wide.matches && !head.contains(e.relatedTarget) && !head.matches(":hover")) later(away, 120); };
   document.addEventListener("pointerdown", e => { if (wide.matches && !head.contains(e.target) && !peek.contains(e.target)) away(); });
-  head.onpointerleave = () => later(away, 320);
+  head.onpointerleave = () => { arrived = false; later(away, 320); };
   peek.onpointerenter = () => clearTimeout(timer);
   peek.onpointerleave = () => later(away, 320);
-  peek.onclick = () => jump(now);
+  peek.onclick = () => { if (now < 0) return; if (PAGES[now].page === page) away(); else jump(now); };
   addEventListener("keydown", e => { if (e.key !== "Escape") return; hide(); if (group.contains(document.activeElement)) opener.focus(); fold(false); if (wide.matches) full(false); if (head.classList.contains("open")) { menu(false); burger.focus(); } });
   /* coming back with the browser's back button */
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
