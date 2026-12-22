@@ -211,8 +211,44 @@ function setVideo(box, src, poster, title, autoplay) {
   box.innerHTML = `<video playsinline preload="none" poster="${poster}" src="${src}" aria-label="${title}"></video>
     <button class="play"><span><span class="tri"></span></span><span class="sr">Play ${title}</span></button>`;
   const v = $("video", box), b = $(".play", box);
-  const start = () => { b.remove(); v.controls = true; v.play().catch(() => {}); };
-  b.onclick = () => { start(); v.focus(); };
+  /* our own buttons: play, sound and full screen, with no timeline */
+  const mark = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const flip = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); };
+  const start = () => {
+    b.hidden = true;
+    box.insertAdjacentHTML("beforeend", `<div class="deck"><button></button><button></button><button aria-label="Full screen">${mark("M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5")}</button></div>`);
+    const [go, sound, big] = $$(".deck button", box);
+    let timer, asleep = false;
+    const wake = () => {
+      box.classList.remove("quiet");
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (!v.paused && !$(".deck :focus-visible", box)) box.classList.add("quiet"); }, 2400);
+    };
+    const draw = () => {
+      go.innerHTML = mark(v.paused ? "M8 5v14l11-7Z" : "M8 5v14M16 5v14");
+      go.setAttribute("aria-label", v.paused ? "Play" : "Pause");
+      sound.innerHTML = mark("M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" + (v.muted ? "M16 9.5l5 5M21 9.5l-5 5" : "M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"));
+      sound.setAttribute("aria-label", v.muted ? "Turn sound on" : "Turn sound off");
+      wake();
+    };
+    go.onclick = flip;
+    /* on a touch screen the first tap only brings the buttons back */
+    v.onpointerdown = e => { asleep = e.pointerType === "touch" && box.classList.contains("quiet"); };
+    v.onclick = () => { if (!asleep) flip(); wake(); };
+    sound.onclick = () => { v.muted = !v.muted; };
+    big.onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    };
+    v.onplay = v.onpause = v.onended = v.onvolumechange = draw;
+    box.onpointermove = e => { if (e.pointerType !== "touch") wake(); };
+    box.onfocusin = wake;
+    draw();
+    flip();
+  };
+  box.classList.remove("quiet");
+  b.onclick = () => { start(); $(".deck button", box).focus({ preventScroll: true }); };
   if (autoplay) start();
 }
 
