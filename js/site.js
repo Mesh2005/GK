@@ -7,7 +7,7 @@ const query = new URLSearchParams(location.search);
 
 /* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
    A photo that is not in this list is simply loaded as it is, so give a new photo a new file name. */
-const COPIES = {"crest":[[240,240],[480,480],[900,900]],"abeysinghe":[[300,300],[700,522]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"kalaielan":[[300,300],[700,700]],"logo":[[360,360],[700,700]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"sankalpana":[[300,300],[700,700]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"nurse":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2600,2600]],"usa":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]]};
+const COPIES = {"crest":[[240,240],[480,480],[900,900]],"abeysinghe":[[300,300],[700,522]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"kalaielan":[[300,300],[700,700]],"logo":[[360,360],[700,700]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"mathuja":[[300,300],[700,700]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"sankalpana":[[300,300],[700,700]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"usa":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-it":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-business":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-nursing":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]]};
 const pic = (src, sizes, extra = 'loading="lazy"') => {
   const name = src.split("/").pop().split(".")[0], list = COPIES[name];
   return `src="${src}" ${list ? `srcset="${list.map(([w, real]) => `assets/img/${name}-${w}.webp ${real}w`).join(", ")}" sizes="${sizes}"` : ""} decoding="async" ${extra}`;
@@ -366,37 +366,22 @@ if ($("#screen")) {
     <div class="cap"><p>${s.summary}</p><a class="btn white see" href="${find(s)}">See the courses</a></div></div>`).join("") + '<button class="hold"></button>';
   const leaves = $$(".leaf", box), hold = $(".hold", box);
   let now = -1, play = !calm, spent = 0, tabbing = false;
-  /* the headline always fills the line: the letters grow wider or narrower to fit the word */
-  const fits = {}, rule = document.createElement("span");
+  /* the headline is as large as the longest word allows, so it keeps one size while the words change */
+  const rule = document.createElement("span");
   rule.className = "rule";
   const measure = () => {
     if (!role) return;
-    const h = $(".become"), wide = h.clientWidth, two = getComputedStyle(h).flexDirection === "column";
+    const h = $(".become"), two = getComputedStyle(h).flexDirection === "column";
     h.append(rule);
-    const best = text => {
-      let lo = 75, hi = 125;
-      rule.style.fontSize = ""; rule.textContent = text;
-      for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; rule.style.fontStretch = m + "%"; if (rule.offsetWidth <= wide) lo = m; else hi = m; }
-      rule.style.fontStretch = lo.toFixed(1) + "%";
-      const over = rule.offsetWidth / wide;
-      return { w: lo.toFixed(1) + "%", s: over > 1 ? (1 / over).toFixed(3) : 1 };
-    };
-    SUBJECTS.forEach(s => { fits[s.job] = best(two ? s.job : `Become a ${s.job}`); });
-    fits.first = two ? best("Become a") : null;
+    const widest = Math.max(...SUBJECTS.map(s => { rule.textContent = two ? s.job : `Become a ${s.job}`; return rule.offsetWidth; }));
     rule.remove();
-    if (now >= 0) fit();
-  };
-  const fit = () => {
-    const f = fits[SUBJECTS[now].job], a = fits.first || f, one = $(".fit", role.parentElement);
-    if (!f) return;
-    one.style.fontStretch = a.w; one.style.fontSize = a.s + "em";
-    role.style.fontStretch = f.w; role.style.fontSize = f.s + "em";
+    for (const x of $$(".fit", h)) x.style.fontSize = `${Math.min(1, h.clientWidth * .985 / widest).toFixed(3)}em`;
   };
   const show = i => {
     now = i % leaves.length; spent = 0;
     leaves.forEach((x, k) => x.classList.toggle("on", k === now));
     document.documentElement.style.setProperty("--tint", SUBJECTS[now].tint);
-    if (role) { fit(); role.innerHTML = [...SUBJECTS[now].job].map((c, k) => `<span class="lt" style="--n:${k}">${c}</span>`).join(""); }
+    if (role) { role.innerHTML = [...SUBJECTS[now].job].map((c, k) => `<span class="lt" style="--n:${k}">${c}</span>`).join(""); }
   };
   const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause slideshow" : "Play slideshow"); };
   leaves.forEach((x, i) => {
@@ -513,7 +498,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
       g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.arc(x, y, size * (main ? .013 : .01), 0, 7); g.fill();
       if (main) { const p = (t / 1600) % 1; g.strokeStyle = `rgba(255,90,54,${1 - p})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * (.013 + p * .05), 0, 7); g.stroke(); }
       if (!name) return;
-      const fs = Math.max(14, size * .032); g.font = `700 ${fs}px "Mona Sans","Segoe UI",sans-serif`;
+      const fs = Math.max(14, size * .032); g.font = `700 ${fs}px "Sofia Sans","Segoe UI",sans-serif`;
       const tw = g.measureText(name).width + fs * 1.3, up = y < cy || !main, ty = y + (up ? -fs * 2.2 : fs * .7), tx = Math.max(size * .08, Math.min(size * .92 - tw, x - tw / 2));
       g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.roundRect(tx, ty, tw, fs * 1.6, fs * .8); g.fill();
       g.fillStyle = main ? "#0b2e3b" : "#0b2e3b"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);

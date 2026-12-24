@@ -55,7 +55,7 @@ const STEPS = [
      startAt           the suggested step after O/L, A/L, a diploma, a bachelor's and a master's degree */
 const SUBJECTS = [
   {
-    id: "nursing", job: "nurse", name: "Nursing", tint: "#cfddff", image: "assets/img/nurse.jpg", fx: "46%", fy: "8%", find: "nursing",
+    id: "nursing", job: "nurse", name: "Nursing", tint: "#cfddff", image: "assets/img/slide-nursing.jpg", fx: "56%", fy: "45%", find: "nursing",
     summary: "From healthcare assistant to registered nurse, specialist and researcher.",
     startAt: [0, 3, 4, 5, 6],
     levels: [
@@ -69,7 +69,7 @@ const SUBJECTS = [
     ]
   },
   {
-    id: "it", job: "developer", name: "Information technology", tint: "#bdeeda", image: "assets/img/it.jpg", fx: "42%", fy: "25%", find: "computing",
+    id: "it", job: "developer", name: "Information technology", tint: "#bdeeda", image: "assets/img/slide-it.jpg", fx: "71%", fy: "30%", find: "computing",
     summary: "Start with computer basics and build towards software, networks, data or security.",
     startAt: [0, 3, 3, 4, 5],
     levels: [
@@ -82,7 +82,7 @@ const SUBJECTS = [
     ]
   },
   {
-    id: "business", job: "manager", name: "Business management", tint: "#ffd3bf", image: "assets/img/business.jpg", fx: "36%", fy: "10%", find: "business",
+    id: "business", job: "manager", name: "Business management", tint: "#ffd3bf", image: "assets/img/slide-business.jpg", fx: "38%", fy: "20%", find: "business",
     summary: "Office skills first, then marketing, finance, people and strategy.",
     startAt: [0, 3, 3, 4, 5],
     levels: [
@@ -95,7 +95,7 @@ const SUBJECTS = [
     ]
   },
   {
-    id: "childhood", job: "teacher", name: "Early childhood education", tint: "#ffe48a", image: "assets/img/childhood.jpg", fx: "27%", fy: "22%", find: "childhood",
+    id: "childhood", job: "teacher", name: "Early childhood education", tint: "#ffe48a", image: "assets/img/slide-childhood.jpg", fx: "49%", fy: "12%", find: "childhood",
     summary: "Learn to care for, teach and support children from birth to age 8.",
     startAt: [0, 3, 3, 4, 5],
     levels: [
