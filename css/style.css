@@ -84,20 +84,25 @@ html:not(.calm) .p-name { animation: unfold 1s .75s var(--back) backwards; } htm
 @media (hover: hover) { .dot:hover { scale: 1.3; z-index: 1; } .dot:hover + .dot, .dot:has(+ .dot:hover) { scale: 1.12; } }
 .dot:hover .flat { animation: nod .6s var(--ease); } @keyframes nod { 30% { transform: rotate(-11deg) scale(1.12); } 65% { transform: rotate(7deg) scale(1.06); } }
 .dot:active i { scale: .88; } .dot:focus-visible i { outline: 3px solid var(--red); outline-offset: 3px; }
-/* the message bubble beside an icon: the page itself, small. Its tail runs from the top left corner to the icon.
-   It opens at .72 of its size and slowly grows to its full size while the pointer rests */
-.cloud { --face: #fff; position: fixed; z-index: 31; width: min(38rem, 100vw - 10rem, 105vh); display: block; color: var(--ink); text-decoration: none; visibility: hidden; opacity: 0; scale: .72; transform-origin: -3rem var(--tip); filter: drop-shadow(0 .9rem 1.5rem rgb(11 46 59 / .32)); transition: opacity .16s, visibility .16s; }
-.cloud.on { visibility: visible; opacity: 1; } .cloud.grow { will-change: scale; transition: opacity .16s, visibility .16s, scale 2.8s .45s cubic-bezier(.35, 0, .3, 1); scale: 1; }
-.cloud::before { content: ""; position: absolute; left: -3.1rem; width: 3.2rem; top: 0; height: 3.4rem; background: var(--face); clip-path: polygon(0 1.5rem, 100% 0, 100% 100%); }
-.cloud.low::before { top: calc(var(--tip) - 1.7rem); clip-path: polygon(0 50%, 100% 12%, 100% 88%); }
-.frame { position: relative; display: block; background: var(--face); border-radius: 0 1.8rem 1.8rem 1.8rem; padding: .7rem .7rem 0; } .cloud.low .say, .cloud.under .frame { border-radius: 1.8rem; }
-.shots { position: relative; display: block; aspect-ratio: 1100 / 688; border-radius: .4rem 1.2rem 1.2rem 1.2rem; overflow: hidden; background: var(--card); } .shots img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .shots img.on { opacity: 1; }
-.frame b { display: block; padding: .75rem .7rem .9rem; font-weight: 800; font-stretch: 112%; font-size: 1.5rem; line-height: 1; letter-spacing: -.03em; }
-.cloud.under { width: min(38rem, 100vw - 2.5rem); transform-origin: var(--tip) calc(100% + 2rem); } .cloud.under::before { left: calc(var(--tip) - 1.3rem); top: calc(100% - .1rem); width: 2.6rem; height: 2rem; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* the message bubble beside an icon: the page itself. `.cloud` has the size of the grown page, `.frame` starts small (--s, moved by --sx and --sy)
+   and grows to that size. The tail keeps its size and stays on the icon */
+.cloud { position: fixed; z-index: 31; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .2s, visibility .2s; }
+.cloud.on { visibility: visible; opacity: 1; }
+.cloud::before { content: ""; position: absolute; z-index: 1; left: -3.1rem; width: 3.3rem; top: calc(var(--tip) - 1.5rem); height: 3.4rem; background: #fff; clip-path: polygon(0 1.5rem, 100% 0, 100% 100%); }
+.cloud.on::before, .cloud.on .frame { pointer-events: auto; }
+.frame { position: absolute; inset: 0; padding: var(--pad); background: #fff; border-radius: 0 var(--round) var(--round) var(--round); transform-origin: 0 0; transform: translate(var(--sx), var(--sy)) scale(var(--s)); box-shadow: 0 2.4rem 5rem rgb(11 46 59 / .42), 0 0 0 1px rgb(11 46 59 / .08); cursor: pointer; }
+.cloud.low .frame, .cloud.under .frame { border-radius: var(--round); }
+.cloud.grow .frame { transform: none; border-radius: 1.8rem; transition: transform .95s cubic-bezier(.45, 0, .12, 1), border-radius .95s; }
+.shots { position: relative; width: 100%; height: 100%; border-radius: 1.3rem; overflow: hidden; background: #fff; }
+.shots img { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; } .shots img.on { opacity: 1; }
+.shots iframe { position: absolute; left: 0; top: 0; width: var(--pw); height: var(--ph); border: 0; background: #fff; transform-origin: 0 0; transform: scale(var(--z)); display: none; opacity: 0; transition: opacity .3s; } .shots iframe.on { display: block; } .shots iframe.ready { opacity: 1; }
+.cloud.under::before { left: calc(var(--tip) - 1.3rem); top: calc(100% - .1rem); width: 2.6rem; height: 2rem; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.cloud.going { z-index: 75; } .cloud.going::before { opacity: 0; transition: opacity .15s; } .cloud.going .frame { transition: none; }
 @media (hover: none) { .cloud { display: none; } }
+/* a page while it is shown in the bubble */
+.look { overscroll-behavior: contain; } .look, .look * { cursor: pointer !important; } .look .dock, .look .wa, .look .agent, .look .cloud { display: none !important; }
 
-/* the small page opening out over the screen, and the next page starting under it */
-.opener { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: #fff; transform-origin: 0 0; will-change: transform, clip-path; } .opener img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* the next page starts under a picture of itself if the live page was not ready yet */
 .opening::after { content: ""; position: fixed; inset: 0; z-index: 70; background: #fff var(--shot) 50% 0 / cover no-repeat; transition: opacity .42s; pointer-events: none; } .opened::after { opacity: 0; } .came header .part { animation: none !important; }
 
 /* Chat with Agent */

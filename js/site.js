@@ -69,36 +69,52 @@ saved.show();
   let busy = false, tuck = 0;
   const isOut = () => dock.classList.contains("out");
 
-  /* The message bubble: one for all icons. It opens beside the icon under the pointer, with its tail on that icon,
-     and stays while the pointer is on the icon or in the bubble */
-  document.body.insertAdjacentHTML("beforeend", `<a class="cloud" aria-hidden="true" tabindex="-1"><span class="frame"><span class="shots">${ITEMS.map(p => `<img alt="" width="1100" height="688" data-src="assets/pages/${p.page.replace(".html", ".webp")}">`).join("")}</span><b></b></span></a>`);
-  const cloud = $(".cloud"), shots = $$("img", cloud);
-  let told = -1, soon = 0, gone = 0;
-  const hush = () => { clearTimeout(soon); clearTimeout(gone); gone = 0; told = -1; cloud.classList.remove("on", "grow"); };
-  const leave = () => { clearTimeout(soon); if (!gone) gone = setTimeout(hush, 380); };
+  /* The message bubble: one for all icons. It opens beside the icon under the pointer, with its tail on that icon, and holds
+     the page itself, small: first a picture of it, then the live page. When the pointer rests on the icon or moves into the bubble,
+     it grows until it nearly fills the screen, and the mouse wheel scrolls the page inside */
+  document.body.insertAdjacentHTML("beforeend", `<div class="cloud" aria-hidden="true"><div class="frame"><div class="shots">${ITEMS.map(p => `<img alt="" data-src="assets/pages/${p.page.replace(".html", ".webp")}">`).join("")}</div></div></div>`);
+  const cloud = $(".cloud"), frame = $(".frame", cloud), shots = $(".shots", cloud), pics = $$("img", cloud);
+  let told = -1, soon = 0, gone = 0, swell = 0, fit = {}, lives = [];
+  const live = () => lives.find(x => x.k === told);
+  const send = (x, m) => x && x.el.contentWindow?.postMessage(m, "*");
+  const hush = () => { clearTimeout(soon); clearTimeout(gone); clearTimeout(swell); gone = 0; told = -1; cloud.classList.remove("on"); };
+  /* icons move a little under the pointer, so it only counts as gone when it is off the whole row of icons */
+  let at = [0, 0];
+  addEventListener("pointermove", e => { at = [e.clientX, e.clientY]; }, { passive: true, capture: true });
+  const onDock = () => { const r = dock.getBoundingClientRect(); return dock.matches(":hover") || at[0] > r.left - 12 && at[0] < r.right + 12 && at[1] > r.top - 12 && at[1] < r.bottom + 12; };
+  const leave = () => { clearTimeout(soon); if (!gone && !busy) gone = setTimeout(() => { gone = 0; if (told >= 0 && onDock() && !busy) leave(); else hush(); }, 420); };
+  const grow = () => { clearTimeout(swell); if (told >= 0) cloud.classList.add("grow"); };
   const tell = k => {
     if (busy || k === told) return;
-    const p = ITEMS[k], fresh = told < 0;
-    told = k;
-    shots.forEach((x, i) => { if (!x.src) x.src = x.dataset.src; x.classList.toggle("on", i === k); });
-    cloud.href = p.page; $("b", cloud).textContent = p.name;
-    const under = getComputedStyle(dock).display === "flex", d = dots[k], a = d.offsetLeft, rem = parseFloat(getComputedStyle(root).fontSize), box = dock.getBoundingClientRect();
-    /* the place of the icon at rest: it may still be on its way */
-    const x = box.left + a + d.offsetWidth / 2, y = box.top + d.offsetTop + d.offsetHeight / 2, w = cloud.offsetWidth, h = cloud.offsetHeight;
-    let left, top;
-    cloud.classList.toggle("under", under);
-    if (under) {
-      left = Math.max(12, Math.min(innerWidth - w - 20, x - w / 2)); top = y - d.offsetHeight / 2 - h - rem * 2.6;
-      cloud.style.setProperty("--tip", `${x - left}px`);
-    } else {
-      left = x + d.offsetWidth / 2 + rem * 3.4; top = Math.max(12, Math.min(innerHeight - h - 12, y - rem * 1.5));
-      cloud.style.setProperty("--tip", `${y - top}px`);
-      cloud.classList.toggle("low", y - top > rem * 1.6);
+    told = k; clearTimeout(swell);
+    pics.forEach((x, i) => { if (!x.src) x.src = x.dataset.src; x.classList.toggle("on", i === k); });
+    /* the live page. The last three stay ready */
+    let me = live();
+    if (!me) {
+      const el = document.createElement("iframe");
+      el.name = "tpk-look"; el.tabIndex = -1; el.title = ITEMS[k].name; el.src = ITEMS[k].page;
+      shots.append(el); me = { k, el, y: 0, ready: false };
     }
-    cloud.style.left = `${left}px`; cloud.style.top = `${top}px`;
-    /* small first, then slowly a little bigger for as long as the pointer rests */
-    cloud.classList.remove("grow"); cloud.classList.add("on"); cloud.offsetWidth; cloud.classList.add("grow");
-    if (!calm && fresh) cloud.animate([{ scale: .08, opacity: 0 }, { scale: .72, opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
+    lives = [...lives.filter(x => x !== me), me];
+    while (lives.length > 3) lives.shift().el.remove();
+    lives.forEach(x => { x.el.classList.toggle("on", x === me); });
+    send(me, { tpk: "top" }); me.y = 0;
+    const d = dots[k], under = getComputedStyle(dock).display === "flex", rem = parseFloat(getComputedStyle(root).fontSize), box = dock.getBoundingClientRect(), W = innerWidth, H = innerHeight, pad = rem * .55;
+    /* the place of the icon at rest: it may still be on its way */
+    const x = box.left + d.offsetLeft + d.offsetWidth / 2, y = box.top + d.offsetTop + d.offsetHeight / 2;
+    const start = under ? 12 : x + d.offsetWidth / 2 + rem * 3.4, floor = under ? y - d.offsetHeight / 2 - rem * 2.6 : H;
+    /* z: how much smaller than the screen the grown page is. The page inside is laid out exactly as on the screen */
+    const z = Math.min(.86, (W - start - 28 - pad * 2) / W, (floor - 24 - pad * 2) / H), w = W * z + pad * 2, h = H * z + pad * 2, s = Math.min(1, Math.min(rem * 31, W * .5) / w);
+    const left = under ? (W - w) / 2 : start, top = under ? floor - h : (H - h) / 2;
+    const sx = under ? Math.max(12, Math.min(W - w * s - 12, x - w * s / 2)) - left : 0, sy = under ? h - h * s : Math.max(12, Math.min(H - h * s - 12, y - rem * 1.5)) - top;
+    fit = { left, top, pad, z };
+    cloud.classList.remove("grow");
+    cloud.classList.toggle("under", under); cloud.classList.toggle("low", !under && y - top - sy > rem * 1.6);
+    for (const [n, v] of Object.entries({ left, top, width: w, height: h })) cloud.style[n] = `${v}px`;
+    for (const [n, v] of Object.entries({ tip: `${under ? x - left : y - top}px`, sx: `${sx}px`, sy: `${sy}px`, s, pad: `${pad}px`, z, pw: `${W}px`, ph: `${H}px`, round: `${1.7 / s}rem` })) cloud.style.setProperty(`--${n}`, v);
+    cloud.classList.add("on");
+    if (!calm) frame.animate([{ transform: under ? `translate(${x - left}px,${h}px) scale(.03)` : `translate(${-rem * 3}px,${y - top}px) scale(.03)`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: `translate(${sx}px,${sy}px) scale(${s})` }], { duration: 360, easing: "cubic-bezier(.3,1.25,.5,1)" });
+    swell = setTimeout(grow, 750);
   };
   dots.forEach((d, k) => {
     d.addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; clearTimeout(gone); gone = 0; clearTimeout(soon); soon = setTimeout(() => tell(k), told < 0 ? 60 : 130); });
@@ -106,15 +122,28 @@ saved.show();
     d.addEventListener("focus", () => { if (d.matches(":focus-visible")) tell(k); });
     d.addEventListener("blur", leave);
   });
-  cloud.addEventListener("pointerenter", () => { clearTimeout(gone); gone = 0; clearTimeout(soon); });
+  cloud.addEventListener("pointerenter", () => { clearTimeout(gone); gone = 0; clearTimeout(soon); grow(); });
   cloud.addEventListener("pointerleave", leave);
   addEventListener("keydown", e => { if (e.key === "Escape") hush(); });
+  /* the wheel belongs to the page in the bubble, also while the pointer is still on the icon */
+  for (const el of [dock, cloud]) el.addEventListener("wheel", e => { if (told < 0) return; e.preventDefault(); grow(); send(live(), { tpk: "by", y: e.deltaY * (e.deltaMode === 1 ? 32 : 1) }); }, { passive: false });
+  /* what the live page tells: it is ready, how far it is scrolled, or that it was pressed */
+  addEventListener("message", e => {
+    const x = lives.find(x => x.el.contentWindow === e.source), m = e.data;
+    if (!x || !m) return;
+    if (m.tpk === "ready") { x.ready = true; x.el.classList.add("ready"); }
+    if (m.tpk === "at") x.y = +m.y || 0;
+    if (m.tpk !== "press" || x.k !== told) return;
+    x.y = +m.y || 0;
+    const file = /^([\w-]+\.html)(?:\?[\w=&%+.-]*)?$/.exec(m.href || ""), p = file && itemOf(file[1]);
+    if (p && file[1] !== ITEMS[told].page) { const b = x.el.getBoundingClientRect(); jump(m.href, p, b.left + m.x * b.width, b.top + m.up * b.height); } else press();
+  });
 
   /* Home stands alone. Pointing at it (or tapping it, or reaching it with the Tab key) makes the other icons jump out;
      they go back behind it when the pointer leaves or the page is tapped */
   const spread = on => { clearTimeout(tuck); tuck = 0; dock.classList.toggle("out", on); root.classList.toggle("spread", on); if (!on) hush(); };
   const later = ms => { if (!tuck) tuck = setTimeout(() => { tuck = 0; if (!busy && !$(".dot:focus-visible", dock)) spread(false); }, ms); };
-  dots[0].addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; spread(true); shots.forEach(x => { if (!x.src) x.src = x.dataset.src; }); });
+  dots[0].addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; spread(true); pics.forEach(x => { if (!x.src) x.src = x.dataset.src; }); });
   dock.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) spread(true); });
   dock.addEventListener("focusout", () => later(200));
   addEventListener("pointermove", e => {
@@ -144,25 +173,29 @@ saved.show();
       { transform: "none" }], { duration: 500, fill: "both" });
     ink.finished.then(() => { location.href = url; setTimeout(() => { s.remove(); busy = false; try { sessionStorage.removeItem("tpk-jump"); } catch {} }, 6000); });
   };
-  /* A click while the bubble is open: the bubble jumps, then the small page inside opens out until it fills the screen.
-     The next page starts under the same picture (see `opening` in the head of every page), which then fades away */
+  /* A click while the bubble is open: the bubble jumps, then opens out until the page in it fills the screen. The real page
+     then takes its place at the same height, so nothing seems to change (`tpk-open` holds a picture only if the live page was not ready) */
   const openUp = k => {
     if (busy) return;
-    const p = ITEMS[k];
-    if (calm) { location.href = p.page; return; }
-    busy = true; clearTimeout(soon); clearTimeout(gone); clearTimeout(tuck);
-    try { sessionStorage.setItem("tpk-open", shots[k].dataset.src); } catch {}
-    const now = getComputedStyle(cloud).scale; cloud.classList.remove("grow"); cloud.style.scale = now;
-    cloud.animate([{ translate: "0 0", easing: "cubic-bezier(.2,.7,.4,1)" }, { translate: "0 -2.6rem", rotate: "-1.6deg", offset: .5, easing: "cubic-bezier(.6,0,.8,.5)" }, { translate: "0 0" }], { duration: 340 }).finished.then(() => {
-      const r = $(".shots", cloud).getBoundingClientRect(), k1 = r.width / innerWidth, cut = Math.max(0, innerHeight - r.height / k1), x = document.createElement("div");
-      x.className = "opener"; x.innerHTML = `<img src="${shots[k].src}" alt="">`;
-      document.body.append(x);
-      cloud.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
-      return x.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(${k1})`, clipPath: `inset(0 0 ${cut}px 0 round ${18 / k1}px)` }, { transform: "none", clipPath: "inset(0 0 0 0 round 0px)" }], { duration: 560, easing: "cubic-bezier(.55,0,.15,1)", fill: "forwards" }).finished;
-    }).then(() => { location.href = p.page; setTimeout(reset, 6000); });
+    const p = ITEMS[k], x = live(), y = x?.ready ? x.y : 0;
+    const go = () => { if (p.page === page && !location.search) { reset(); spread(false); scrollTo({ top: y, behavior: "instant" }); } else { location.href = p.page; setTimeout(reset, 6000); } };
+    if (p.page !== page || location.search) try { sessionStorage.setItem("tpk-open", x?.ready ? "" : pics[k].dataset.src); sessionStorage.setItem("tpk-y", y); } catch {}
+    if (calm) return go();
+    busy = true; clearTimeout(soon); clearTimeout(gone); clearTimeout(swell); clearTimeout(tuck);
+    const now = getComputedStyle(frame).transform, from = now === "none" ? "matrix(1, 0, 0, 1, 0, 0)" : now, up = parseFloat(getComputedStyle(root).fontSize) * 2.4, S = 1 / fit.z;
+    cloud.classList.add("going");
+    frame.animate([{ transform: from, easing: "cubic-bezier(.2,.7,.4,1)" }, { transform: `translateY(${-up}px) rotate(-1.4deg) ${from}`, offset: .5, easing: "cubic-bezier(.6,0,.8,.5)" }, { transform: from }], { duration: 340, fill: "forwards" }).finished.then(() => {
+      shots.animate([{ borderRadius: getComputedStyle(shots).borderRadius }, { borderRadius: "0px" }], { duration: 480, fill: "forwards" });
+      return frame.animate([{ transform: from }, { transform: `matrix(${S}, 0, 0, ${S}, ${-fit.left - fit.pad * S}, ${-fit.top - fit.pad * S})` }], { duration: 520, easing: "cubic-bezier(.55,0,.15,1)", fill: "forwards" }).finished;
+    }).then(go, () => {});
   };
-  const reset = () => { $$(".hop, .opener").forEach(x => x.remove()); cloud.getAnimations().forEach(x => x.cancel()); cloud.style.scale = ""; busy = false; hush(); try { sessionStorage.removeItem("tpk-jump"); sessionStorage.removeItem("tpk-open"); } catch {} };
-  try { sessionStorage.removeItem("tpk-open"); } catch {}
+  const press = () => { if (told >= 0) openUp(told); };
+  const reset = () => { $$(".hop").forEach(x => x.remove()); [frame, shots].forEach(el => el.getAnimations().forEach(x => x.cancel())); cloud.classList.remove("going"); busy = false; hush(); try { sessionStorage.removeItem("tpk-jump"); sessionStorage.removeItem("tpk-open"); sessionStorage.removeItem("tpk-y"); } catch {} };
+  try {
+    const y = +sessionStorage.getItem("tpk-y"), to = () => scrollTo({ top: y, behavior: "instant" });
+    if (y && root.classList.contains("came")) addEventListener("DOMContentLoaded", () => { to(); requestAnimationFrame(to); });
+    if (!root.classList.contains("look")) { sessionStorage.removeItem("tpk-open"); sessionStorage.removeItem("tpk-y"); }
+  } catch {}
   if (root.classList.contains("opening")) {
     const end = () => { root.classList.add("opened"); setTimeout(() => root.classList.remove("opening", "opened"), 480); };
     Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 500))]).then(() => setTimeout(end, 120));
@@ -194,15 +227,11 @@ saved.show();
       if (!plain(e)) return;
       e.preventDefault();
       if (!k && !isOut()) return spread(true);
-      if (p.page === page) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
+      if (p.page === page && told !== k) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
       if (told === k && cloud.classList.contains("on") && getComputedStyle(cloud).display !== "none") openUp(k); else jump(p.page, p, ...centre($("i", d)));
     };
   });
-  cloud.onclick = e => {
-    if (!plain(e) || told < 0) return;
-    e.preventDefault(); e.stopPropagation();
-    if (ITEMS[told].page === page) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); } else openUp(told);
-  };
+  cloud.onclick = press;
   /* every other link to a page of this site jumps too, from the place that was pressed */
   addEventListener("click", e => {
     const a = e.target.closest?.("a[href]");
@@ -861,4 +890,22 @@ else {
     const from = performance.now(), end = +t.dataset.count, go = now => { const k = Math.max(0, Math.min(1, (now - from) / 1500)); t.textContent = `${Math.round(end * (1 - (1 - k) ** 3))}%`; if (k < 1) requestAnimationFrame(go); };
     requestAnimationFrame(go);
   }).observe(t));
+}
+
+/* This page is being shown inside a bubble of another page (`look` is set in the head). It only scrolls: a press opens it */
+if (document.documentElement.classList.contains("look")) {
+  const say = m => parent.postMessage(m, "*"), el = document.scrollingElement;
+  addEventListener("click", e => {
+    e.preventDefault(); e.stopImmediatePropagation();
+    say({ tpk: "press", y: scrollY, href: e.target.closest?.("a[href]")?.getAttribute("href") || "", x: e.clientX / innerWidth, up: e.clientY / innerHeight });
+  }, true);
+  /* at the top and the bottom the wheel must not go on to the page behind */
+  addEventListener("wheel", e => { if (e.deltaY < 0 ? scrollY <= 0 : scrollY + innerHeight >= el.scrollHeight - 1) e.preventDefault(); }, { passive: false });
+  addEventListener("scroll", () => say({ tpk: "at", y: scrollY }), { passive: true });
+  addEventListener("message", e => {
+    if (e.source !== parent || !e.data) return;
+    if (e.data.tpk === "top") scrollTo({ top: 0, behavior: "instant" });
+    if (e.data.tpk === "by") scrollBy({ top: +e.data.y || 0, behavior: "instant" });
+  });
+  addEventListener("load", () => Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 600))]).then(() => say({ tpk: "ready" })));
 }
