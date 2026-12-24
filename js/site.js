@@ -3,13 +3,11 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const waLink = text => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 const calm = document.documentElement.classList.contains("calm");
 const page = document.body.dataset.page;
-/* a headline cut into letters, so that they can come in one after another. Words never break in the middle */
-const letters = text => { let n = 0; return text.split(" ").map(w => `<span class="lt" aria-hidden="true">${[...w].map(c => `<span style="--n:${n++}">${c}</span>`).join("")}</span>`).join(" "); };
 const query = new URLSearchParams(location.search);
 
 /* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
    A photo that is not in this list is simply loaded as it is, so give a new photo a new file name. */
-const COPIES = {"crest":[[240,240],[480,480],[900,900]],"abeysinghe":[[300,300],[700,522]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"kalaielan":[[300,300],[700,700]],"logo":[[360,360],[700,700]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"sankalpana":[[300,300],[700,700]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"nurse":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2600,2600]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]]};
+const COPIES = {"crest":[[240,240],[480,480],[900,900]],"abeysinghe":[[300,300],[700,522]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"kalaielan":[[300,300],[700,700]],"logo":[[360,360],[700,700]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"business":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"mathuja":[[300,300],[700,700]],"childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"it":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"sankalpana":[[300,300],[700,700]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"nurse":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2600,2600]],"usa":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]]};
 const pic = (src, sizes, extra = 'loading="lazy"') => {
   const name = src.split("/").pop().split(".")[0], list = COPIES[name];
   return `src="${src}" ${list ? `srcset="${list.map(([w, real]) => `assets/img/${name}-${w}.webp ${real}w`).join(", ")}" sizes="${sizes}"` : ""} decoding="async" ${extra}`;
@@ -34,22 +32,27 @@ const saved = {
 };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.1 3 6.300 5.200 4.200 7.800 4.200c1.700 0 3.300.9 4.200 2.400.9-1.500 2.500-2.400 4.200-2.400 2.600 0 4.800 2.100 4.800 4.900 0 3.500-2.500 6.900-9 11.400z"/></svg>';
 
-/* The menu, shared by every page: small icons that float over the page, each in its own arch.
+/* The menu, shared by every page: small flat icons that float over the page.
    Pressing one makes it grow into a big view of that page. Pressing the big view opens the page.
    Computers have the icons down the left side, phones and tablets along the bottom, always on a gentle curve. */
 const slug = p => p.page.replace(".html", "");
-const ICONS = {
-  Home: "M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6",
-  Courses: "M12 6.5C10 5 7 4.500 3 4.500V18c4 0 7 .5 9 2 2-1.500 5-2 9-2V4.500c-4 0-7 .5-9 2ZM12 6.500V20",
-  "Study Abroad": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18",
-  About: "M3 9.500 12 4l9 5.500ZM5.500 9.500V17M10 9.500V17M14 9.500V17M18.500 9.500V17M3 20h18M4.500 17h15",
-  Staff: "M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7ZM2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M16 5a3.300 3.300 0 0 1 0 6.300M18 14.500c2.300.8 3.500 2.700 3.500 5.500",
-  Contact: "M3 5h18v13H3ZM3 6l9 7 9-7",
-  Apply: "M13 20H5V4h14v6M8.500 8.500h7M8.500 12.500h4M20.500 13.500l-6 6-2.500.5.5-2.500 6-6Z",
+const LINES = {
   phone: "M5 3.500h4l1.700 4.500-2.300 1.700a12 12 0 0 0 5.900 5.900L16 13.300l4.500 1.700v4c0 1-.7 1.500-1.500 1.500C10.500 20.500 3.500 13.500 3.500 5c0-.8.5-1.500 1.500-1.500Z",
   shut: "M5 5l14 14M19 5 5 19"
 };
-const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ICONS.Home}"/></svg>`;
+const line = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${LINES[name]}"/></svg>`;
+/* flat icons in two colours: class a is the main colour, b the second one, l a thin line in the colour of the tile */
+const ICONS = {
+  Home: '<path class="b" d="M21.500 5h4v6.500l-4-3.400Z"/><path class="a" d="M14.700 4.300a2 2 0 0 1 2.600 0l11.200 9.600c.9.800.4 2.100-.8 2.100H26v10.500a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16H4.300c-1.200 0-1.700-1.300-.8-2.100Z"/><path class="b" d="M13 28.500V21a3 3 0 0 1 6 0v7.500Z"/>',
+  "TPK Academy": '<path class="a" d="M14.900 3.600a2.300 2.300 0 0 1 2.200 0l11 5.900c.6.300.9.800.9 1.400V13H3v-2.100c0-.6.3-1.100.9-1.400Z"/><path class="b" d="M6 15h4v8.500H6ZM14 15h4v8.500h-4ZM22 15h4v8.500h-4Z"/><path class="a" d="M4.500 25.500h23A1.500 1.500 0 0 1 29 27v1.500H3V27a1.500 1.500 0 0 1 1.500-1.500Z"/>',
+  Courses: '<path class="a" d="M15.200 8.200C12.300 6 8.700 5.100 4.500 5A1.500 1.500 0 0 0 3 6.500v16A1.500 1.500 0 0 0 4.500 24c4 .1 7.600.9 10.700 3Z"/><path class="b" d="M16.800 8.200C19.700 6 23.300 5.100 27.500 5A1.500 1.500 0 0 1 29 6.500v16a1.500 1.500 0 0 1-1.500 1.500c-4 .1-7.600.9-10.700 3Z"/><path class="l" d="M6.500 11.200c2 .2 3.800.6 5.500 1.300M6.500 15.700c2 .2 3.800.6 5.500 1.300"/>',
+  "Study Abroad": '<circle class="a" cx="14.500" cy="17.500" r="11.500"/><path class="l" d="M3 17.500h23M14.500 6c-6.500 7-6.500 16 0 23M14.500 6c6.500 7 6.500 16 0 23"/><path class="t" d="M23.500 1.500a6.500 6.500 0 0 1 6.500 6.500c0 4.500-6.500 10-6.500 10S17 12.500 17 8a6.500 6.500 0 0 1 6.500-6.500Z"/><path class="b" d="M23.500 3a5 5 0 0 1 5 5c0 3.500-5 8-5 8s-5-4.500-5-8a5 5 0 0 1 5-5Z"/><circle class="w" cx="23.500" cy="8" r="1.900"/>',
+  About: '<path class="b" d="M9.500 18 7.300 29.300 16 25.500l8.700 3.800L22.500 18Z"/><circle class="a" cx="16" cy="12.500" r="9.500"/><path class="w" d="m16 6.700 1.800 3.700 4 .5-3 2.800.8 4-3.600-2-3.600 2 .8-4-3-2.800 4-.5Z"/>',
+  Staff: '<circle class="b" cx="22.500" cy="11" r="4.500"/><path class="b" d="M20.500 27.500H28a2 2 0 0 0 2-2.200c-.5-4.800-3.200-7.800-7.500-7.800-1.500 0-2.800.4-3.900 1Z"/><circle class="t" cx="12" cy="10" r="7"/><path class="t" d="M0 28.500C0 21 4.500 16 12 16s12 5 12 12.500Z"/><circle class="a" cx="12" cy="10" r="5.500"/><path class="a" d="M4 27.500a2 2 0 0 1-2-2.300C2.700 20.300 6.400 17.500 12 17.500s9.300 2.800 10 7.700a2 2 0 0 1-2 2.300Z"/>',
+  Contact: '<path class="b" d="M14 12h12.500a3.500 3.500 0 0 1 3.500 3.500v6a3.500 3.500 0 0 1-3 3.500v4.500L21.500 25H14a3.500 3.500 0 0 1-3.500-3.500v-6A3.500 3.500 0 0 1 14 12Z"/><path class="t" d="M6 2h13.500a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-6L5.500 25.500V19A5 5 0 0 1 1 14V7a5 5 0 0 1 5-5Z"/><path class="a" d="M6 3.500h13.500A3.500 3.500 0 0 1 23 7v7a3.500 3.500 0 0 1-3.500 3.500H13L7 22.500v-5H6A3.500 3.500 0 0 1 2.500 14V7A3.500 3.500 0 0 1 6 3.500Z"/><path class="w" d="M7 9.200a1.500 1.500 0 1 1 0 2.600 1.500 1.500 0 0 1 0-2.600ZM12 9.200a1.500 1.500 0 1 1 0 2.600 1.500 1.500 0 0 1 0-2.600ZM17 9.200a1.500 1.500 0 1 1 0 2.600 1.500 1.500 0 0 1 0-2.600Z"/>',
+  Apply: '<path class="a" d="M7.500 3h10.300a2 2 0 0 1 1.400.6l5.200 5.200c.4.400.6.900.6 1.400V26.500a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 5 26.500v-21A2.500 2.500 0 0 1 7.500 3Z"/><path class="l" d="M9.500 11h7M9.500 16h6"/><path class="t" d="m25.500 11.500 5.500 5.500L19.500 28.500l-7.500 2 2-7.500Z"/><path class="b" d="m25.700 13.700 3.100 3.100a1 1 0 0 1 0 1.400l-9.700 9.700-4.600 1.100 1.100-4.600 9.700-9.700a.3.300 0 0 1 .4-1Z"/>'
+};
+const icon = name => `<svg class="flat" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
 /* the icons, in order: the countries share one, which opens as four pictures */
 const inside = PAGES.filter(p => p.inside);
 const ITEMS = PAGES.filter(p => p === inside[0] || !p.inside).map(p => p.inside ? { name: "Study Abroad", note: "Choose a country", all: inside } : p);
@@ -57,7 +60,7 @@ const here = p => p.all ? p.all.some(x => x.page === page) : p.page === page;
 /* the logo is a solid object: each part is a stack of thin slices, dark at the sides and in its own colour at the front */
 const solid = (part, slices) => `<span class="part p-${part}">${Array.from({ length: slices }, (_, i) => `<img src="assets/img/logo-${part}-${i && i < slices - 1 ? "side" : "front"}.webp" alt="" style="--z:${i - (slices - 1) / 2}">`).join("")}</span>`;
 $("#header").innerHTML = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>
-  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${icon("phone")}<span>${SITE.phone}</span></a></div>
+  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${line("phone")}<span>${SITE.phone}</span></a></div>
   <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => {
     const kind = `class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}"${here(p) ? ' aria-current="page"' : ""}`, face = `<i>${icon(p.name)}</i><span>${p.name}</span>`;
     return p.all ? `<button ${kind}>${face}</button>` : `<a ${kind} href="${p.page}">${face}</a>`;
@@ -67,7 +70,7 @@ saved.show();
   document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="big" role="dialog" aria-label="">
     ${PAGES.map(p => `<a class="layer" href="${p.page}"><img alt=""></a>`).join("")}
     <div class="layer worlds">${inside.map(p => `<a href="${p.page}">${photo(COUNTRIES.find(c => c.page === p.page).image, "(max-width:700px) 80vw, (max-width:1099px) 60vh, 72vh", 'loading="lazy"')}<b>${p.name}</b></a>`).join("")}</div>
-    <div class="about"><b></b><span></span><i></i></div><button class="shut" aria-label="Close">${icon("shut")}</button><div class="cover"></div></div>`);
+    <div class="about"><b></b><span></span><i></i></div><button class="shut" aria-label="Close">${line("shut")}</button><div class="cover"></div></div>`);
   const root = document.documentElement, dots = $$(".dot"), big = $(".big"), cover = $(".cover", big), veil = $(".veil"), layers = $$(".layer", big), worlds = $(".worlds", big);
   const side = matchMedia("(min-width:1100px) and (hover:hover)");
   const EASE = "cubic-bezier(.32,.72,.1,1)";
@@ -84,8 +87,8 @@ saved.show();
   };
   /* where the big view must sit, and how it must be cut, to look exactly like something small at `r` */
   const small = (r, c) => {
-    const s = Math.max(r.width / c.width, r.height / c.height), x = (c.width - r.width / s) / 2, y = (c.height - r.height / s) / 2, top = r.width / 2 / s;
-    return { transform: `translate(${r.left + r.width / 2 - c.left - c.width / 2}px,${r.top + r.height / 2 - c.top - c.height / 2}px) scale(${s})`, clipPath: `inset(${y}px ${x}px ${y}px ${x}px round ${top}px ${top}px ${top * .3}px ${top * .3}px)`, s };
+    const s = Math.max(r.width / c.width, r.height / c.height) || .05, x = (c.width - r.width / s) / 2, y = (c.height - r.height / s) / 2, round = r.width * .3 / s;
+    return { transform: `translate(${r.left + r.width / 2 - c.left - c.width / 2}px,${r.top + r.height / 2 - c.top - c.height / 2}px) scale(${s})`, clipPath: `inset(${y}px ${x}px ${y}px ${x}px round ${round}px)`, s };
   };
   const whole = () => ({ transform: "translate(0px,0px) scale(1)", clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(big).borderRadius})` });
   const spot = () => { const c = { width: big.offsetWidth, height: big.offsetHeight, left: big.offsetLeft, top: big.offsetTop }; return c; };
@@ -174,7 +177,7 @@ saved.show();
       cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 160, fill: "both" });
     } else img.animate([{ transform: `translateY(${m}px)` }, { transform: "none" }], { duration: 560, easing: EASE, fill: "both" });
     const start = tile ? small(a, { width: innerWidth, height: innerHeight, left: 0, top: 0 })
-      : { transform: `translate(${a.left + a.width / 2 - innerWidth / 2}px,${a.top + innerHeight * size / 2 - innerHeight / 2}px) scale(${size})`, clipPath: `inset(0px 0px ${Math.max(0, innerHeight - a.height / size)}px 0px round 1.4rem)` };
+      : { transform: `translate(${a.left + a.width / 2 - innerWidth / 2}px,${a.top + innerHeight * size / 2 - innerHeight / 2}px) scale(${size})`, clipPath: `inset(0px 0px ${Math.max(0, innerHeight - a.height / size)}px 0px round 2rem)` };
     move(start, { transform: "translate(0px,0px) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px)" }, 560).finished.then(go, go);
   };
 
@@ -200,20 +203,24 @@ saved.show();
   [veil, big].forEach(x => { x.addEventListener("wheel", e => e.preventDefault(), { passive: false }); x.addEventListener("touchmove", e => e.preventDefault(), { passive: false }); });
   side.onchange = () => close();
 
-  /* the icons swell as the pointer comes near */
-  let frame = 0;
+  /* Home stands alone. Pointing at it (or tapping it, or reaching it with the Tab key) makes the other icons jump out;
+     they go back behind it when the pointer leaves or the page is tapped */
+  const dock = $(".dock"), isOut = () => dock.classList.contains("out");
+  let tuck = 0;
+  const spread = on => { clearTimeout(tuck); tuck = 0; dock.classList.toggle("out", on); root.classList.toggle("spread", on); };
+  const later = ms => { if (!tuck) tuck = setTimeout(() => { tuck = 0; if (now < 0 && !busy && !$(".dot:focus-visible", dock)) spread(false); }, ms); };
+  dots[0].addEventListener("pointerenter", e => { if (e.pointerType !== "touch") spread(true); });
+  dots[0].addEventListener("click", e => { if (isOut() || !plain(e)) return; e.preventDefault(); e.stopImmediatePropagation(); spread(true); }, true);
+  dock.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) spread(true); });
+  dock.addEventListener("focusout", () => later(200));
   addEventListener("pointermove", e => {
-    if (calm || !side.matches || e.pointerType === "touch" || frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      const near = e.clientX < innerWidth * .14;
-      dots.forEach(d => {
-        const h = d.offsetHeight, y = d.parentElement.getBoundingClientRect().top + d.offsetTop + h / 2, far = Math.abs(e.clientY - y) / (h * 2.2);
-        d.style.setProperty("--s", near && far < 1 ? (1 + .3 * Math.cos(far * Math.PI / 2) ** 2).toFixed(3) : 1);
-      });
-    });
+    if (e.pointerType === "touch" || !isOut()) return;
+    const r = dock.getBoundingClientRect(), near = e.clientX > r.left - 40 && e.clientX < r.right + 70 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40;
+    if (near) { clearTimeout(tuck); tuck = 0; } else if (now < 0) later(450);
   }, { passive: true });
-  root.addEventListener("pointerleave", () => dots.forEach(d => d.style.setProperty("--s", 1)));
+  addEventListener("pointerdown", e => { if (now < 0 && isOut() && !dock.contains(e.target)) later(60); }, { passive: true });
+  /* the first page of a visit shows once what is behind Home */
+  try { if (!sessionStorage.getItem("tpk-dock")) { sessionStorage.setItem("tpk-dock", 1); setTimeout(() => { if (!isOut()) { spread(true); later(2600); } }, 1300); } } catch {}
 
   /* once the page has settled, load the pictures one by one, so that a big view opens without waiting.
      Phones load each picture when its icon is pressed, to save data */
@@ -222,10 +229,11 @@ saved.show();
   /* coming back with the browser's back button */
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 }
-$("#footer").innerHTML = `<img ${pic("assets/img/crest.png", "8rem")} alt="">
-  <nav aria-label="Footer">${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</nav>
-  <div class="talk"><a href="${SITE.phoneLink}">${SITE.phone}</a><br>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</div>
-  <p>The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
+$("#footer").innerHTML = `<div class="foot"><img ${pic("assets/img/crest.png", "9rem")} alt="">
+  <div><h2>Academy</h2>${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</div>
+  <div><h2>Study Abroad</h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
+  <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</p></div></div>
+  <p class="legal">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
 if (!["contact.html", "apply.html"].includes(page)) {
   document.body.insertAdjacentHTML("beforeend", `<a class="btn wa away" href="${waLink("Hello, I would like to ask about a course.")}" target="_blank" rel="noopener">Chat on WhatsApp</a>`);
   /* it waits until the opening has been read, and steps aside for the footer */
@@ -234,56 +242,238 @@ if (!["contact.html", "apply.html"].includes(page)) {
   place();
 }
 
-/* Home */
-const find = name => `courses.html?find=${encodeURIComponent(name)}`;
-if ($("#courses")) {
-  /* pointing at a name shows its photo in the arch */
-  const shot = (c, sizes) => `<img src="assets/img/${c.photo}-900.webp" srcset="${[500, 900, 1500, 2200].map(w => `assets/img/${c.photo}-${w}.webp ${w}w`).join(", ")}" sizes="${sizes}" alt="" loading="lazy" decoding="async">`;
-  $("#pick-photo").innerHTML = SHOWN.map(c => shot(c, "(max-width:960px) 1px, (min-width:3200px) 2050px, (min-width:2200px) 1440px, min(76vw, 1110px)")).join("");
-  $("#courses").innerHTML = SHOWN.map(c => `<a href="${find(c.name)}">${shot(c, "9rem")}<span>${c.name}</span></a>`).join("");
-  const pics = $$("#pick-photo img"), names = $$("#courses a"), on = i => pics.forEach((x, k) => x.classList.toggle("on", k === i));
-  names.forEach((x, i) => { x.onpointerenter = x.onfocus = () => on(i); });
-  on(0);
-}
-if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(c => `<a class="land" href="${c.page}">${photo(c.image, "(max-width:600px) 70vw, (max-width:960px) 69vw, (min-width:3200px) 2050px, (min-width:2200px) 1440px, min(79vw, 1095px)")}<h3>${c.name}</h3></a>`).join("");
-$$(".total").forEach(x => { x.textContent = COURSES.length; });
+/* The folding screen: four photos, one at a time swings open. On the home page the headline follows it */
+const find = s => `courses.html?find=${encodeURIComponent(s.find)}`;
 if ($("#screen")) {
-  /* four arches: one at a time opens wide, and the headline follows it */
-  const box = $("#screen"), role = $("#role"), hold = $(".hold");
-  box.innerHTML = SLIDES.map((c, i) => `<button class="bay" aria-label="Show ${c.job}"><i>${photo(c.image, "(max-width:560px) 110vw, (max-width:960px) 100vw, (min-width:3200px) 1800px, (min-width:2200px) 1260px, max(50vw, 900px)", `style="object-position:${c.focus}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}`)}</i></button>`).join("");
-  const bays = $$(".bay", box);
-  let now = 0, play = !calm, spent = 0;
+  const box = $("#screen"), role = $("#role");
+  box.innerHTML = SUBJECTS.map((s, i) => `<div class="leaf" style="--i:${i};--fx:${s.fx};--fy:${s.fy}"><div class="face"><img ${pic(s.image, "(max-width:900px) 130vw, 68vw", i ? 'fetchpriority="low"' : 'fetchpriority="high"')} alt=""></div>
+    <button class="hit">${s.name}</button>
+    <div class="cap"><p>${s.summary}</p><a class="btn white see" href="${find(s)}">See the courses</a></div></div>`).join("") + '<button class="hold"></button>';
+  const leaves = $$(".leaf", box), hold = $(".hold", box);
+  let now = -1, play = !calm, spent = 0, tabbing = false;
+  /* the headline always fills the line: the letters grow wider or narrower to fit the word */
+  const fits = {}, rule = document.createElement("span");
+  rule.className = "rule";
+  const measure = () => {
+    if (!role) return;
+    const h = $(".become"), wide = h.clientWidth, two = getComputedStyle(h).flexDirection === "column";
+    h.append(rule);
+    const best = text => {
+      let lo = 75, hi = 125;
+      rule.style.fontSize = ""; rule.textContent = text;
+      for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; rule.style.fontStretch = m + "%"; if (rule.offsetWidth <= wide) lo = m; else hi = m; }
+      rule.style.fontStretch = lo.toFixed(1) + "%";
+      const over = rule.offsetWidth / wide;
+      return { w: lo.toFixed(1) + "%", s: over > 1 ? (1 / over).toFixed(3) : 1 };
+    };
+    SUBJECTS.forEach(s => { fits[s.job] = best(two ? s.job : `Become a ${s.job}`); });
+    fits.first = two ? best("Become a") : null;
+    rule.remove();
+    if (now >= 0) fit();
+  };
+  const fit = () => {
+    const f = fits[SUBJECTS[now].job], a = fits.first || f, one = $(".fit", role.parentElement);
+    if (!f) return;
+    one.style.fontStretch = a.w; one.style.fontSize = a.s + "em";
+    role.style.fontStretch = f.w; role.style.fontSize = f.s + "em";
+  };
   const show = i => {
-    now = i % bays.length; spent = 0;
-    bays.forEach((x, k) => { x.classList.toggle("on", k === now); x.setAttribute("aria-pressed", k === now); });
-    role.innerHTML = `<b>${calm ? SLIDES[now].job : letters(SLIDES[now].job)}</b>`;
+    now = i % leaves.length; spent = 0;
+    leaves.forEach((x, k) => x.classList.toggle("on", k === now));
+    document.documentElement.style.setProperty("--tint", SUBJECTS[now].tint);
+    if (role) { fit(); role.innerHTML = [...SUBJECTS[now].job].map((c, k) => `<span class="lt" style="--n:${k}">${c}</span>`).join(""); }
   };
   const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause slideshow" : "Play slideshow"); };
-  bays.forEach((x, i) => { x.onclick = () => show(i); });
+  leaves.forEach((x, i) => {
+    $(".hit", x).onclick = () => { show(i); $(".see", x).focus({ preventScroll: true }); };
+    if (page === "courses.html") $(".see", x).onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const q = $(".course-list .search"); q.value = SUBJECTS[i].find; q.dispatchEvent(new Event("input")); $("#all").scrollIntoView({ block: "start" }); };
+  });
   hold.onclick = () => { play = !play; label(); };
-  show(0); label();
-  setInterval(() => { if (play && !document.hidden && scrollY < innerHeight && (spent += 250) >= 4500) show(now + 1); }, 250);
-}
-
-/* Courses page: a slideshow of the subjects that plays by itself. Pressing a name shows its picture */
-if ($("#subjects")) {
-  const box = $("#subject-photos"), list = $("#subjects");
-  box.innerHTML = SUBJECTS.map(s => photo(s.image, "(max-width:960px) 100vw, 66vw", `loading="lazy" style="object-position:${s.focus}"`)).join("");
-  list.innerHTML = SUBJECTS.map(s => `<li><button>${s.name}</button></li>`).join("");
-  const pics = $$("img", box), names = $$("button", list);
-  let now = 0, spent = 0;
-  const show = i => {
-    now = i % pics.length; spent = 0;
-    pics.forEach((x, k) => x.classList.toggle("on", k === now));
-    names.forEach((x, k) => x.setAttribute("aria-pressed", k === now));
-  };
-  names.forEach((x, i) => x.onclick = () => show(i));
-  show(0);
-  if (!document.documentElement.classList.contains("calm")) setInterval(() => {
+  /* it keeps playing under the mouse, and waits for someone moving through it with the Tab key */
+  addEventListener("keydown", e => { if (e.key === "Tab") tabbing = true; });
+  addEventListener("pointerdown", () => { tabbing = false; });
+  measure(); show(0); label();
+  document.fonts.ready.then(measure);
+  document.fonts.addEventListener?.("loadingdone", measure);
+  addEventListener("resize", measure);
+  setInterval(() => {
     const r = box.getBoundingClientRect();
-    if (!document.hidden && r.bottom > 0 && r.top < innerHeight && !$(":focus-visible", list) && (spent += 250) >= 4000) show(now + 1);
+    if (play && !document.hidden && r.bottom > 80 && r.top < innerHeight && !(tabbing && document.activeElement?.closest?.(".cap")) && (spent += 250) >= 4500) show(now + 1);
   }, 250);
 }
+
+
+/* The sentence that finds a level */
+if ($("#f-done")) {
+  const done = ["O/L", "A/L", "a diploma", "a bachelor's degree", "a master's degree"], a = $("#f-done"), b = $("#f-subject"), out = $("#answer");
+  done.forEach((d, i) => a.add(new Option(d, i)));
+  SUBJECTS.forEach((s, i) => b.add(new Option(s.id === "it" ? "IT" : s.name.toLowerCase(), i)));
+  a.value = 1;
+  const draw = () => {
+    const s = SUBJECTS[b.value], l = s.levels[s.startAt[a.value]];
+    out.innerHTML = `<div><p>Start with</p><h3>${l.name}</h3></div><p>${l.time ? `Takes ${l.time}. ` : ""}${l.focus}</p>
+      <a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I have finished ${done[a.value]} and I am interested in ${l.name} (${s.name}). Can you help me apply?`)}">Ask on WhatsApp</a>`;
+  };
+  a.onchange = b.onchange = draw;
+  draw();
+}
+
+/* The staircase: every level is a solid step. The chosen step slides forward */
+if ($("#stairs")) {
+  const pick = $("#pick"), box = $("#stairs"), text = $("#step-text");
+  pick.innerHTML = SUBJECTS.map(s => `<button>${s.name}</button>`).join("");
+  const step = (s, i) => {
+    const l = s.levels[i];
+    $$(".step", box).forEach((x, k) => { x.classList.toggle("on", k === i); $("button", x).setAttribute("aria-pressed", k === i); });
+    text.innerHTML = `<h3>${l.name}</h3><p>${l.time ? `Takes ${l.time}. ` : ""}${l.focus}</p><a class="link" href="apply.html?course=${encodeURIComponent(l.name)}">Apply for this level</a>`;
+  };
+  const show = i => {
+    const s = SUBJECTS[i], n = s.levels.length;
+    $$("button", pick).forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+    box.style.setProperty("--n", n);
+    box.innerHTML = `<div class="flight">${s.levels.map((l, k) => `<div class="step${k > (n - 1) / 2 ? " deep" : ""}" style="--i:${k};--k:${(k / (n - 1)).toFixed(2)}"><i class="tread"></i><i class="wallside"></i><button><b>${l.short}</b><span>${l.time || ""}</span></button></div>`).join("")}</div>`;
+    $$(".step button", box).forEach((b, k) => { b.onclick = () => step(s, k); });
+    step(s, 0);
+  };
+  $$("button", pick).forEach((b, i) => { b.onclick = () => show(i); });
+  show(0);
+}
+
+/* Countries: names beside the globe on the home page, cards on the country pages */
+if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(c => `<a href="${c.page}">${photo(c.image, "6rem")}<span><b>${c.name}</b><small>${c.note}</small></span></a>`).join("");
+if ($("#others")) $("#others").innerHTML = COUNTRIES.filter(c => c.page !== page).map(c => `<a class="card flip" href="${c.page}">${photo(c.image, "(max-width:900px) 100vw, 45vw")}<span><b>${c.title || `Study in ${c.name}`}</b><small>${c.note}</small></span></a>`).join("");
+
+/* The globe. Routes leave Sri Lanka; the globe turns to one country after another, or to the one you point at */
+if ($("#globe") && typeof LAND !== "undefined") {
+  const cv = $("#globe"), g = cv.getContext("2d"), rows = $$("#lands a"), R = Math.PI / 180;
+  const vec = (lon, lat) => [Math.cos(lat * R) * Math.sin(lon * R), Math.sin(lat * R), Math.cos(lat * R) * Math.cos(lon * R)];
+  const mix = (a, b, t) => { const w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), s = Math.sin(w), p = Math.sin((1 - t) * w) / s, q = Math.sin(t * w) / s; return a.map((v, i) => v * p + b[i] * q); };
+  const small = innerWidth <= 900, dots = [];
+  for (let i = 0; i < LAND.length; i += small ? 4 : 2) dots.push(vec(LAND[i] / 10, LAND[i + 1] / 10));
+  const home = vec(79.9, 6.9), trips = COUNTRIES.map(c => {
+    const to = vec(...c.at), far = Math.acos(home[0] * to[0] + home[1] * to[1] + home[2] * to[2]), mid = mix(home, to, .5);
+    return { c, far, lon: Math.atan2(mid[0], mid[2]), lat: Math.max(-.2, Math.min(1.2, Math.asin(mid[1]))), zoom: Math.max(1, Math.min(1.55, .9 / far)), path: Array.from({ length: 41 }, (_, k) => { const lift = 1 + Math.sin(k / 40 * Math.PI) * Math.min(.42, far * .3); return mix(home, to, k / 40).map(v => v * lift); }) };
+  });
+  let size = 0, dpr = 1, now = 0, lon = trips[0].lon - 2.4, lat = .3, zoom = .9, since = performance.now(), seen = false, drag = null, held = false, raf = 0;
+  const pick = i => { if (i === now) return; now = i; since = performance.now(); rows.forEach((x, k) => x.classList.toggle("on", k === i)); };
+  rows.forEach((x, i) => { x.onpointerenter = x.onfocus = () => { held = true; pick(i); }; x.onpointerleave = x.onblur = () => { held = false; since = performance.now(); }; });
+  rows[0].classList.add("on");
+  const sheet = document.createElement("canvas"), p = sheet.getContext("2d");
+  const paint = (r, cx, cy, cl, sl, ct, st) => {
+    if (sheet.width !== cv.width) sheet.width = sheet.height = cv.width;
+    p.setTransform(dpr, 0, 0, dpr, 0, 0);
+    p.clearRect(0, 0, size, size);
+    const shade = p.createRadialGradient(size * .34, size * .26, size * .05, cx, cy, size * .5);
+    shade.addColorStop(0, "#1d6478"); shade.addColorStop(.55, "#0c3646"); shade.addColorStop(1, "#061f29");
+    p.fillStyle = shade; p.beginPath(); p.arc(cx, cy, size * .485, 0, 7); p.fill();
+    p.save(); p.clip();
+    /* land: three strengths, stronger towards the middle */
+    const w = Math.max(1.6, size * .0074) * Math.sqrt(zoom);
+    for (const [lo, hi, a] of [[.02, .3, .28], [.3, .62, .6], [.62, 2, .95]]) {
+      p.fillStyle = `rgba(207,221,255,${a})`; p.beginPath();
+      for (const d of dots) {
+        const z0 = d[0] * sl + d[2] * cl, z = d[1] * st + z0 * ct;
+        if (z < lo || z >= hi) continue;
+        const x = cx + (d[0] * cl - d[2] * sl) * r, y = cy - (d[1] * ct - z0 * st) * r, k = w * (.45 + .55 * z);
+        p.moveTo(x + k / 2, y); p.arc(x, y, k / 2, 0, 6.3);
+      }
+      p.fill();
+    }
+    p.restore();
+  };
+  const draw = t => {
+    raf = 0;
+    if (!seen) return;
+    const trip = trips[now];
+    if (!held && !drag && t - since > 5200) pick((now + 1) % trips.length);
+    const was = [lon, lat, zoom];
+    if (!drag) {
+      const ease = calm ? 1 : .045, turn = ((trip.lon - lon + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      lon += turn * ease; lat += (trip.lat - lat) * ease; zoom += (trip.zoom - zoom) * ease;
+    }
+    const r = size * .485 * zoom, cx = size / 2, cy = size / 2, cl = Math.cos(lon), sl = Math.sin(lon), ct = Math.cos(lat), st = Math.sin(lat);
+    const put = v => { const x = v[0] * cl - v[2] * sl, z0 = v[0] * sl + v[2] * cl; return [cx + x * r, cy - (v[1] * ct - z0 * st) * r, v[1] * st + z0 * ct]; };
+    /* the ball and its land are drawn on a sheet of their own, and only again while the globe turns */
+    const still = sheet.width === cv.width && Math.abs(lon - was[0]) + Math.abs(lat - was[1]) + Math.abs(zoom - was[2]) < .0005 && !drag;
+    if (!still) paint(r, cx, cy, cl, sl, ct, st);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(sheet, 0, 0);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.lineCap = "round";
+    const pin = (v, name, main) => {
+      const [x, y, z] = put(v);
+      if (z < .05 || Math.hypot(x - cx, y - cy) > size * .47) return;
+      g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.arc(x, y, size * (main ? .013 : .01), 0, 7); g.fill();
+      if (main) { const p = (t / 1600) % 1; g.strokeStyle = `rgba(255,90,54,${1 - p})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * (.013 + p * .05), 0, 7); g.stroke(); }
+      if (!name) return;
+      const fs = Math.max(14, size * .032); g.font = `700 ${fs}px "Mona Sans","Segoe UI",sans-serif`;
+      const tw = g.measureText(name).width + fs * 1.3, up = y < cy || !main, ty = y + (up ? -fs * 2.2 : fs * .7), tx = Math.max(size * .08, Math.min(size * .92 - tw, x - tw / 2));
+      g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.roundRect(tx, ty, tw, fs * 1.6, fs * .8); g.fill();
+      g.fillStyle = main ? "#0b2e3b" : "#0b2e3b"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);
+    };
+    trips.forEach((tr, i) => {
+      const on = i === now, grow = on ? Math.min(1, Math.max(0, (t - since - 500) / 1300)) : 1, n = Math.round(40 * grow);
+      if (!on && zoom > 1.4) return;
+      g.strokeStyle = on ? "#ff5a36" : "rgba(255,255,255,.35)"; g.lineWidth = on ? Math.max(2.5, size * .007) : 1.5;
+      g.beginPath(); let pen = false;
+      for (let k = 0; k <= n; k++) { const [x, y, z] = put(tr.path[k]); if (z < 0) { pen = false; continue; } if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true; }
+      g.stroke();
+      if (on && grow === 1) { const q = ((t - since) / 2200) % 1 * 40, k = Math.floor(q), a = tr.path[k], b = tr.path[k + 1] || a, [x, y, z] = put(a.map((v, j) => v + (b[j] - v) * (q - k))); if (z > 0) { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, size * .013, 0, 7); g.fill(); } }
+      if (on) pin(vec(...tr.c.at), tr.c.name, false);
+    });
+    pin(home, "Sri Lanka", true);
+    if (!calm || Math.abs(zoom - trip.zoom) > .01) raf = requestAnimationFrame(draw);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const fitGlobe = () => { size = cv.clientWidth; dpr = Math.min(devicePixelRatio || 1, 1.6); cv.width = cv.height = size * dpr; go(); };
+  new ResizeObserver(fitGlobe).observe(cv);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) { since = performance.now(); go(); } }).observe(cv);
+  /* it can be turned by hand */
+  cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, lon, lat }; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!drag) return; const k = 2.2 / size / zoom; lon = drag.lon - (e.clientX - drag.x) * k; lat = Math.max(-1, Math.min(1, drag.lat + (e.clientY - drag.y) * k)); };
+  cv.onpointerup = cv.onpointercancel = () => { drag = null; since = performance.now(); };
+}
+
+/* The wall of programme names that slides past under "Take your degree in India" */
+if ($("#wall")) {
+  const names = [...new Set(COURSES.filter(c => c.place === "India").map(c => c.name))].filter(n => n.length < 42), rows = 5, per = Math.ceil(names.length / rows);
+  $("#wall").innerHTML = Array.from({ length: rows }, (_, i) => { const r = names.slice(i * per, (i + 1) * per); return `<div style="--i:${i}">${[...r, ...r].map(n => `<span>${n}</span>`).join("")}</div>`; }).join("");
+}
+
+/* Counsellor card: a tapped question is sent like a chat message, then answered */
+if ($("#chat")) {
+  const box = $("#chat"), log = $(".log", box), asks = $(".asks", box), wa = $(".btn", box);
+  let wait;
+  asks.innerHTML = QUESTIONS.map(x => `<button>${x.q}</button>`).join("");
+  const ask = (i, now) => {
+    clearTimeout(wait);
+    $$("button", asks).forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+    wa.href = waLink(`Hello, I have a question: ${QUESTIONS[i].q}`);
+    const answer = () => { $(".reply", log).textContent = QUESTIONS[i].a; };
+    log.innerHTML = `<p class="mine">${QUESTIONS[i].q}</p><p class="reply"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>`;
+    if (now || calm) answer(); else wait = setTimeout(answer, 900);
+  };
+  $$("button", asks).forEach((b, i) => { b.onclick = () => ask(i); });
+  ask(0, true);
+}
+
+/* The bookshelf. Every line of BOOKS is a solid book. The open one unfolds into two pages */
+$$(".shelf").forEach(box => {
+  const place = box.dataset.place, books = BOOKS.filter(b => b.place === place);
+  const inside = b => COURSES.filter(c => c.place === place && (place === "Online" ? c.name.includes(b.name === "Early Childhood" ? "Early Childhood" : b.name === "Nursing" ? "Nurs" : b.name) && !(b.name === "Business" && c.name.includes("Childhood")) : c.university === b.name || c.level === b.name));
+  const short = (c, b) => place === "USA" ? c.name.replace(/^(Professional Diploma|Mini Master's) in /, "") : place === "Dubai" ? c.name.replace("UK Diploma in ", "") : c.name;
+  box.style.setProperty("--n", books.length);
+  box.innerHTML = books.map((b, i) => {
+    const list = inside(b), fees = [...new Set(list.map(c => c.fee).filter(Boolean))], one = fees.length === 1 ? fees[0] : "", times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
+    return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${list.length}</span></button>
+      <div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p>${one ? `<p class="at">${one}</p>` : ""}<a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "Online" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
+      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${[same ? "" : c.time, one ? "" : c.fee].filter(Boolean).join(", ")}</small></a></li>`).join("")}</ul></div></article>`;
+  }).join("");
+  const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; });
+  all.forEach((x, i) => { $(".spine", x).onclick = () => { open(i); if (innerWidth <= 900 && x.classList.contains("on")) { const y = x.getBoundingClientRect().top; if (y < 10 || y > innerHeight * .5) scrollBy({ top: y - 80, behavior: "smooth" }); } }; $(".pages", x).inert = true; });
+  if (innerWidth <= 900) { if (books.length === 1) open(0); }
+  else if (calm) open(0);
+  else new IntersectionObserver((e, me) => { if (e[0].isIntersecting) { me.disconnect(); if (!$(".book.on", box)) open(0); } }, { rootMargin: "0px 0px -35% 0px" }).observe(box);
+});
 
 /* The course list. <div class="course-list" data-place="India"> shows one country, without data-place it shows everything */
 $$(".course-list").forEach(box => {
@@ -292,19 +482,19 @@ $$(".course-list").forEach(box => {
   if (wrap) wrap.hidden = !all.length;
   if (!all.length) return;
   $$(".no-courses").forEach(x => { x.hidden = true; });
-  const uniq = k => [...new Set(all.map(c => c[k]).filter(Boolean))], cats = uniq("category"), unis = uniq("university");
+  const group = c => c.place === "Online" ? "TPK Academy" : c.place, cats = [...new Set(all.map(group))], unis = [...new Set(all.map(c => c.university).filter(Boolean))];
   box.innerHTML = `<div class="tools"><label class="sr" for="q">Search courses</label><input class="search" id="q" type="search" placeholder="Try nursing" autocomplete="off">
     ${place ? "" : `<button class="only" aria-pressed="false">${HEART}Saved</button>`}</div>
-    ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Category">${["All", ...cats].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>` : ""}
+    ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Where">${["All", ...cats].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>` : ""}
     ${unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option>${x}</option>`).join("")}</select></label>` : ""}
     <p id="count" role="status"></p><div class="rows"></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
   const q = $(".search", box), rows = $(".rows", box), only = $(".only", box), every = $(".all", box), send = $(".send", box), uni = $(".uni select", box);
   let cat = "", full = false, mine = !place && query.has("saved");
-  const where = c => [c.place === "Online" ? "Online" : place ? "" : c.place, c.university].filter(Boolean).join(", ");
+  const where = c => [c.place === "Online" ? "TPK Academy, online" : place ? "" : c.place, c.university].filter(Boolean).join(", ");
   const draw = open => {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), exact = q.value.trim().toLowerCase();
-    const hits = all.filter(c => (!mine || saved.has(c)) && (!cat || c.category === cat) && (!uni || !uni.value || c.university === uni.value)
-      && words.every(w => `${c.name} ${c.place} ${c.university || ""} ${c.category || ""} ${c.about || ""}`.toLowerCase().includes(w)));
+    const hits = all.filter(c => (!mine || saved.has(c)) && (!cat || group(c) === cat) && (!uni || !uni.value || c.university === uni.value)
+      && words.every(w => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "IT computing information technology" : ""} ${c.place} ${c.university || ""} ${c.level || ""} ${c.about || ""}`.toLowerCase().includes(w)));
     /* names that match come before courses that only mention the word */
     if (words.length) { const rank = c => { const n = c.name.toLowerCase(); return n === exact ? 0 : words.every(w => n.includes(w)) ? 1 : 2; }; hits.sort((a, b) => rank(a) - rank(b)); }
     const list = full || mine || words.length ? hits : hits.slice(0, STEP);
@@ -314,7 +504,7 @@ $$(".course-list").forEach(box => {
       const r = document.createElement("div");
       r.className = "row";
       r.innerHTML = `<button class="name" aria-expanded="false"><b>${c.name}</b><span>${where(c)}</span><span>${c.time || ""}</span></button><button class="heart" aria-label="Save ${c.name}" aria-pressed="${saved.has(c)}">${HEART}</button>
-        <div class="more"><div>${c.about ? `<p>${c.about}</p>` : ""}<a class="link" href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}">Apply for this course</a><a class="link" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")}).`)}">Ask on WhatsApp</a></div></div>`;
+        <div class="more"><div>${c.about ? `<p>${c.about}</p>` : ""}${c.fee ? `<p>Fee: ${c.fee}. A counsellor confirms the current fee.</p>` : ""}<a class="link" href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}">Apply for this course</a><a class="link" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")}).`)}">Ask on WhatsApp</a></div></div>`;
       const b = $(".name", r), h = $(".heart", r);
       b.onclick = () => b.setAttribute("aria-expanded", r.classList.toggle("on"));
       h.onclick = () => { saved.flip(c); h.setAttribute("aria-pressed", saved.has(c)); if (mine) draw(); };
@@ -329,12 +519,12 @@ $$(".course-list").forEach(box => {
   q.oninput = () => { mine = false; draw(); };
   if (only) only.onclick = () => { mine = !mine; q.value = ""; draw(); };
   every.onclick = () => { full = true; draw(); $$(".name", rows)[STEP].focus({ preventScroll: true }); };
-  $$(".cats button", box).forEach((b, i) => b.onclick = () => { cat = i ? cats[i - 1] : ""; $$(".cats button", box).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
+  $$(".cats button", box).forEach((b, i) => b.onclick = () => { cat = i ? cats[i - 1] : ""; if (uni) { uni.value = ""; [...uni.options].forEach(o => { o.hidden = o.value && cat && !all.some(c => c.university === o.value && group(c) === cat); }); } $$(".cats button", box).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
   if (uni) uni.onchange = () => draw();
   const wanted = !place && query.get("find");
   if (wanted) q.value = wanted;
   draw(wanted);
-  if (wanted || mine) box.scrollIntoView({ block: "start", behavior: "instant" });
+  if (wanted || mine) $("#all").scrollIntoView({ block: "start", behavior: "instant" });
 });
 /* names offered while typing in the forms */
 $$("#course-names").forEach(x => { x.innerHTML = [...new Set(COURSES.map(c => c.name))].map(n => `<option value="${n}">`).join(""); });
@@ -461,135 +651,69 @@ if ($("#ask")) $("#ask").onsubmit = e => {
 };
 if ($("#questions")) $("#questions").innerHTML = QUESTIONS.map(x => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join("");
 
-/* Motion. The page is built like the academy's building: steps slide in, columns rise, arches grow out of them,
-   and each large section opens like an arched doorway as it is scrolled into view.
-   Everything is visible without this part; it only hides what it is about to show. */
-if (!calm) {
-  const root = document.documentElement;
-  /* headlines: large ones by the letter, others by the word */
-  const split = (el, byLetter) => {
-    const text = el.textContent.trim();
-    if (!text) return;
-    el.setAttribute("aria-label", text);
-    el.innerHTML = byLetter ? letters(text) : text.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true"><span style="--n:${i}">${w}</span></span>`).join(" ");
-  };
-  $$("#main h1").forEach(h => { const s = $("[aria-hidden]", h); if (s) s.firstChild.replaceWith(Object.assign(document.createElement("span"), { innerHTML: `${letters("Become a")} ` })); else split(h, true); });
-  const heads = $$("#main h2:not(.sr):not([tabindex])").filter(h => h.textContent.trim());
-  heads.forEach(h => split(h, false));
-  $$(".hall path").forEach((x, i) => x.style.setProperty("--n", i));
+/* Motion. The site behaves like a pop-up book: sections lie flat on the page and stand up as they are scrolled into view,
+   and cards flip up. Without this part everything is simply visible. */
+else {
+  const root = document.documentElement, hover = matchMedia("(hover:hover)").matches;
+  /* headlines come in by the word */
+  const heads = $$("#main h1:not(:has(.become)), #main h2:not(.sr):not([tabindex])").filter(h => h.textContent.trim());
+  heads.forEach(h => { const t = h.textContent.trim(); h.setAttribute("aria-label", t); h.innerHTML = t.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true"><span style="--n:${i}">${w}</span></span>`).join(" "); h.classList.add("wait"); });
+  $$(".row").slice(0, 12).forEach(x => x.classList.add("flip"));
+  const flips = $$(".flip, .faces img, .lands a, .faq details, #steps li");
+  flips.forEach(x => x.classList.add("down"));
+  if ($("#stairs")) $("#stairs").classList.add("down");
+  let queue = 0, last = 0;
+  const show = new IntersectionObserver(all => {
+    const t = performance.now();
+    if (t - last > 200) queue = 0;
+    last = t;
+    all.filter(e => e.isIntersecting).forEach(e => {
+      const x = e.target;
+      show.unobserve(x);
+      if (x.matches(".wait")) { x.classList.remove("wait"); x.classList.add("say-it"); return; }
+      x.style.setProperty("--k", Math.min(queue++, 8));
+      x.classList.add("up"); x.classList.remove("down");
+      if (x.id !== "stairs") x.addEventListener("animationend", e => { if (e.target === x) { x.classList.remove("up"); x.style.removeProperty("--k"); } });
+    });
+  }, { rootMargin: "0px 0px -9% 0px" });
+  [...heads, ...flips, ...$$("#stairs")].forEach(x => show.observe(x));
 
-  /* small things wait until they are seen, then play once, one after another */
-  const kinds = [[".names a, .row, .faq > *, #steps li, .lessons li", "wipe"], [".person img, .faces img, .logos a, .pick > .arch", "grow"]];
-  let waiting = heads.map(el => ({ el, kind: "say-it" }));
-  kinds.forEach(([sel, kind]) => $$(sel, $("#main")).forEach(el => waiting.push({ el, kind })));
-  waiting.forEach(w => w.el.classList.add("wait"));
-
-  /* doorways: `q` goes from 1, a closed arch, to 0, fully open. Once open a doorway stays open */
-  let doors = $$(".band, .start, .join, .cinema, .land, .views img").map(el => ({ el, q: 1 }));
-  doors.forEach((d, i) => { d.el.classList.add("door"); d.el.style.setProperty("--q", 1); d.late = d.el.matches(".land") && innerWidth > 960 ? [...d.el.parentElement.children].indexOf(d.el) * .13 : 0; });
-  const opened = d => { d.el.classList.remove("door"); d.el.style.removeProperty("--q"); doors = doors.filter(x => x !== d); };
-
-  /* sentences light up word by word while they are scrolled through */
-  let lit = $$("#main .band p, #main .start p, #main .join p, #main .why p, #main .sec .lead, #main .two p").filter(p => !p.children.length && !p.closest("form, [hidden], .faq, .app-page") && p.textContent.trim().split(/\s+/).length > 5).map(el => {
-    const words = el.textContent.trim().split(/\s+/);
-    el.innerHTML = words.map((w, i) => `<span style="--n:${i}">${w}</span>`).join(" ");
-    el.classList.add("lit");
-    return { el, n: words.length, r: 0 };
-  });
-
-  /* the opening sinks into its steps as the page scrolls away, and a red column measures how far you have come */
-  const sink = $(".hero") || $(".top");
   document.body.insertAdjacentHTML("beforeend", '<div class="far" aria-hidden="true"></div>');
-  const far = $(".far");
-  const ride = () => { far.style.transform = `scaleY(${(scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4)})`; if (scrollY < innerHeight * 1.2) sink.style.setProperty("--s", (scrollY / innerHeight).toFixed(3)); };
+  /* keyboard users reach things before they scroll to them, and paper needs everything open */
+  const openAll = within => $$(".down, .wait").filter(x => !within || x.contains(within)).forEach(x => x.classList.remove("down", "wait"));
+  addEventListener("focusin", e => openAll(e.target));
+  addEventListener("beforeprint", () => openAll());
 
-  let running = false;
-  const step = () => {
-    const vh = innerHeight, full = root.scrollHeight;
-    ride();
-    const seen = waiting.map(w => ({ w, r: w.el.getBoundingClientRect() })).filter(({ r }) => r.height && r.top < vh * .92);
-    const at = doors.map(d => d.el.getBoundingClientRect());
-    let more = false;
-    doors.slice().forEach((d, i) => {
-      const r = at[i];
-      if (!r.height) return;
-      const way = Math.min(vh * .55, Math.max(80, full - (r.top + scrollY))), goal = 1 - Math.min(1, Math.max(0, (vh - r.top) / way - d.late) / (1 - d.late));
-      if (goal < d.q) { d.q += (goal - d.q) * .16; more = true; }
-      if (d.q < .004) opened(d); else d.el.style.setProperty("--q", d.q.toFixed(4));
-      if (Math.abs(d.q - goal) < .002) more = more && goal === 0;
-    });
-    lit = lit.filter(l => {
-      const r = l.el.getBoundingClientRect();
-      if (!r.height) return true;
-      const way = Math.min(vh * .45, Math.max(60, full - (r.top + scrollY) - vh * .06)), goal = Math.min(1, Math.max(0, (vh * .94 - r.top) / way));
-      if (goal > l.r) { l.r += (goal - l.r) * .14; more = true; }
-      if (l.r > .985) { l.el.classList.remove("lit"); l.el.style.removeProperty("--r"); return false; }
-      l.el.style.setProperty("--r", (l.r * (l.n + 5)).toFixed(2));
-      return true;
-    });
-    let n = 0;
-    seen.sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left).forEach(({ w, r }) => {
-      const above = r.bottom < 0;
-      w.el.classList.remove("wait");
-      if (above) return;
-      w.el.style.setProperty("--k", w.kind === "say-it" ? 0 : Math.min(n++, 12));
-      w.el.classList.add(w.kind);
-      w.el.addEventListener("animationend", e => { if (w.kind !== "say-it" && e.target === w.el) { w.el.classList.remove(w.kind); w.el.style.removeProperty("--k"); } });
-    });
-    if (seen.length) { const gone = new Set(seen.map(s => s.w)); waiting = waiting.filter(w => !gone.has(w)); }
-    if (more) requestAnimationFrame(step); else running = false;
+  /* the pointer: turns the logo */
+  const turn = $(".turn"), flight = $("#stairs");
+  let px = 0, py = 0, sx = 0, sy = 0, moved = false;
+  if (hover) addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; if (!moved && scrollY < 220) { moved = true; requestAnimationFrame(live); } }, { passive: true });
+  /* runs only while something still has to move */
+  const live = () => {
+    sx += (px - sx) * .09; sy += (py - sy) * .09;
+    if (scrollY < 220) turn.style.transform = `rotateY(${(sx * 40).toFixed(1)}deg) rotateX(${(-sy * 24).toFixed(1)}deg)`;
+    moved = Math.abs(px - sx) + Math.abs(py - sy) > .002;
+    if (moved) requestAnimationFrame(live);
   };
-  const wakeUp = () => { if (!running) { running = true; requestAnimationFrame(step); } };
-  addEventListener("scroll", wakeUp, { passive: true });
-  addEventListener("resize", wakeUp);
-  addEventListener("load", wakeUp);
-  /* keyboard users reach things before they scroll to them */
-  addEventListener("focusin", e => { doors.filter(d => d.el.contains(e.target)).forEach(opened); waiting.filter(w => w.el.contains(e.target)).forEach(w => w.el.classList.remove("wait")); });
-  addEventListener("beforeprint", () => { doors.slice().forEach(opened); waiting.forEach(w => w.el.classList.remove("wait")); lit.forEach(l => l.el.classList.remove("lit")); lit = []; });
-  wakeUp();
-
-  /* the logo turns towards the pointer */
-  const turn = $(".turn");
-  let soon = 0, home;
-  if (matchMedia("(hover:hover)").matches) addEventListener("pointermove", e => {
-    if (soon || scrollY > 200) return;
-    soon = requestAnimationFrame(() => { soon = 0; home ||= $(".logo").getBoundingClientRect(); const r = home; turn.style.transform = `rotateY(${((e.clientX - r.left - r.width / 2) / innerWidth * 34).toFixed(2)}deg) rotateX(${((r.top + r.height / 2 - e.clientY) / innerHeight * 22).toFixed(2)}deg)`; });
-  }, { passive: true });
-  const mark = $(".p-mark", turn), spin = () => { if (!mark.spinning) { mark.spinning = true; mark.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.15,1)" }).finished.finally(() => { mark.spinning = false; }); } };
-  $(".logo").addEventListener("pointerenter", spin);
-  $(".logo").addEventListener("focus", spin);
-
-  /* photos tilt in 3D under the pointer, and buttons are drawn towards it */
-  if (matchMedia("(hover:hover)").matches) {
+  const mark = $(".p-mark", turn), spinMark = () => { if (!mark.spinning) { mark.spinning = true; mark.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.15,1)" }).finished.finally(() => { mark.spinning = false; }); } };
+  $(".logo").addEventListener("pointerenter", spinMark);
+  $(".logo").addEventListener("focus", spinMark);
+  if (hover) {
     const pull = (el, f) => {
       let box, wait = 0;
       el.addEventListener("pointerenter", () => { box = el.getBoundingClientRect(); });
       el.addEventListener("pointermove", e => { if (wait || !box) return; wait = requestAnimationFrame(() => { wait = 0; if (box) f((e.clientX - box.left) / box.width - .5, (e.clientY - box.top) / box.height - .5); }); });
       el.addEventListener("pointerleave", () => { box = null; f(0, 0); });
     };
-    $$(".person, .faces img, .views figure, .logos a").forEach(el => { el.classList.add("tilt"); const t = el.matches(".person") ? $("img", el) : el; pull(el, (x, y) => { t.style.transform = x || y ? `perspective(46rem) rotateY(${(x * 22).toFixed(1)}deg) rotateX(${(-y * 16).toFixed(1)}deg) scale(1.03)` : ""; }); });
+    $$(".mark:not(.first), .tile:not(.chat), .card, .views figure, .person img, .faces img").forEach(el => { el.classList.add("tilt"); pull(el, (x, y) => { el.style.transform = x || y ? `perspective(50rem) rotateY(${(x * 16).toFixed(1)}deg) rotateX(${(-y * 14).toFixed(1)}deg) translateZ(1.4rem)` : ""; }); });
+    if (flight) pull(flight, (x, y) => { flight.style.setProperty("--ry", `${(x * 9).toFixed(1)}deg`); flight.style.setProperty("--rx", `${(y * -7).toFixed(1)}deg`); });
     $$("#main .btn").forEach(el => pull(el, (x, y) => { el.style.translate = x || y ? `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px` : ""; }));
   }
-
-  /* arches spread out behind the closing words, like a sound in a hall */
-  $$(".join").forEach(j => j.insertAdjacentHTML("afterbegin", `<svg class="halls" viewBox="-500 -420 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${[0, 1, 2, 3].map(i => `<path style="--i:${i}" d="M-100 0V-110A100 100 0 0 1 100-110V0"/>`).join("")}</svg>`));
-
-  /* the number of courses counts up when it is first seen */
-  $$(".total").forEach(t => {
-    const end = +t.textContent;
-    new IntersectionObserver((all, io) => {
-      if (!all.some(x => x.isIntersecting)) return;
-      io.disconnect();
-      const from = performance.now(), go = now => { const k = Math.min(1, (now - from) / 1400); t.textContent = Math.round(end * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(go); };
-      requestAnimationFrame(go);
-    }).observe(t);
-  });
-
-  /* the photos in the opening lean a little towards the pointer, so the arches look deep */
-  const deep = $(".arcade") || $(".top > .arch");
-  let tick = 0;
-  if (deep && matchMedia("(hover:hover)").matches) addEventListener("pointermove", e => {
-    if (tick || scrollY > innerHeight) return;
-    tick = requestAnimationFrame(() => { tick = 0; deep.style.setProperty("--x", (e.clientX / innerWidth - .5).toFixed(3)); deep.style.setProperty("--y", (e.clientY / innerHeight - .5).toFixed(3)); });
-  }, { passive: true });
+  /* 100% counts up when it is first seen */
+  $$("[data-count]").forEach(t => new IntersectionObserver((all, io) => {
+    if (!all.some(x => x.isIntersecting)) return;
+    io.disconnect();
+    const from = performance.now(), end = +t.dataset.count, go = now => { const k = Math.max(0, Math.min(1, (now - from) / 1500)); t.textContent = `${Math.round(end * (1 - (1 - k) ** 3))}%`; if (k < 1) requestAnimationFrame(go); };
+    requestAnimationFrame(go);
+  }).observe(t));
 }

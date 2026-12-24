@@ -15,21 +15,81 @@
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
 <script>document.documentElement.classList.add("js"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="index.html">
 <a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<section class="hero"><div class="say"><h1><span class="sr">Become a nurse, developer, manager or teacher</span><span aria-hidden="true">Become a <span id="role"></span></span></h1><div><p>Study online in Sri Lanka, from your first certificate to a doctorate.</p><div class="acts"><a class="btn" href="courses.html">See the courses</a><a class="link" href="https://wa.me/94718830555">Ask on WhatsApp</a></div></div></div>
-<div class="arcade" id="screen" role="group" aria-label="Slideshow"></div><button class="hold" aria-label="Pause slideshow"></button></section><div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
-<section class="sec pick"><div class="arch" id="pick-photo"></div><div><h2>Find your course</h2><form class="seek" action="courses.html"><label class="sr" for="seek">What do you want to study?</label><input id="seek" name="find" type="search" placeholder="Try nursing" autocomplete="off" required><button class="btn">Search</button></form><div class="names" id="courses"></div><a class="link" href="courses.html"><span>See all <span class="total"></span> courses</span></a></div></section>
-<section class="band"><div><h2>Study around your job and family</h2><p>Lessons are online. Your own mentor follows your progress until you graduate, and scholarships cover up to 100% of tuition for students who qualify.</p><a class="link" href="contact.html?course=Scholarship">Ask about a scholarship</a></div><img src="assets/img/home-study-900.webp" srcset="assets/img/home-study-500.webp 500w, assets/img/home-study-900.webp 900w, assets/img/home-study-1500.webp 1500w, assets/img/home-study-2200.webp 2200w" sizes="(max-width:960px) 130vw, max(50vw, 900px)" alt="" style="object-position:35% 50%" decoding="async" loading=lazy></section>
-<section class="sec abroad"><h2>Study abroad</h2></section><div class="lands" id="lands"></div>
-<section class="sec"><div class="head"><h2>Accreditations and recognitions</h2></div><div class="logos"><a href="https://www.ugc.gov.in/universitydetails/Private_university_other?id=983"><img src="assets/img/ugc.png" alt="University Grants Commission" decoding="async" loading="lazy"></a><a href="https://www.wes.org/"><img src="assets/img/wes.png" alt="World Education Services" decoding="async" loading="lazy"></a><a href="https://iau.global/"><img src="assets/img/iau.png" alt="International Association of Universities" decoding="async" loading="lazy"></a><a href="https://whed.net/home.php"><img src="assets/img/whed.png" alt="World Higher Education Database" decoding="async" loading="lazy"></a></div></section>
-<section class="start"><div><h2>Ready to start?</h2><p>Apply in a few minutes with your passport or NIC and your results sheet.</p><a class="btn" href="apply.html">Apply online</a></div><div class="arch"><img src="assets/img/grad-900.webp" srcset="assets/img/grad-500.webp 500w, assets/img/grad-900.webp 900w, assets/img/grad-1500.webp 1500w, assets/img/grad-2200.webp 2200w" sizes="(max-width:960px) 126vw, (min-width:3200px) 1530px, (min-width:2200px) 1080px, min(54vw, 816px)" alt="" style="object-position:58% 40%" decoding="async" loading=lazy></div></section>
+<section class="open"><h1><span class="sr">Become a nurse, developer, manager or teacher with The Pacific Kalvin Academy</span><span class="become" aria-hidden="true"><span class="fit">Become a</span> <span class="fit" id="role"></span></span></h1>
+  <div class="screen" id="screen"></div></section>
+
+<section class="finder stand" id="find"><h2 class="sr">Find your course</h2>
+  <p class="sentence">I finished <select id="f-done" aria-label="What you have finished"></select> and I want to study <select id="f-subject" aria-label="Subject"></select></p>
+  <div class="answer" id="answer" aria-live="polite"></div>
+  <p class="fine">A counsellor confirms the entry requirements with you.</p>
+</section>
+
+<section class="sec climb"><h2>Climb one level at a time</h2>
+  <div class="climb-in"><div class="climb-side"><div class="pick" id="pick" role="group" aria-label="Subject"></div><div class="step-text" id="step-text" aria-live="polite"></div></div>
+  <div class="stairs" id="stairs"></div></div>
+</section>
+
+<section class="sec abroad"><div class="abroad-in"><div><h2>Study abroad from Sri Lanka</h2>
+  <p class="lead">Choose from seven universities in India, a UK diploma in Dubai or online study with an institute in the USA. For Canada and Malaysia, a student counsellor will go through your options.</p><div class="lands" id="lands"></div></div>
+  <div class="globe"><canvas id="globe" aria-hidden="true"></canvas></div></div>
+</section>
+
+<section class="india"><div class="in-text"><h2>Take your degree in India</h2>
+  <div><p class="lead">Study at Adichunchanagiri University, or take a British, American or Australian degree at a campus in Mumbai, Bengaluru or Delhi.</p><a class="btn white" href="study-in-india.html">See the universities</a></div></div>
+  <div class="wall" aria-hidden="true"><div id="wall"></div></div>
+</section>
+
+<section class="sec" id="recognition"><h2>Accreditations and recognitions</h2>
+  <div class="marks">
+    <a class="mark first stand" href="https://www.ugc.gov.in/universitydetails/Private_university_other?id=983"><span class="huge solid">A+</span><div><h3>Adichunchanagiri University</h3><p>Our partner university holds an A+ grade from India's NAAC and is listed by the University Grants Commission of India.</p></div></a>
+    <a class="mark flip" href="https://www.ugc.gov.in/universitydetails/Private_university_other?id=983"><img src="assets/img/ugc.png" loading="lazy" decoding="async" alt="University Grants Commission"><p>University Grants Commission, India's regulator for universities</p></a>
+    <a class="mark flip" href="https://www.wes.org/"><img src="assets/img/wes.png" loading="lazy" decoding="async" alt="World Education Services"><p>World Education Services evaluates degrees for use in the US and Canada</p></a>
+    <a class="mark flip" href="https://iau.global/"><img src="assets/img/iau.png" loading="lazy" decoding="async" alt="International Association of Universities"><p>The International Association of Universities links institutions worldwide</p></a>
+    <a class="mark flip" href="https://whed.net/home.php"><img src="assets/img/whed.png" loading="lazy" decoding="async" alt="World Higher Education Database"><p>The World Higher Education Database lists institutions by country</p></a>
+  </div>
+</section>
+
+<section class="sec"><h2>You won't study alone</h2>
+  <div class="mosaic">
+    <div class="tile chat flip" id="chat">
+      <div class="chat-top"><span class="duo"><img src="assets/img/abeysinghe-300.webp" loading="lazy" decoding="async" alt=""><img src="assets/img/sankalpana-300.webp" loading="lazy" decoding="async" alt=""></span><div><h3>Talk to a counsellor before you choose</h3><p>Kusala Sanjeewani Abeysinghe and G.M. Dilushani Sankalpana</p></div></div>
+      <div class="log" aria-live="polite"></div><div class="asks" role="group" aria-label="Common questions"></div>
+      <a class="btn" target="_blank" rel="noopener" href="https://wa.me/94718830555">Continue on WhatsApp</a>
+    </div>
+    <div class="tile wide flip"><span class="huge solid" data-count="100">100%</span><p>Scholarships cover up to 100% of tuition for students who qualify. <a class="link" href="contact.html?course=Scholarship">Check if you do</a></p></div>
+    <div class="tile mint flip"><h3>Your own mentor</h3><p>One person follows your progress until you graduate.</p></div>
+    <div class="tile peach flip"><h3>Career help</h3><p>Internships, job placement support and networking events.</p></div>
+  </div>
+</section>
+
+<section class="sec two join-sec"><div><h2>How to join</h2><a class="btn" href="apply.html">Start your application</a><img src="assets/img/student-800.webp" srcset="assets/img/student-500.webp 500w, assets/img/student-800.webp 800w, assets/img/student-1200.webp 1200w, assets/img/student-1600.webp 1600w, assets/img/student-2200.webp 2200w, assets/img/student-2800.webp 2800w" sizes="(max-width:900px) 100vw, 45vw" alt="A smiling student holding her books in a classroom" style="object-position:75% 50%" decoding="async" class="side-pic" loading="lazy"></div>
+  <ol class="join" id="join">
+    <li><h3>Choose a course</h3><p>Pick one here or ask a student counsellor.</p></li>
+    <li><h3>Send your documents</h3><p>Your passport or National Identity Card, and your A/L results sheet.</p></li>
+    <li><h3>Talk it through</h3><p>A counsellor checks your results, your level and any scholarship.</p></li>
+    <li><h3>Start learning</h3><p>Study online with a mentor who follows your progress.</p></li>
+  </ol>
+</section>
+
+<section class="sec two"><div><h2>Good to know</h2></div><div class="faq">
+    <details open><summary>Can I study while I work?</summary><p>Yes. Teaching is online and you learn at your own pace, around your job and family.</p></details>
+    <details><summary>What results do I need for a degree in India?</summary><p>At least three S passes at A/L, in any subjects. A counsellor will confirm what your chosen programme asks for.</p></details>
+    <details><summary>Can I get a scholarship?</summary><p>Scholarships cover up to 100% of tuition for students who qualify. Send your NIC or passport and your A/L or O/L results to check.</p></details>
+    <details><summary>Do you help with careers?</summary><p>Yes. Support includes career counselling, internships, job placement help and networking events.</p></details>
+</div></section>
+<a class="ask stand" href="https://wa.me/94718830555"><strong>Ask us anything</strong><span>Message a student counsellor on WhatsApp, or call 071 8830 555.</span></a>
 </main>
 <footer id="footer"></footer>
+<script src="js/globe.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

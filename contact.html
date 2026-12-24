@@ -14,22 +14,26 @@
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
 <script>document.documentElement.classList.add("js"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="contact.html">
 <a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<section class="top"><div><h1>Let's talk</h1><p class="lead">Ask a question here, or fill in the online application if you know what you want to study.</p><div class="acts"><a class="btn" href="apply.html">Apply online</a></div></div><div class="arch"><img src="assets/img/desk-write-900.webp" srcset="assets/img/desk-write-500.webp 500w, assets/img/desk-write-900.webp 900w, assets/img/desk-write-1500.webp 1500w, assets/img/desk-write-2200.webp 2200w" sizes="(max-width:560px) 135vw, (max-width:960px) 830px, (min-width:3200px) 1660px, (min-width:2200px) 1160px, max(45vw, 890px)" alt="" style="object-position:70% 40%" decoding="async" fetchpriority=high></div></section><div class="steps" aria-hidden="true"><i></i><i></i><i></i></div>
-<section class="sec two">
-  <div><a class="phone" href="tel:+94718830555">071 8830 555</a><a class="link" href="https://wa.me/94718830555">Message us on WhatsApp</a><p>Monday to Friday, 9:00 am to 5:00 pm.<br>Closed Saturday and Sunday.</p><p>Have your passport or National Identity Card and your A/L results sheet ready.</p></div>
+<section class="top"><h1 style="--f:11.4vw">Let's talk</h1><div><p class="lead">Ask a question here, or fill in the online application if you know what you want to study.</p><a class="btn" href="apply.html">Apply online</a></div></section>
+<section class="sec two near">
+  <div class="stack"><a class="phone" href="tel:+94718830555">071 8830 555</a><a class="link" href="https://wa.me/94718830555">Message us on WhatsApp</a><p>Monday to Friday, 9:00 am to 5:00 pm.<br>Closed Saturday and Sunday.</p><p>Have your passport or National Identity Card and your A/L results sheet ready.</p></div>
   <form id="apply" class="box apply">
     <div><label for="fullname">Your name</label><input id="fullname" name="fullname" autocomplete="name" required></div>
     <div><label for="course-sel">What do you want to study?</label><input id="course-sel" name="course" list="course-names" autocomplete="off" placeholder="Start typing, for example nursing"><datalist id="course-names"></datalist></div>
     <div><label for="message">Anything we should know? (optional)</label><textarea id="message" name="message" rows="4"></textarea></div>
     <button class="btn">Continue in WhatsApp</button><p id="sent" role="status"></p>
   </form>
-</section><section class="sec two ask"><div><h2>Questions students ask</h2></div><div class="faq" id="questions"></div></section>
+</section>
+<section class="sec two"><div><h2>Questions students ask</h2></div><div class="faq" id="questions"></div></section>
 </main>
 <footer id="footer"></footer>
 <script src="js/site.js"></script>
