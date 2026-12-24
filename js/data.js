@@ -21,21 +21,21 @@ const QUESTIONS = [
   { q: "What do I need to apply?", a: "Your passport or National Identity Card, and your A/L results sheet." }
 ];
 
-/* The floating icons, in order. `note` is the line under the big view. Pages with `inside` share the Study Abroad icon.
-   The pictures are assets/pages/<page name>.webp (computers) and <page name>-s.webp (phones). */
+/* The floating icons, in order. Pages with `inside` belong to the Study Abroad icon. */
 const PAGES = [
-  { name: "Home", page: "index.html", note: "Start here" },
-  { name: "TPK Academy", page: "tpk-academy.html", note: "Our own online courses" },
-  { name: "Courses", page: "courses.html", note: "Every course in one list" },
-  { name: "India", page: "study-in-india.html", inside: true, note: "Seven universities" },
-  { name: "Dubai", page: "study-in-dubai.html", inside: true, note: "UK diplomas at Vibe Education" },
-  { name: "USA", page: "study-in-usa.html", inside: true, note: "Study online with an American institute" },
-  { name: "Canada", page: "study-in-canada.html", inside: true, note: "Ask about studying in Canada" },
-  { name: "Malaysia", page: "study-in-malaysia.html", inside: true, note: "Ask about studying in Malaysia" },
-  { name: "About", page: "about.html", note: "The academy and its recognitions" },
-  { name: "Staff", page: "staff.html", note: "The people who will help you" },
-  { name: "Contact", page: "contact.html", note: "Call, message or ask a question" },
-  { name: "Apply", page: "apply.html", note: "Apply online in a few minutes" }
+  { name: "Home", page: "index.html" },
+  { name: "TPK Academy", page: "tpk-academy.html" },
+  { name: "Courses", page: "courses.html" },
+  { name: "Study Abroad", page: "study-abroad.html" },
+  { name: "India", page: "study-in-india.html", inside: true },
+  { name: "Dubai", page: "study-in-dubai.html", inside: true },
+  { name: "USA", page: "study-in-usa.html", inside: true },
+  { name: "Canada", page: "study-in-canada.html", inside: true },
+  { name: "Malaysia", page: "study-in-malaysia.html", inside: true },
+  { name: "About", page: "about.html" },
+  { name: "Staff", page: "staff.html" },
+  { name: "Contact", page: "contact.html" },
+  { name: "Apply", page: "apply.html" }
 ];
 
 /* The four subjects: the photos on the home page, the course finder and the staircase of levels.

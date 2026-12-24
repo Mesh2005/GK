@@ -14,7 +14,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "EducationalOrganization", "name": "The Pacific Kalvin Academy", "alternateName": "TPK Academy", "telephone": "+94718830555", "areaServed": {"@type": "Country", "name": "Sri Lanka"}, "parentOrganization": {"@type": "Organization", "name": "GK Vector Prime Enterprises Pvt Ltd", "url": "https://gk-vector.com/"}, "description": "Online courses and degree placement for students in Sri Lanka."}</script>
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
-<script>document.documentElement.classList.add("js"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm");</script>
+<script>document.documentElement.classList.add("js"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); try { const j = sessionStorage.getItem("tpk-jump"); if (j) document.documentElement.classList.add("landing", j === "Apply" ? "red" : "ink"); } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">

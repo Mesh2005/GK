@@ -33,12 +33,10 @@ const saved = {
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.1 3 6.300 5.200 4.200 7.800 4.200c1.700 0 3.300.9 4.200 2.400.9-1.500 2.500-2.400 4.200-2.400 2.600 0 4.800 2.100 4.800 4.900 0 3.500-2.500 6.900-9 11.400z"/></svg>';
 
 /* The menu, shared by every page: small flat icons that float over the page.
-   Pressing one makes it grow into a big view of that page. Pressing the big view opens the page.
+   Resting the pointer on one, or pressing it, jumps to its page.
    Computers have the icons down the left side, phones and tablets along the bottom, always on a gentle curve. */
-const slug = p => p.page.replace(".html", "");
 const LINES = {
-  phone: "M5 3.500h4l1.700 4.500-2.300 1.700a12 12 0 0 0 5.900 5.900L16 13.300l4.500 1.700v4c0 1-.7 1.500-1.500 1.500C10.500 20.500 3.500 13.500 3.500 5c0-.8.5-1.500 1.500-1.500Z",
-  shut: "M5 5l14 14M19 5 5 19"
+  phone: "M5 3.500h4l1.700 4.500-2.300 1.700a12 12 0 0 0 5.900 5.900L16 13.300l4.500 1.700v4c0 1-.7 1.500-1.500 1.500C10.500 20.500 3.500 13.500 3.500 5c0-.8.5-1.500 1.500-1.500Z"
 };
 const line = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${LINES[name]}"/></svg>`;
 /* flat icons in two colours: class a is the main colour, b the second one, l a thin line in the colour of the tile */
@@ -53,185 +51,116 @@ const ICONS = {
   Apply: '<path class="a" d="M7.500 3h10.300a2 2 0 0 1 1.400.6l5.200 5.200c.4.400.6.900.6 1.400V26.500a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 5 26.500v-21A2.500 2.500 0 0 1 7.500 3Z"/><path class="l" d="M9.500 11h7M9.500 16h6"/><path class="t" d="m25.500 11.500 5.500 5.500L19.500 28.500l-7.500 2 2-7.500Z"/><path class="b" d="m25.700 13.700 3.100 3.100a1 1 0 0 1 0 1.400l-9.700 9.700-4.600 1.100 1.100-4.600 9.700-9.700a.3.300 0 0 1 .4-1Z"/>'
 };
 const icon = name => `<svg class="flat" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
-/* the icons, in order: the countries share one, which opens as four pictures */
-const inside = PAGES.filter(p => p.inside);
-const ITEMS = PAGES.filter(p => p === inside[0] || !p.inside).map(p => p.inside ? { name: "Study Abroad", note: "Choose a country", all: inside } : p);
-const here = p => p.all ? p.all.some(x => x.page === page) : p.page === page;
+/* the countries belong to the Study Abroad icon */
+const ITEMS = PAGES.filter(p => !p.inside);
+const itemOf = file => { const p = PAGES.find(p => p.page === file); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
+const here = p => p === itemOf(page);
 /* the logo is a solid object: each part is a stack of thin slices, dark at the sides and in its own colour at the front */
 const solid = (part, slices) => `<span class="part p-${part}">${Array.from({ length: slices }, (_, i) => `<img src="assets/img/logo-${part}-${i && i < slices - 1 ? "side" : "front"}.webp" alt="" style="--z:${i - (slices - 1) / 2}">`).join("")}</span>`;
 $("#header").innerHTML = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>
   <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${line("phone")}<span>${SITE.phone}</span></a></div>
   <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => {
-    const kind = `class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}"${here(p) ? ' aria-current="page"' : ""}`, face = `<i>${icon(p.name)}</i><span>${p.name}</span>`;
-    return p.all ? `<button ${kind}>${face}</button>` : `<a ${kind} href="${p.page}">${face}</a>`;
+    return `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}" href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i><span>${p.name}</span></a>`;
   }).join("")}</nav>`;
 saved.show();
 {
-  document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="big" role="dialog" aria-label="">
-    ${PAGES.map(p => `<a class="layer" href="${p.page}"><img alt=""></a>`).join("")}
-    <div class="layer worlds">${inside.map(p => `<a href="${p.page}">${photo(COUNTRIES.find(c => c.page === p.page).image, "(max-width:700px) 80vw, (max-width:1099px) 60vh, 72vh", 'loading="lazy"')}<b>${p.name}</b></a>`).join("")}</div>
-    <div class="about"><b></b><span></span><i></i></div><button class="shut" aria-label="Close">${line("shut")}</button><div class="cover"></div></div>`);
-  const root = document.documentElement, dots = $$(".dot"), big = $(".big"), cover = $(".cover", big), veil = $(".veil"), layers = $$(".layer", big), worlds = $(".worlds", big);
-  const side = matchMedia("(min-width:1100px) and (hover:hover)");
-  const EASE = "cubic-bezier(.32,.72,.1,1)";
-  let now = -1, busy = false, since = 0, run = 0;
-
-  const layerOf = p => p.all ? worlds : layers[PAGES.indexOf(p)];
-  const fill = layer => {
-    const img = $("img", layer), p = PAGES[layers.indexOf(layer)];
-    if (!p || img.src) return;
-    if (innerWidth <= 700) { img.src = `assets/pages/${slug(p)}-s.webp`; return; }
-    img.sizes = "100vw";
-    img.srcset = ["", "-1900", "-2700"].map((x, i) => `assets/pages/${slug(p)}${x}.webp ${[1200, 1900, 2700][i]}w`).join(", ");
-    img.src = `assets/pages/${slug(p)}.webp`;
-  };
-  /* where the big view must sit, and how it must be cut, to look exactly like something small at `r` */
-  const small = (r, c) => {
-    const s = Math.max(r.width / c.width, r.height / c.height) || .05, x = (c.width - r.width / s) / 2, y = (c.height - r.height / s) / 2, round = r.width * .3 / s;
-    return { transform: `translate(${r.left + r.width / 2 - c.left - c.width / 2}px,${r.top + r.height / 2 - c.top - c.height / 2}px) scale(${s})`, clipPath: `inset(${y}px ${x}px ${y}px ${x}px round ${round}px)`, s };
-  };
-  const whole = () => ({ transform: "translate(0px,0px) scale(1)", clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(big).borderRadius})` });
-  const spot = () => { const c = { width: big.offsetWidth, height: big.offsetHeight, left: big.offsetLeft, top: big.offsetTop }; return c; };
-  const move = (from, to, duration) => { const { s: _, ...a } = from, { s: __, ...b } = to; return calm ? { finished: Promise.resolve() } : big.animate([a, b], { duration, easing: EASE, fill: "both" }); };
-  const settle = () => big.getAnimations().forEach(a => a.cancel());
-
-  const words = p => {
-    $(".about b", big).textContent = p.name;
-    $(".about span", big).textContent = p.note;
-    $(".about i", big).textContent = p.all ? "" : p.page === page ? "You are here" : "Open page";
-    big.setAttribute("aria-label", p.name);
-    if (!p.all) layerOf(p).setAttribute("aria-label", p.page === page ? `${p.name}, you are here` : `Open ${p.name}`);
-  };
-  const mark = k => dots.forEach((d, i) => { d.classList.toggle("gone", i === k); if (i === k) d.setAttribute("aria-expanded", "true"); else d.removeAttribute("aria-expanded"); });
-  const focus = p => (p.all ? $("a", worlds) : layerOf(p)).focus({ preventScroll: true });
-
-  const open = k => {
-    if (busy || k === now) return;
-    const p = ITEMS[k], was = now, layer = layerOf(p), my = ++run;
-    now = k; since = performance.now();
-    fill(layer); words(p);
-    const box = $("i", dots[k]).getBoundingClientRect();
-    mark(k);
-    if (was < 0) {
-      settle();
-      layers.forEach(x => x.classList.toggle("on", x === layer));
-      root.classList.add("viewing"); big.classList.add("on");
-      $$("#main, #footer, .wa").forEach(x => { x.inert = true; });
-      const from = small(box, spot());
-      cover.className = `cover${dots[k].classList.contains("apply") ? " apply" : here(p) ? " here" : ""}`;
-      cover.innerHTML = icon(p.name);
-      cover.style.setProperty("--ico", `${$("svg", dots[k]).clientWidth / from.s}px`);
-      move(from, whole(), 640);
-      cover.getAnimations().forEach(a => a.cancel());
-      if (!calm) cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 170, easing: "ease-out", fill: "both" });
-    } else {
-      /* another icon while the view is open: its page slides over the one before */
-      const old = layers.find(x => x.classList.contains("on") && x !== layer), up = k > was;
-      layers.forEach(x => { x.classList.toggle("on", x === layer || x === old); x.classList.toggle("over", x === layer); });
-      const done = () => { if (my === run) layers.forEach(x => x.classList.toggle("on", x === layer)); };
-      if (calm) done();
-      else layer.animate([{ clipPath: up ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)", translate: up ? "0 12%" : "0 -12%" }, { clipPath: "inset(0 0 0 0)", translate: "0 0" }], { duration: 560, easing: EASE }).finished.then(done, () => {});
-    }
-    focus(p);
-  };
-
-  const close = back => {
-    if (now < 0 || busy) return;
-    const k = now, my = ++run, d = dots[k];
-    now = -1;
-    root.classList.remove("viewing");
-    $$("#main, #footer, .wa").forEach(x => { x.inert = false; });
-    if (back) d.focus({ preventScroll: true });
-    const state = { transform: getComputedStyle(big).transform, clipPath: getComputedStyle(big).clipPath }, from = state.clipPath === "none" ? whole() : state;
-    settle();
-    cover.className = `cover${d.classList.contains("apply") ? " apply" : d.classList.contains("here") ? " here" : ""}`;
-    cover.innerHTML = icon(ITEMS[k].name);
-    const to = small(d.getBoundingClientRect(), spot());
-    cover.style.setProperty("--ico", `${$("svg", d).clientWidth / to.s}px`);
-    cover.getAnimations().forEach(a => a.cancel());
-    if (!calm) cover.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 60, fill: "both" });
-    move(from, to, 440).finished.then(() => { if (my !== run) return; big.classList.remove("on"); mark(-1); settle(); }, () => {});
-  };
-
-  /* the big view, or one country in it, grows until it is the page, then the page itself opens */
-  const jump = (i, el) => {
-    if (busy) return;
-    const p = PAGES[i], layer = layers[i], img = $("img", layer), go = () => {
-      location.href = p.page;
-      /* the page never came: put the menu back to work */
-      setTimeout(() => { busy = false; settle(); big.classList.remove("grow"); root.classList.remove("leaving"); close(); }, 8000);
-    };
-    fill(layer);
-    if (calm) return go();
-    busy = true; run++;
-    const a = el.getBoundingClientRect(), tile = el !== big, size = a.width / innerWidth, m = tile ? 0 : new DOMMatrix(getComputedStyle(img).transform).m42 / size;
-    const photoOf = tile && $("img", el);
-    settle();
-    root.classList.add("leaving"); big.classList.add("grow");
-    layers.forEach(x => x.classList.toggle("on", x === layer));
-    if (tile) {
-      cover.className = "cover photo";
-      cover.innerHTML = "";
-      cover.append(Object.assign(new Image(), { src: photoOf.currentSrc || photoOf.src, alt: "" }));
-      cover.getAnimations().forEach(x => x.cancel());
-      cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 160, fill: "both" });
-    } else img.animate([{ transform: `translateY(${m}px)` }, { transform: "none" }], { duration: 560, easing: EASE, fill: "both" });
-    const start = tile ? small(a, { width: innerWidth, height: innerHeight, left: 0, top: 0 })
-      : { transform: `translate(${a.left + a.width / 2 - innerWidth / 2}px,${a.top + innerHeight * size / 2 - innerHeight / 2}px) scale(${size})`, clipPath: `inset(0px 0px ${Math.max(0, innerHeight - a.height / size)}px 0px round 2rem)` };
-    move(start, { transform: "translate(0px,0px) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px)" }, 560).finished.then(go, go);
-  };
-
-  const plain = e => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
-  dots.forEach((d, k) => {
-    d.onclick = e => { if (!plain(e)) return; e.preventDefault(); open(k); };
-    d.onpointerdown = () => fill(layerOf(ITEMS[k]));
-  });
-  const press = (e, i, el) => {
-    if (!plain(e)) return;
-    e.preventDefault();
-    /* the second half of a double click must not open the page by accident */
-    if (performance.now() - since < 350) return;
-    if (PAGES[i].page === page && !location.search) { close(true); scrollTo({ top: 0 }); return; }
-    jump(i, el);
-  };
-  PAGES.forEach((p, i) => { layers[i].onclick = e => press(e, i, big); });
-  $$("a", worlds).forEach((a, k) => { a.onclick = e => press(e, PAGES.indexOf(inside[k]), a); });
-  $(".shut", big).onclick = () => close(true);
-  veil.onclick = () => { if (performance.now() - since > 350) close(); };
-  addEventListener("keydown", e => { if (e.key === "Escape") close(true); });
-  /* the page behind stays still while the big view is open */
-  [veil, big].forEach(x => { x.addEventListener("wheel", e => e.preventDefault(), { passive: false }); x.addEventListener("touchmove", e => e.preventDefault(), { passive: false }); });
-  side.onchange = () => close();
+  const root = document.documentElement, dock = $(".dock"), dots = $$(".dot");
+  let busy = false, tuck = 0, spreadAt = 0, aim = 0;
+  const isOut = () => dock.classList.contains("out");
 
   /* Home stands alone. Pointing at it (or tapping it, or reaching it with the Tab key) makes the other icons jump out;
      they go back behind it when the pointer leaves or the page is tapped */
-  const dock = $(".dock"), isOut = () => dock.classList.contains("out");
-  let tuck = 0;
-  const spread = on => { clearTimeout(tuck); tuck = 0; dock.classList.toggle("out", on); root.classList.toggle("spread", on); };
-  const later = ms => { if (!tuck) tuck = setTimeout(() => { tuck = 0; if (now < 0 && !busy && !$(".dot:focus-visible", dock)) spread(false); }, ms); };
+  const spread = on => { clearTimeout(tuck); tuck = 0; if (on && !isOut()) spreadAt = performance.now(); dock.classList.toggle("out", on); root.classList.toggle("spread", on); };
+  const later = ms => { if (!tuck) tuck = setTimeout(() => { tuck = 0; if (!busy && !$(".dot:focus-visible", dock)) spread(false); }, ms); };
   dots[0].addEventListener("pointerenter", e => { if (e.pointerType !== "touch") spread(true); });
-  dots[0].addEventListener("click", e => { if (isOut() || !plain(e)) return; e.preventDefault(); e.stopImmediatePropagation(); spread(true); }, true);
   dock.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) spread(true); });
   dock.addEventListener("focusout", () => later(200));
   addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || !isOut()) return;
     const r = dock.getBoundingClientRect(), near = e.clientX > r.left - 40 && e.clientX < r.right + 70 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40;
-    if (near) { clearTimeout(tuck); tuck = 0; } else if (now < 0) later(450);
+    if (near) { clearTimeout(tuck); tuck = 0; } else later(450);
   }, { passive: true });
-  addEventListener("pointerdown", e => { if (now < 0 && isOut() && !dock.contains(e.target)) later(60); }, { passive: true });
+  addEventListener("pointerdown", e => { if (isOut() && !dock.contains(e.target)) later(60); }, { passive: true });
   /* the first page of a visit shows once what is behind Home */
   try { if (!sessionStorage.getItem("tpk-dock")) { sessionStorage.setItem("tpk-dock", 1); setTimeout(() => { if (!isOut()) { spread(true); later(2600); } }, 1300); } } catch {}
 
-  /* once the page has settled, load the pictures one by one, so that a big view opens without waiting.
-     Phones load each picture when its icon is pressed, to save data */
-  const fetchAll = async () => { for (const x of layers) { if (innerWidth <= 700 || x === worlds) return; fill(x); await $("img", x).decode().catch(() => {}); } };
-  addEventListener("load", () => setTimeout(fetchAll, 900));
+  /* The jump: the icon leaps to the middle of the screen while its colour spreads over the page. The next page starts
+     under that colour, and the icon drops back to its place as the colour closes up */
+  const REST = 320;
+  const sheet = p => { const x = document.createElement("div"); x.className = `hop${p.name === "Apply" ? " apply" : ""}`; x.innerHTML = `<div class="ink"></div><i>${icon(p.name)}</i>`; document.body.append(x); return x; };
+  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const jump = (url, p, x, y) => {
+    if (busy) return;
+    if (calm) { location.href = url; return; }
+    busy = true; clearTimeout(aim);
+    const s = sheet(p), i = $("i", s), dx = x - innerWidth / 2, dy = y - innerHeight / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    try { sessionStorage.setItem("tpk-jump", p.name); } catch {}
+    const ink = $(".ink", s).animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${far}px at ${x}px ${y}px)` }], { duration: 430, delay: 70, easing: "cubic-bezier(.5,0,.3,1)", fill: "both" });
+    i.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(.45,.38)`, easing: "cubic-bezier(.2,.7,.4,1)" },
+      { transform: `translate(${dx * .4}px,${dy * .5 - innerHeight * .16}px) scale(.95) rotate(${dx < 0 ? 14 : -14}deg)`, offset: .55, easing: "cubic-bezier(.5,0,.7,1)" },
+      { transform: "none" }], { duration: 500, fill: "both" });
+    ink.finished.then(() => { location.href = url; setTimeout(() => { s.remove(); busy = false; try { sessionStorage.removeItem("tpk-jump"); } catch {} }, 6000); });
+  };
+  let from = "";
+  try { from = sessionStorage.getItem("tpk-jump") || ""; sessionStorage.removeItem("tpk-jump"); } catch {}
+  if (from) {
+    const p = ITEMS.find(x => x.name === from) || ITEMS[0], s = sheet(p), ink = $(".ink", s), i = $("i", s);
+    ink.style.clipPath = "none";
+    setTimeout(() => s.remove(), 1800);
+    root.classList.remove("landing");
+    const [x, y] = centre(dots[0]), dx = x - innerWidth / 2, dy = y - innerHeight / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      i.animate([
+        { transform: "none", easing: "cubic-bezier(.4,0,.6,1)" },
+        { transform: "scale(1.16,.82) translateY(8%)", offset: .16, easing: "cubic-bezier(.2,.7,.4,1)" },
+        { transform: `translate(${dx * .4}px,${dy * .5 - innerHeight * .14}px) scale(.8) rotate(-12deg)`, offset: .58, easing: "cubic-bezier(.5,0,.8,.6)" },
+        { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 1, offset: .96 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }], { duration: 640, fill: "both" });
+      ink.animate([{ clipPath: `circle(${far}px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }], { duration: 480, delay: 130, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" }).finished.then(() => setTimeout(() => s.remove(), 60));
+      $("i", dots[0]).animate([{ scale: 1 }, { scale: 1.3 }, { scale: .92 }, { scale: 1 }], { duration: 420, delay: 610 });
+    }));
+  }
+
+  /* Resting the pointer on an icon jumps to its page by itself; a press goes at once. Just passing over the icons does nothing */
+  const plain = e => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
+  dots.forEach((d, k) => {
+    const p = ITEMS[k], stop = () => { clearTimeout(aim); d.classList.remove("aim"); };
+    let at;
+    const wait = e => {
+      stop();
+      if (!k || p.page === page || busy || !isOut()) return;
+      at = [e.clientX, e.clientY];
+      d.classList.add("aim");
+      aim = setTimeout(() => { if (d.matches(":hover")) jump(p.page, p, ...centre($("i", d))); else stop(); }, Math.max(REST, 900 + spreadAt - performance.now()));
+    };
+    d.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") wait(e); });
+    d.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 9) wait(e); }, { passive: true });
+    d.addEventListener("pointerleave", () => { at = null; stop(); });
+    d.onclick = e => {
+      if (!plain(e)) return;
+      e.preventDefault();
+      if (!k && !isOut()) return spread(true);
+      if (p.page === page) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
+      jump(p.page, p, ...centre($("i", d)));
+    };
+  });
+  /* every other link to a page of this site jumps too, from the place that was pressed */
+  addEventListener("click", e => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || e.defaultPrevented || !plain(e) || a.target || a.hasAttribute("download")) return;
+    const file = a.getAttribute("href").match(/^([\w-]+\.html)(?:[?].*)?$/), p = file && itemOf(file[1]);
+    if (!p) return;
+    e.preventDefault();
+    const [x, y] = e.clientX || e.clientY ? [e.clientX, e.clientY] : centre(a);
+    jump(a.href, p, x, y);
+  });
   /* coming back with the browser's back button */
-  addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+  addEventListener("pageshow", e => { if (!e.persisted) return; $$(".hop").forEach(x => x.remove()); busy = false; root.classList.remove("landing"); spread(false); try { sessionStorage.removeItem("tpk-jump"); } catch {} });
 }
+if ($("#worlds")) $("#worlds").innerHTML = COUNTRIES.map(c => `<a href="${c.page}">${photo(c.image, "(max-width:900px) 100vw, 60vh")}<b>${c.name}</b><small>${c.note}</small></a>`).join("");
 $("#footer").innerHTML = `<div class="foot"><img ${pic("assets/img/crest.png", "9rem")} alt="">
-  <div><h2>Academy</h2>${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</div>
-  <div><h2>Study Abroad</h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
+  <div><h2>Academy</h2>${PAGES.filter(p => !["Home", "Study Abroad"].includes(p.name) && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</div>
+  <div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
   <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</p></div></div>
   <p class="legal">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
 if (!["contact.html", "apply.html"].includes(page)) {
