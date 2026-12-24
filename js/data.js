@@ -21,8 +21,8 @@ const QUESTIONS = [
   { q: "What do I need to apply?", a: "Your passport or National Identity Card, and your A/L results sheet." }
 ];
 
-/* The side panel, in order. `note` is the line under the preview. A page with `inside` sits under Study Abroad.
-   The preview pictures are assets/pages/<page name>.webp (computers) and <page name>-s.webp (phones). */
+/* The floating icons, in order. `note` is the line under the big view. Pages with `inside` share the Study Abroad icon.
+   The pictures are assets/pages/<page name>.webp (computers) and <page name>-s.webp (phones). */
 const PAGES = [
   { name: "Home", page: "index.html", note: "Start here" },
   { name: "Courses", page: "courses.html", note: "Every course in one list" },

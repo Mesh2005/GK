@@ -2,14 +2,16 @@
 
 A static website. There is nothing to install or build: open `index.html` in a browser.
 
-- `js/data.js` holds the content that changes often: phone number, the pages in the side panel, courses, the slideshows and countries.
-- `css/style.css` holds the design, and `js/site.js` holds the side panel, page previews, course list, slideshows and forms.
-- `assets` holds the photos, fonts and, in `assets/pages`, the page pictures shown in the side panel. Each photo has smaller `.webp` copies, and every device loads the one that fits its screen.
+- `js/data.js` holds the content that changes often: phone number, the pages in the menu, courses, the slideshows and countries.
+- `css/style.css` holds the design, and `js/site.js` holds the floating menu, the motion, course list, slideshows and forms.
+- `assets` holds the photos, fonts and, in `assets/pages`, the page pictures shown in the big views. Each photo has smaller `.webp` copies, and every device loads the one that fits its screen.
 - To change a photo, start from an original at least 2800 px wide, save its `.webp` copies in the same widths as the old ones under a new name, and list the widths in `COPIES` in `js/site.js` or in the page. Tall crops need `sizes` based on their height, or the browser loads a copy that looks soft.
 - Courses are one list in `js/data.js`. Add `university: "..."` or `category: "..."` to a course and the filters appear on the Courses page by themselves once there are two or more to choose from.
-- On computers the side panel is a narrow strip of icons that grows when it is pointed at. The icons are in `ICONS` in `js/site.js`, by page name.
+- The menu is a set of floating icons. Pressing one grows it into a big view of the page, and pressing the big view opens the page. The icons are in `ICONS` in `js/site.js`, by page name.
+- The page motion is at the end of `js/site.js` and `css/style.css`. The 3D logo is made of `logo-mark`, `logo-name` and `logo-line` pictures (`python .claude/logo-3d.py <large logo file>` makes them again).
+- The version with the side panel is saved as `side-panel-v24`.
 - There are no videos on the site for now. The video player and the sample videos are saved as `video-player`: `git checkout video-player` shows that version.
-- After changing a page, remake its picture for the side panel (`node .claude/previews.cjs` on the design computer).
+- After changing a page, remake its picture for the big view (`node .claude/previews.cjs` on the design computer).
 - Earlier designs are saved as `v16`, `v17`, `v18` and `v19` (the side panel in the version 18 style): `git checkout v18` shows that version, and `git checkout main` returns to the current one.
 
 ## Before launch

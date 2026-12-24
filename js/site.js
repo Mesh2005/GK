@@ -3,6 +3,8 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const waLink = text => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 const calm = document.documentElement.classList.contains("calm");
 const page = document.body.dataset.page;
+/* a headline cut into letters, so that they can come in one after another. Words never break in the middle */
+const letters = text => { let n = 0; return text.split(" ").map(w => `<span class="lt" aria-hidden="true">${[...w].map(c => `<span style="--n:${n++}">${c}</span>`).join("")}</span>`).join(" "); };
 const query = new URLSearchParams(location.search);
 
 /* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
@@ -32,9 +34,9 @@ const saved = {
 };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.1 3 6.300 5.200 4.200 7.800 4.200c1.700 0 3.300.9 4.200 2.400.9-1.500 2.500-2.400 4.200-2.400 2.600 0 4.800 2.100 4.800 4.900 0 3.500-2.500 6.900-9 11.400z"/></svg>';
 
-/* Side panel, shared by every page. On a computer it is a narrow strip of icons that grows when it is
-   pointed at, and pointing at a name shows that page.
-   On phones and tablets the same links open as a wall of page pictures. */
+/* The menu, shared by every page: small icons that float over the page, each in its own arch.
+   Pressing one makes it grow into a big view of that page. Pressing the big view opens the page.
+   Computers have the icons down the left side, phones and tablets along the bottom, always on a gentle curve. */
 const slug = p => p.page.replace(".html", "");
 const ICONS = {
   Home: "M3 11 12 4l9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6",
@@ -45,118 +47,178 @@ const ICONS = {
   Contact: "M3 5h18v13H3ZM3 6l9 7 9-7",
   Apply: "M13 20H5V4h14v6M8.500 8.500h7M8.500 12.500h4M20.500 13.500l-6 6-2.500.5.5-2.500 6-6Z",
   phone: "M5 3.500h4l1.700 4.500-2.300 1.700a12 12 0 0 0 5.900 5.900L16 13.300l4.500 1.700v4c0 1-.7 1.500-1.500 1.500C10.500 20.500 3.500 13.500 3.500 5c0-.8.5-1.500 1.500-1.500Z",
-  menu: "M4 7h16M4 12h16M4 17h16"
+  shut: "M5 5l14 14M19 5 5 19"
 };
-const icon = name => ICONS[name] ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>` : "";
-const link = p => `<a href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}${p.inside ? ' class="in"' : p.name === "Apply" ? ' class="btn"' : ""}><img src="assets/pages/${slug(p)}-s.webp" alt="" loading="lazy" decoding="async" width="390" height="488">${icon(p.name)}<span>${p.name}</span></a>`;
-/* the countries stay folded under Study Abroad until it is pointed at or tapped */
-const inside = PAGES.filter(p => p.inside), firstIn = PAGES.indexOf(inside[0]);
-const foldHTML = `<div class="fold${inside.some(p => p.page === page) ? " here" : ""}"><button aria-expanded="false" aria-controls="abroad"><i class="four">${inside.map(p => `<img src="assets/pages/${slug(p)}-s.webp" alt="" loading="lazy" decoding="async">`).join("")}</i>${icon("Study Abroad")}<span>Study Abroad</span></button><div class="inside" id="abroad"><div>${inside.map(link).join("")}</div></div></div>`;
-$("#header").innerHTML = `<a class="logo" href="index.html"><img ${pic("assets/img/logo.png", "12rem", "")} alt="The Pacific Kalvin Academy, home"><img class="seal" ${pic("assets/img/crest.png", "5rem", "")} alt=""></a>
-  <button class="burger" aria-expanded="false" aria-controls="menu">Menu</button>
-  <nav id="menu" aria-label="Main"><div class="bars" aria-hidden="true">${icon("menu")}<span>Menu</span></div>${PAGES.map((p, i) => i === firstIn ? foldHTML : p.inside ? "" : link(p)).join("")}
-  <a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${icon("phone")}<span>${SITE.phone}</span></a></nav>`;
+const icon = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name] || ICONS.Home}"/></svg>`;
+/* the icons, in order: the countries share one, which opens as four pictures */
+const inside = PAGES.filter(p => p.inside);
+const ITEMS = PAGES.filter(p => p === inside[0] || !p.inside).map(p => p.inside ? { name: "Study Abroad", note: "Choose a country", all: inside } : p);
+const here = p => p.all ? p.all.some(x => x.page === page) : p.page === page;
+/* the logo is a solid object: each part is a stack of thin slices, dark at the sides and in its own colour at the front */
+const solid = (part, slices) => `<span class="part p-${part}">${Array.from({ length: slices }, (_, i) => `<img src="assets/img/logo-${part}-${i && i < slices - 1 ? "side" : "front"}.webp" alt="" style="--z:${i - (slices - 1) / 2}">`).join("")}</span>`;
+$("#header").innerHTML = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>
+  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${icon("phone")}<span>${SITE.phone}</span></a></div>
+  <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => {
+    const kind = `class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}"${here(p) ? ' aria-current="page"' : ""}`, face = `<i>${icon(p.name)}</i><span>${p.name}</span>`;
+    return p.all ? `<button ${kind}>${face}</button>` : `<a ${kind} href="${p.page}">${face}</a>`;
+  }).join("")}</nav>`;
 saved.show();
 {
-  const head = $("#header"), burger = $(".burger"), wide = matchMedia("(min-width:1100px) and (hover:hover)");
-  const group = $(".fold", head), opener = $("button", group);
-  /* the countries and previews only ever open inside the wide panel, so opening one widens it and narrowing it closes the list */
-  const fold = on => { if (on && wide.matches) full(true); group.classList.toggle("on", on); opener.setAttribute("aria-expanded", on); };
-  const full = on => { head.classList.toggle("full", on); if (!on) fold(false); };
-  const menu = on => {
-    full(false);
-    head.classList.toggle("open", on);
-    burger.setAttribute("aria-expanded", on);
-    burger.textContent = on ? "Close" : "Menu";
-    document.documentElement.classList.toggle("held", on);
-    $$("#main, #footer, .wa").forEach(x => { x.inert = on; });
-  };
-  burger.onclick = () => menu(!head.classList.contains("open"));
-  wide.onchange = () => { menu(false); hide(); };
+  document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="big" role="dialog" aria-label="">
+    ${PAGES.map(p => `<a class="layer" href="${p.page}"><img alt=""></a>`).join("")}
+    <div class="layer worlds">${inside.map(p => `<a href="${p.page}">${photo(COUNTRIES.find(c => c.page === p.page).image, "(max-width:700px) 80vw, (max-width:1099px) 60vh, 72vh", 'loading="lazy"')}<b>${p.name}</b></a>`).join("")}</div>
+    <div class="about"><b></b><span></span><i></i></div><button class="shut" aria-label="Close">${icon("shut")}</button><div class="cover"></div></div>`);
+  const root = document.documentElement, dots = $$(".dot"), big = $(".big"), cover = $(".cover", big), veil = $(".veil"), layers = $$(".layer", big), worlds = $(".worlds", big);
+  const side = matchMedia("(min-width:1100px) and (hover:hover)");
+  const EASE = "cubic-bezier(.32,.72,.1,1)";
+  let now = -1, busy = false, since = 0, run = 0;
 
-  /* previews */
-  document.body.insertAdjacentHTML("beforeend", `<div class="veil"></div><div class="peek" aria-hidden="true"><div class="film">${PAGES.map(p => `<img sizes="calc(100vw - 5.5rem)" data-set="assets/pages/${slug(p)}.webp 1200w, assets/pages/${slug(p)}-1900.webp 1900w, assets/pages/${slug(p)}-2700.webp 2700w" alt="">`).join("")}</div><div class="about"><b></b><span></span><i>Click to open</i></div></div>`);
-  const peek = $(".peek"), pics = $$(".film img", peek), links = PAGES.map(p => $(`nav a[href="${p.page}"]`, head));
-  let now = -1, timer, busy = false, arrived = false;
-  try { arrived = !!sessionStorage.getItem("tpk-arrived"); sessionStorage.removeItem("tpk-arrived"); } catch { /* storage is off */ }
-  /* a picture that is leaving stays where it had moved to while it fades */
-  const rest = () => { if (now >= 0) pics[now].style.transform = getComputedStyle(pics[now]).transform; };
-  const show = i => {
-    clearTimeout(timer);
-    if (i === now || busy) return;
-    /* just arrived through the panel: do not cover the new page with its own picture */
-    if (PAGES[i].page === page && arrived) return hide();
-    arrived = false;
-    full(true);
-    rest();
-    now = i;
-    const p = PAGES[i];
-    pics[i].style.transform = "";
-    pics[i].srcset ||= pics[i].dataset.set;
-    pics.forEach((x, k) => x.classList.toggle("on", k === i));
-    links.forEach((x, k) => x.classList.toggle("seen", k === i));
-    $("b", peek).textContent = p.inside ? `Study in ${p.name}` : p.name;
-    $("span", peek).textContent = p.note;
-    $("i", peek).textContent = p.page === page ? "You are here" : "Click to open";
-    peek.classList.add("on");
+  const layerOf = p => p.all ? worlds : layers[PAGES.indexOf(p)];
+  const fill = layer => {
+    const img = $("img", layer), p = PAGES[layers.indexOf(layer)];
+    if (!p || img.src) return;
+    if (innerWidth <= 700) { img.src = `assets/pages/${slug(p)}-s.webp`; return; }
+    img.sizes = "100vw";
+    img.srcset = ["", "-1900", "-2700"].map((x, i) => `assets/pages/${slug(p)}${x}.webp ${[1200, 1900, 2700][i]}w`).join(", ");
+    img.src = `assets/pages/${slug(p)}.webp`;
   };
-  const hide = () => { clearTimeout(timer); if (busy) return; rest(); now = -1; peek.classList.remove("on"); links.forEach(x => x.classList.remove("seen")); };
-  const later = (f, t) => { clearTimeout(timer); timer = setTimeout(f, t); };
-  /* the picture grows until it is the page, then the page itself opens */
-  const jump = i => {
+  /* where the big view must sit, and how it must be cut, to look exactly like something small at `r` */
+  const small = (r, c) => {
+    const s = Math.max(r.width / c.width, r.height / c.height), x = (c.width - r.width / s) / 2, y = (c.height - r.height / s) / 2, top = r.width / 2 / s;
+    return { transform: `translate(${r.left + r.width / 2 - c.left - c.width / 2}px,${r.top + r.height / 2 - c.top - c.height / 2}px) scale(${s})`, clipPath: `inset(${y}px ${x}px ${y}px ${x}px round ${top}px ${top}px ${top * .3}px ${top * .3}px)`, s };
+  };
+  const whole = () => ({ transform: "translate(0px,0px) scale(1)", clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(big).borderRadius})` });
+  const spot = () => { const c = { width: big.offsetWidth, height: big.offsetHeight, left: big.offsetLeft, top: big.offsetTop }; return c; };
+  const move = (from, to, duration) => { const { s: _, ...a } = from, { s: __, ...b } = to; return calm ? { finished: Promise.resolve() } : big.animate([a, b], { duration, easing: EASE, fill: "both" }); };
+  const settle = () => big.getAnimations().forEach(a => a.cancel());
+
+  const words = p => {
+    $(".about b", big).textContent = p.name;
+    $(".about span", big).textContent = p.note;
+    $(".about i", big).textContent = p.all ? "" : p.page === page ? "You are here" : "Open page";
+    big.setAttribute("aria-label", p.name);
+    if (!p.all) layerOf(p).setAttribute("aria-label", p.page === page ? `${p.name}, you are here` : `Open ${p.name}`);
+  };
+  const mark = k => dots.forEach((d, i) => { d.classList.toggle("gone", i === k); if (i === k) d.setAttribute("aria-expanded", "true"); else d.removeAttribute("aria-expanded"); });
+  const focus = p => (p.all ? $("a", worlds) : layerOf(p)).focus({ preventScroll: true });
+
+  const open = k => {
+    if (busy || k === now) return;
+    const p = ITEMS[k], was = now, layer = layerOf(p), my = ++run;
+    now = k; since = performance.now();
+    fill(layer); words(p);
+    const box = $("i", dots[k]).getBoundingClientRect();
+    mark(k);
+    if (was < 0) {
+      settle();
+      layers.forEach(x => x.classList.toggle("on", x === layer));
+      root.classList.add("viewing"); big.classList.add("on");
+      $$("#main, #footer, .wa").forEach(x => { x.inert = true; });
+      const from = small(box, spot());
+      cover.className = `cover${dots[k].classList.contains("apply") ? " apply" : here(p) ? " here" : ""}`;
+      cover.innerHTML = icon(p.name);
+      cover.style.setProperty("--ico", `${$("svg", dots[k]).clientWidth / from.s}px`);
+      move(from, whole(), 640);
+      cover.getAnimations().forEach(a => a.cancel());
+      if (!calm) cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 170, easing: "ease-out", fill: "both" });
+    } else {
+      /* another icon while the view is open: its page slides over the one before */
+      const old = layers.find(x => x.classList.contains("on") && x !== layer), up = k > was;
+      layers.forEach(x => { x.classList.toggle("on", x === layer || x === old); x.classList.toggle("over", x === layer); });
+      const done = () => { if (my === run) layers.forEach(x => x.classList.toggle("on", x === layer)); };
+      if (calm) done();
+      else layer.animate([{ clipPath: up ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)", translate: up ? "0 12%" : "0 -12%" }, { clipPath: "inset(0 0 0 0)", translate: "0 0" }], { duration: 560, easing: EASE }).finished.then(done, () => {});
+    }
+    focus(p);
+  };
+
+  const close = back => {
+    if (now < 0 || busy) return;
+    const k = now, my = ++run, d = dots[k];
+    now = -1;
+    root.classList.remove("viewing");
+    $$("#main, #footer, .wa").forEach(x => { x.inert = false; });
+    if (back) d.focus({ preventScroll: true });
+    const state = { transform: getComputedStyle(big).transform, clipPath: getComputedStyle(big).clipPath }, from = state.clipPath === "none" ? whole() : state;
+    settle();
+    cover.className = `cover${d.classList.contains("apply") ? " apply" : d.classList.contains("here") ? " here" : ""}`;
+    cover.innerHTML = icon(ITEMS[k].name);
+    const to = small(d.getBoundingClientRect(), spot());
+    cover.style.setProperty("--ico", `${$("svg", d).clientWidth / to.s}px`);
+    cover.getAnimations().forEach(a => a.cancel());
+    if (!calm) cover.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 60, fill: "both" });
+    move(from, to, 440).finished.then(() => { if (my !== run) return; big.classList.remove("on"); mark(-1); settle(); }, () => {});
+  };
+
+  /* the big view, or one country in it, grows until it is the page, then the page itself opens */
+  const jump = (i, el) => {
     if (busy) return;
-    const go = () => {
-      try { sessionStorage.setItem("tpk-arrived", 1); } catch { /* storage is off */ }
-      location.href = PAGES[i].page;
-      /* the page never came: put the panel back to work */
-      setTimeout(() => { busy = false; peek.getAnimations({ subtree: true }).forEach(x => x.cancel()); peek.classList.remove("grow"); hide(); }, 8000);
+    const p = PAGES[i], layer = layers[i], img = $("img", layer), go = () => {
+      location.href = p.page;
+      /* the page never came: put the menu back to work */
+      setTimeout(() => { busy = false; settle(); big.classList.remove("grow"); root.classList.remove("leaving"); close(); }, 8000);
     };
-    if (calm || now !== i || !pics[i].complete) return go();
-    const a = peek.getBoundingClientRect(), left = parseFloat(getComputedStyle(document.body).paddingLeft), w = innerWidth - left, size = a.width / w, pic = pics[i];
-    const moved = new DOMMatrix(getComputedStyle(pic).transform).m42 / size, ease = { duration: 560, easing: "cubic-bezier(.45,0,.1,1)", fill: "forwards" };
-    busy = true;
-    full(false);
-    peek.classList.add("grow");
-    pic.animate([{ transform: `translateY(${moved}px)` }, { transform: "none" }], ease);
-    peek.animate([
-      { transform: `translate(${a.left - left}px,${a.top}px) scale(${size})`, clipPath: `inset(0 0 ${Math.max(0, innerHeight - a.height / size)}px)` },
-      { transform: "none", clipPath: "inset(0 0 0px)" }
-    ], ease).onfinish = go;
+    fill(layer);
+    if (calm) return go();
+    busy = true; run++;
+    const a = el.getBoundingClientRect(), tile = el !== big, size = a.width / innerWidth, m = tile ? 0 : new DOMMatrix(getComputedStyle(img).transform).m42 / size;
+    const photoOf = tile && $("img", el);
+    settle();
+    root.classList.add("leaving"); big.classList.add("grow");
+    layers.forEach(x => x.classList.toggle("on", x === layer));
+    if (tile) {
+      cover.className = "cover photo";
+      cover.innerHTML = "";
+      cover.append(Object.assign(new Image(), { src: photoOf.currentSrc || photoOf.src, alt: "" }));
+      cover.getAnimations().forEach(x => x.cancel());
+      cover.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 160, fill: "both" });
+    } else img.animate([{ transform: `translateY(${m}px)` }, { transform: "none" }], { duration: 560, easing: EASE, fill: "both" });
+    const start = tile ? small(a, { width: innerWidth, height: innerHeight, left: 0, top: 0 })
+      : { transform: `translate(${a.left + a.width / 2 - innerWidth / 2}px,${a.top + innerHeight * size / 2 - innerHeight / 2}px) scale(${size})`, clipPath: `inset(0px 0px ${Math.max(0, innerHeight - a.height / size)}px 0px round 1.4rem)` };
+    move(start, { transform: "translate(0px,0px) scale(1)", clipPath: "inset(0px 0px 0px 0px round 0px)" }, 560).finished.then(go, go);
   };
-  /* names below the countries would jump away from the pointer if the list closed at once,
-     so it closes when the pointer goes to a name above it or leaves the panel */
-  const away = () => { hide(); if (!wide.matches || busy) return; if (!$(":focus-visible", group)) fold(false); if (!$(":focus-visible", head)) full(false); };
-  let finger = false;
-  opener.onpointerenter = e => { if (wide.matches && e.pointerType !== "touch") later(() => { fold(true); hide(); }, 120); };
-  opener.onpointerdown = e => { finger = e.pointerType === "touch"; };
-  opener.onclick = e => { if (wide.matches) full(true); fold(wide.matches && e.detail && !finger ? true : !group.classList.contains("on")); };
-  group.onfocusout = e => { if (wide.matches && e.relatedTarget && !group.contains(e.relatedTarget)) fold(false); };
-  links.forEach((a, i) => {
-    a.onpointerenter = e => { if (wide.matches && e.pointerType !== "touch") later(() => { if (i < firstIn) fold(false); show(i); }, now < 0 ? 240 : 40); };
-    a.onfocus = () => { if (wide.matches && a.matches(":focus-visible")) show(i); };
-    a.onblur = () => later(hide, 120);
-    a.onclick = e => {
-      if (!wide.matches || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-      if (PAGES[i].page === page && !location.search) { e.preventDefault(); hide(); scrollTo({ top: 0 }); return; }
-      e.preventDefault();
-      jump(i);
-    };
+
+  const plain = e => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
+  dots.forEach((d, k) => {
+    d.onclick = e => { if (!plain(e)) return; e.preventDefault(); open(k); };
+    d.onpointerdown = () => fill(layerOf(ITEMS[k]));
   });
-  $(".logo").onpointerenter = $(".kept").onpointerenter = $(".call").onpointerenter = $(".bars").onpointerenter = () => { if (wide.matches) later(() => { hide(); fold(false); }, 120); };
-  /* "move" as well as "enter": the pointer may already be over the panel when the page opens */
-  head.onpointerenter = e => { if (e.pointerType !== "touch") clearTimeout(timer); };
-  head.onpointermove = e => { if (wide.matches && !busy && e.pointerType !== "touch" && !head.classList.contains("full")) full(true); };
-  /* once the page has settled, load the pictures one by one, so that the first preview opens without waiting */
-  const fetchAll = async () => { for (const x of pics) { while (head.classList.contains("full")) await new Promise(r => setTimeout(r, 400)); if (!wide.matches) return; x.srcset ||= x.dataset.set; await x.decode().catch(() => {}); } };
-  addEventListener("load", () => setTimeout(fetchAll, 600));
-  head.onfocusin = () => { if (wide.matches && $(":focus-visible", head)) full(true); };
-  head.onfocusout = e => { if (wide.matches && !head.contains(e.relatedTarget) && !head.matches(":hover")) later(away, 120); };
-  document.addEventListener("pointerdown", e => { if (wide.matches && !head.contains(e.target) && !peek.contains(e.target)) away(); });
-  head.onpointerleave = () => { arrived = false; later(away, 320); };
-  peek.onpointerenter = () => clearTimeout(timer);
-  peek.onpointerleave = () => later(away, 320);
-  peek.onclick = () => { if (now < 0) return; if (PAGES[now].page === page) away(); else jump(now); };
-  addEventListener("keydown", e => { if (e.key !== "Escape") return; hide(); if (group.contains(document.activeElement)) opener.focus(); fold(false); if (wide.matches) full(false); if (head.classList.contains("open")) { menu(false); burger.focus(); } });
+  const press = (e, i, el) => {
+    if (!plain(e)) return;
+    e.preventDefault();
+    /* the second half of a double click must not open the page by accident */
+    if (performance.now() - since < 350) return;
+    if (PAGES[i].page === page && !location.search) { close(true); scrollTo({ top: 0 }); return; }
+    jump(i, el);
+  };
+  PAGES.forEach((p, i) => { layers[i].onclick = e => press(e, i, big); });
+  $$("a", worlds).forEach((a, k) => { a.onclick = e => press(e, PAGES.indexOf(inside[k]), a); });
+  $(".shut", big).onclick = () => close(true);
+  veil.onclick = () => { if (performance.now() - since > 350) close(); };
+  addEventListener("keydown", e => { if (e.key === "Escape") close(true); });
+  /* the page behind stays still while the big view is open */
+  [veil, big].forEach(x => { x.addEventListener("wheel", e => e.preventDefault(), { passive: false }); x.addEventListener("touchmove", e => e.preventDefault(), { passive: false }); });
+  side.onchange = () => close();
+
+  /* the icons swell as the pointer comes near */
+  let frame = 0;
+  addEventListener("pointermove", e => {
+    if (calm || !side.matches || e.pointerType === "touch" || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const near = e.clientX < innerWidth * .14;
+      dots.forEach(d => {
+        const h = d.offsetHeight, y = d.parentElement.getBoundingClientRect().top + d.offsetTop + h / 2, far = Math.abs(e.clientY - y) / (h * 2.2);
+        d.style.setProperty("--s", near && far < 1 ? (1 + .3 * Math.cos(far * Math.PI / 2) ** 2).toFixed(3) : 1);
+      });
+    });
+  }, { passive: true });
+  root.addEventListener("pointerleave", () => dots.forEach(d => d.style.setProperty("--s", 1)));
+
+  /* once the page has settled, load the pictures one by one, so that a big view opens without waiting.
+     Phones load each picture when its icon is pressed, to save data */
+  const fetchAll = async () => { for (const x of layers) { if (innerWidth <= 700 || x === worlds) return; fill(x); await $("img", x).decode().catch(() => {}); } };
+  addEventListener("load", () => setTimeout(fetchAll, 900));
   /* coming back with the browser's back button */
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 }
@@ -188,13 +250,13 @@ $$(".total").forEach(x => { x.textContent = COURSES.length; });
 if ($("#screen")) {
   /* four arches: one at a time opens wide, and the headline follows it */
   const box = $("#screen"), role = $("#role"), hold = $(".hold");
-  box.innerHTML = SLIDES.map((c, i) => `<button class="bay" aria-label="Show ${c.job}">${photo(c.image, "(max-width:560px) 110vw, (max-width:960px) 100vw, (min-width:3200px) 1800px, (min-width:2200px) 1260px, max(50vw, 900px)", `style="object-position:${c.focus}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}`)}</button>`).join("");
+  box.innerHTML = SLIDES.map((c, i) => `<button class="bay" aria-label="Show ${c.job}"><i>${photo(c.image, "(max-width:560px) 110vw, (max-width:960px) 100vw, (min-width:3200px) 1800px, (min-width:2200px) 1260px, max(50vw, 900px)", `style="object-position:${c.focus}" ${i ? 'fetchpriority="low"' : 'fetchpriority="high"'}`)}</i></button>`).join("");
   const bays = $$(".bay", box);
   let now = 0, play = !calm, spent = 0;
   const show = i => {
     now = i % bays.length; spent = 0;
     bays.forEach((x, k) => { x.classList.toggle("on", k === now); x.setAttribute("aria-pressed", k === now); });
-    role.innerHTML = `<b>${SLIDES[now].job}</b>`;
+    role.innerHTML = `<b>${calm ? SLIDES[now].job : letters(SLIDES[now].job)}</b>`;
   };
   const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause slideshow" : "Play slideshow"); };
   bays.forEach((x, i) => { x.onclick = () => show(i); });
@@ -398,3 +460,136 @@ if ($("#ask")) $("#ask").onsubmit = e => {
   window.open(waLink(`Hello, I would like to study ${e.target.subject.value.trim()} in ${e.target.dataset.country}. What are my options?`), "_blank", "noopener");
 };
 if ($("#questions")) $("#questions").innerHTML = QUESTIONS.map(x => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join("");
+
+/* Motion. The page is built like the academy's building: steps slide in, columns rise, arches grow out of them,
+   and each large section opens like an arched doorway as it is scrolled into view.
+   Everything is visible without this part; it only hides what it is about to show. */
+if (!calm) {
+  const root = document.documentElement;
+  /* headlines: large ones by the letter, others by the word */
+  const split = (el, byLetter) => {
+    const text = el.textContent.trim();
+    if (!text) return;
+    el.setAttribute("aria-label", text);
+    el.innerHTML = byLetter ? letters(text) : text.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true"><span style="--n:${i}">${w}</span></span>`).join(" ");
+  };
+  $$("#main h1").forEach(h => { const s = $("[aria-hidden]", h); if (s) s.firstChild.replaceWith(Object.assign(document.createElement("span"), { innerHTML: `${letters("Become a")} ` })); else split(h, true); });
+  const heads = $$("#main h2:not(.sr):not([tabindex])").filter(h => h.textContent.trim());
+  heads.forEach(h => split(h, false));
+  $$(".hall path").forEach((x, i) => x.style.setProperty("--n", i));
+
+  /* small things wait until they are seen, then play once, one after another */
+  const kinds = [[".names a, .row, .faq > *, #steps li, .lessons li", "wipe"], [".person img, .faces img, .logos a, .pick > .arch", "grow"]];
+  let waiting = heads.map(el => ({ el, kind: "say-it" }));
+  kinds.forEach(([sel, kind]) => $$(sel, $("#main")).forEach(el => waiting.push({ el, kind })));
+  waiting.forEach(w => w.el.classList.add("wait"));
+
+  /* doorways: `q` goes from 1, a closed arch, to 0, fully open. Once open a doorway stays open */
+  let doors = $$(".band, .start, .join, .cinema, .land, .views img").map(el => ({ el, q: 1 }));
+  doors.forEach((d, i) => { d.el.classList.add("door"); d.el.style.setProperty("--q", 1); d.late = d.el.matches(".land") && innerWidth > 960 ? [...d.el.parentElement.children].indexOf(d.el) * .13 : 0; });
+  const opened = d => { d.el.classList.remove("door"); d.el.style.removeProperty("--q"); doors = doors.filter(x => x !== d); };
+
+  /* sentences light up word by word while they are scrolled through */
+  let lit = $$("#main .band p, #main .start p, #main .join p, #main .why p, #main .sec .lead, #main .two p").filter(p => !p.children.length && !p.closest("form, [hidden], .faq, .app-page") && p.textContent.trim().split(/\s+/).length > 5).map(el => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.innerHTML = words.map((w, i) => `<span style="--n:${i}">${w}</span>`).join(" ");
+    el.classList.add("lit");
+    return { el, n: words.length, r: 0 };
+  });
+
+  /* the opening sinks into its steps as the page scrolls away, and a red column measures how far you have come */
+  const sink = $(".hero") || $(".top");
+  document.body.insertAdjacentHTML("beforeend", '<div class="far" aria-hidden="true"></div>');
+  const far = $(".far");
+  const ride = () => { far.style.transform = `scaleY(${(scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(4)})`; if (scrollY < innerHeight * 1.2) sink.style.setProperty("--s", (scrollY / innerHeight).toFixed(3)); };
+
+  let running = false;
+  const step = () => {
+    const vh = innerHeight, full = root.scrollHeight;
+    ride();
+    const seen = waiting.map(w => ({ w, r: w.el.getBoundingClientRect() })).filter(({ r }) => r.height && r.top < vh * .92);
+    const at = doors.map(d => d.el.getBoundingClientRect());
+    let more = false;
+    doors.slice().forEach((d, i) => {
+      const r = at[i];
+      if (!r.height) return;
+      const way = Math.min(vh * .55, Math.max(80, full - (r.top + scrollY))), goal = 1 - Math.min(1, Math.max(0, (vh - r.top) / way - d.late) / (1 - d.late));
+      if (goal < d.q) { d.q += (goal - d.q) * .16; more = true; }
+      if (d.q < .004) opened(d); else d.el.style.setProperty("--q", d.q.toFixed(4));
+      if (Math.abs(d.q - goal) < .002) more = more && goal === 0;
+    });
+    lit = lit.filter(l => {
+      const r = l.el.getBoundingClientRect();
+      if (!r.height) return true;
+      const way = Math.min(vh * .45, Math.max(60, full - (r.top + scrollY) - vh * .06)), goal = Math.min(1, Math.max(0, (vh * .94 - r.top) / way));
+      if (goal > l.r) { l.r += (goal - l.r) * .14; more = true; }
+      if (l.r > .985) { l.el.classList.remove("lit"); l.el.style.removeProperty("--r"); return false; }
+      l.el.style.setProperty("--r", (l.r * (l.n + 5)).toFixed(2));
+      return true;
+    });
+    let n = 0;
+    seen.sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left).forEach(({ w, r }) => {
+      const above = r.bottom < 0;
+      w.el.classList.remove("wait");
+      if (above) return;
+      w.el.style.setProperty("--k", w.kind === "say-it" ? 0 : Math.min(n++, 12));
+      w.el.classList.add(w.kind);
+      w.el.addEventListener("animationend", e => { if (w.kind !== "say-it" && e.target === w.el) { w.el.classList.remove(w.kind); w.el.style.removeProperty("--k"); } });
+    });
+    if (seen.length) { const gone = new Set(seen.map(s => s.w)); waiting = waiting.filter(w => !gone.has(w)); }
+    if (more) requestAnimationFrame(step); else running = false;
+  };
+  const wakeUp = () => { if (!running) { running = true; requestAnimationFrame(step); } };
+  addEventListener("scroll", wakeUp, { passive: true });
+  addEventListener("resize", wakeUp);
+  addEventListener("load", wakeUp);
+  /* keyboard users reach things before they scroll to them */
+  addEventListener("focusin", e => { doors.filter(d => d.el.contains(e.target)).forEach(opened); waiting.filter(w => w.el.contains(e.target)).forEach(w => w.el.classList.remove("wait")); });
+  addEventListener("beforeprint", () => { doors.slice().forEach(opened); waiting.forEach(w => w.el.classList.remove("wait")); lit.forEach(l => l.el.classList.remove("lit")); lit = []; });
+  wakeUp();
+
+  /* the logo turns towards the pointer */
+  const turn = $(".turn");
+  let soon = 0, home;
+  if (matchMedia("(hover:hover)").matches) addEventListener("pointermove", e => {
+    if (soon || scrollY > 200) return;
+    soon = requestAnimationFrame(() => { soon = 0; home ||= $(".logo").getBoundingClientRect(); const r = home; turn.style.transform = `rotateY(${((e.clientX - r.left - r.width / 2) / innerWidth * 34).toFixed(2)}deg) rotateX(${((r.top + r.height / 2 - e.clientY) / innerHeight * 22).toFixed(2)}deg)`; });
+  }, { passive: true });
+  const mark = $(".p-mark", turn), spin = () => { if (!mark.spinning) { mark.spinning = true; mark.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.15,1)" }).finished.finally(() => { mark.spinning = false; }); } };
+  $(".logo").addEventListener("pointerenter", spin);
+  $(".logo").addEventListener("focus", spin);
+
+  /* photos tilt in 3D under the pointer, and buttons are drawn towards it */
+  if (matchMedia("(hover:hover)").matches) {
+    const pull = (el, f) => {
+      let box, wait = 0;
+      el.addEventListener("pointerenter", () => { box = el.getBoundingClientRect(); });
+      el.addEventListener("pointermove", e => { if (wait || !box) return; wait = requestAnimationFrame(() => { wait = 0; if (box) f((e.clientX - box.left) / box.width - .5, (e.clientY - box.top) / box.height - .5); }); });
+      el.addEventListener("pointerleave", () => { box = null; f(0, 0); });
+    };
+    $$(".person, .faces img, .views figure, .logos a").forEach(el => { el.classList.add("tilt"); const t = el.matches(".person") ? $("img", el) : el; pull(el, (x, y) => { t.style.transform = x || y ? `perspective(46rem) rotateY(${(x * 22).toFixed(1)}deg) rotateX(${(-y * 16).toFixed(1)}deg) scale(1.03)` : ""; }); });
+    $$("#main .btn").forEach(el => pull(el, (x, y) => { el.style.translate = x || y ? `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px` : ""; }));
+  }
+
+  /* arches spread out behind the closing words, like a sound in a hall */
+  $$(".join").forEach(j => j.insertAdjacentHTML("afterbegin", `<svg class="halls" viewBox="-500 -420 1000 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${[0, 1, 2, 3].map(i => `<path style="--i:${i}" d="M-100 0V-110A100 100 0 0 1 100-110V0"/>`).join("")}</svg>`));
+
+  /* the number of courses counts up when it is first seen */
+  $$(".total").forEach(t => {
+    const end = +t.textContent;
+    new IntersectionObserver((all, io) => {
+      if (!all.some(x => x.isIntersecting)) return;
+      io.disconnect();
+      const from = performance.now(), go = now => { const k = Math.min(1, (now - from) / 1400); t.textContent = Math.round(end * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(go); };
+      requestAnimationFrame(go);
+    }).observe(t);
+  });
+
+  /* the photos in the opening lean a little towards the pointer, so the arches look deep */
+  const deep = $(".arcade") || $(".top > .arch");
+  let tick = 0;
+  if (deep && matchMedia("(hover:hover)").matches) addEventListener("pointermove", e => {
+    if (tick || scrollY > innerHeight) return;
+    tick = requestAnimationFrame(() => { tick = 0; deep.style.setProperty("--x", (e.clientX / innerWidth - .5).toFixed(3)); deep.style.setProperty("--y", (e.clientY / innerHeight - .5).toFixed(3)); });
+  }, { passive: true });
+}
