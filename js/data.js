@@ -1,5 +1,4 @@
-/* All site content that changes often lives here.
-   To add a real lesson video: put the file in assets/video and change or add a line in LESSONS. */
+/* All site content that changes often lives here. */
 
 const SITE = {
   /* true: animations play for everyone, for the demo.
@@ -54,11 +53,12 @@ const SHOWN = [
   { name: "MBA Marketing", photo: "meeting" }
 ];
 
-const LESSONS = [
-  { title: "Choosing your nursing qualification", video: "assets/video/nursing.mp4", image: "assets/img/nurse.jpg" },
-  { title: "Inside a computer", video: "assets/video/it.mp4", image: "assets/img/it.jpg" },
-  { title: "Bookkeeping basics", video: "assets/video/business.mp4", image: "assets/img/business.jpg" },
-  { title: "How young children learn", video: "assets/video/childhood.mp4", image: "assets/img/childhood.jpg" }
+/* The slideshow on the Courses page: the name, the picture and which part of it to keep in view */
+const SUBJECTS = [
+  { name: "Nursing", image: "assets/img/nurse.jpg", focus: "50% 20%" },
+  { name: "Computing", image: "assets/img/it.jpg", focus: "50% 40%" },
+  { name: "Business", image: "assets/img/business.jpg", focus: "50% 30%" },
+  { name: "Early childhood", image: "assets/img/childhood.jpg", focus: "50% 40%" }
 ];
 
 /* Study Abroad. A country page lists its courses by itself as soon as COURSES has some with that place. */
