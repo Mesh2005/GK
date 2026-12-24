@@ -33,7 +33,7 @@ const saved = {
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.1 3 6.300 5.200 4.200 7.800 4.200c1.700 0 3.300.9 4.200 2.400.9-1.500 2.500-2.400 4.200-2.400 2.600 0 4.800 2.100 4.800 4.900 0 3.500-2.500 6.900-9 11.400z"/></svg>';
 
 /* The menu, shared by every page: small flat icons that float over the page.
-   Resting the pointer on one, or pressing it, jumps to its page.
+   Pointing at one opens a message bubble with the page itself, small. The longer the pointer rests there, the bigger it slowly gets. Pressing it jumps to the page.
    Computers have the icons down the left side, phones and tablets along the bottom, always on a gentle curve. */
 const LINES = {
   phone: "M5 3.500h4l1.700 4.500-2.300 1.700a12 12 0 0 0 5.900 5.900L16 13.300l4.500 1.700v4c0 1-.7 1.500-1.500 1.500C10.500 20.500 3.500 13.500 3.500 5c0-.8.5-1.500 1.500-1.500Z"
@@ -42,7 +42,7 @@ const line = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><p
 /* flat icons in two colours: class a is the main colour, b the second one, l a thin line in the colour of the tile */
 const ICONS = {
   Home: '<path class="b" d="M21.500 5h4v6.500l-4-3.400Z"/><path class="a" d="M14.700 4.300a2 2 0 0 1 2.600 0l11.200 9.600c.9.800.4 2.100-.8 2.100H26v10.500a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16H4.300c-1.200 0-1.700-1.300-.8-2.100Z"/><path class="b" d="M13 28.500V21a3 3 0 0 1 6 0v7.500Z"/>',
-  "TPK Academy": '<path class="a" d="M14.900 3.600a2.300 2.300 0 0 1 2.200 0l11 5.900c.6.300.9.800.9 1.400V13H3v-2.100c0-.6.3-1.100.9-1.400Z"/><path class="b" d="M6 15h4v8.500H6ZM14 15h4v8.500h-4ZM22 15h4v8.500h-4Z"/><path class="a" d="M4.500 25.500h23A1.500 1.500 0 0 1 29 27v1.500H3V27a1.500 1.500 0 0 1 1.500-1.500Z"/>',
+  "TPK Physical Academy": '<path class="a" d="M14.900 3.600a2.300 2.300 0 0 1 2.200 0l11 5.900c.6.300.9.800.9 1.400V13H3v-2.100c0-.6.3-1.100.9-1.400Z"/><path class="b" d="M6 15h4v8.500H6ZM14 15h4v8.500h-4ZM22 15h4v8.500h-4Z"/><path class="a" d="M4.500 25.500h23A1.500 1.500 0 0 1 29 27v1.500H3V27a1.500 1.500 0 0 1 1.500-1.500Z"/>',
   Courses: '<path class="a" d="M15.200 8.200C12.300 6 8.700 5.100 4.500 5A1.500 1.500 0 0 0 3 6.500v16A1.500 1.500 0 0 0 4.500 24c4 .1 7.600.9 10.700 3Z"/><path class="b" d="M16.800 8.200C19.700 6 23.300 5.100 27.500 5A1.500 1.500 0 0 1 29 6.500v16a1.500 1.500 0 0 1-1.500 1.500c-4 .1-7.600.9-10.700 3Z"/><path class="l" d="M6.500 11.200c2 .2 3.800.6 5.500 1.300M6.500 15.700c2 .2 3.800.6 5.500 1.300"/>',
   "Study Abroad": '<circle class="a" cx="14.500" cy="17.500" r="11.500"/><path class="l" d="M3 17.500h23M14.500 6c-6.500 7-6.500 16 0 23M14.500 6c6.500 7 6.500 16 0 23"/><path class="t" d="M23.500 1.500a6.500 6.500 0 0 1 6.500 6.500c0 4.500-6.500 10-6.500 10S17 12.500 17 8a6.500 6.500 0 0 1 6.500-6.500Z"/><path class="b" d="M23.500 3a5 5 0 0 1 5 5c0 3.500-5 8-5 8s-5-4.500-5-8a5 5 0 0 1 5-5Z"/><circle class="w" cx="23.500" cy="8" r="1.900"/>',
   About: '<path class="b" d="M9.500 18 7.300 29.300 16 25.500l8.700 3.800L22.500 18Z"/><circle class="a" cx="16" cy="12.500" r="9.500"/><path class="w" d="m16 6.700 1.800 3.700 4 .5-3 2.800.8 4-3.600-2-3.600 2 .8-4-3-2.800 4-.5Z"/>',
@@ -57,42 +57,84 @@ const itemOf = file => { const p = PAGES.find(p => p.page === file); return p &&
 const here = p => p === itemOf(page);
 /* the logo is a solid object: each part is a stack of thin slices, dark at the sides and in its own colour at the front */
 const solid = (part, slices) => `<span class="part p-${part}">${Array.from({ length: slices }, (_, i) => `<img src="assets/img/logo-${part}-${i && i < slices - 1 ? "side" : "front"}.webp" alt="" style="--z:${i - (slices - 1) / 2}">`).join("")}</span>`;
-$("#header").innerHTML = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>
+const LOGO = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>`;
+$("#header").innerHTML = `${LOGO}
   <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${line("phone")}<span>${SITE.phone}</span></a></div>
   <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => {
-    return `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}" href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i><span>${p.name}</span></a>`;
+    return `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}" href="${p.page}" aria-label="${p.name}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i></a>`;
   }).join("")}</nav>`;
 saved.show();
 {
   const root = document.documentElement, dock = $(".dock"), dots = $$(".dot");
-  let busy = false, tuck = 0, spreadAt = 0, aim = 0;
+  let busy = false, tuck = 0;
   const isOut = () => dock.classList.contains("out");
+
+  /* The message bubble: one for all icons. It opens beside the icon under the pointer, with its tail on that icon,
+     and stays while the pointer is on the icon or in the bubble */
+  document.body.insertAdjacentHTML("beforeend", `<a class="cloud" aria-hidden="true" tabindex="-1"><span class="frame"><span class="shots">${ITEMS.map(p => `<img alt="" width="1100" height="688" data-src="assets/pages/${p.page.replace(".html", ".webp")}">`).join("")}</span><b></b></span></a>`);
+  const cloud = $(".cloud"), shots = $$("img", cloud);
+  let told = -1, soon = 0, gone = 0;
+  const hush = () => { clearTimeout(soon); clearTimeout(gone); gone = 0; told = -1; cloud.classList.remove("on", "grow"); };
+  const leave = () => { clearTimeout(soon); if (!gone) gone = setTimeout(hush, 380); };
+  const tell = k => {
+    if (busy || k === told) return;
+    const p = ITEMS[k], fresh = told < 0;
+    told = k;
+    shots.forEach((x, i) => { if (!x.src) x.src = x.dataset.src; x.classList.toggle("on", i === k); });
+    cloud.href = p.page; $("b", cloud).textContent = p.name;
+    const under = getComputedStyle(dock).display === "flex", d = dots[k], a = d.offsetLeft, rem = parseFloat(getComputedStyle(root).fontSize), box = dock.getBoundingClientRect();
+    /* the place of the icon at rest: it may still be on its way */
+    const x = box.left + a + d.offsetWidth / 2, y = box.top + d.offsetTop + d.offsetHeight / 2, w = cloud.offsetWidth, h = cloud.offsetHeight;
+    let left, top;
+    cloud.classList.toggle("under", under);
+    if (under) {
+      left = Math.max(12, Math.min(innerWidth - w - 20, x - w / 2)); top = y - d.offsetHeight / 2 - h - rem * 2.6;
+      cloud.style.setProperty("--tip", `${x - left}px`);
+    } else {
+      left = x + d.offsetWidth / 2 + rem * 3.4; top = Math.max(12, Math.min(innerHeight - h - 12, y - rem * 1.5));
+      cloud.style.setProperty("--tip", `${y - top}px`);
+      cloud.classList.toggle("low", y - top > rem * 1.6);
+    }
+    cloud.style.left = `${left}px`; cloud.style.top = `${top}px`;
+    /* small first, then slowly a little bigger for as long as the pointer rests */
+    cloud.classList.remove("grow"); cloud.classList.add("on"); cloud.offsetWidth; cloud.classList.add("grow");
+    if (!calm && fresh) cloud.animate([{ scale: .08, opacity: 0 }, { scale: .72, opacity: 1 }], { duration: 400, easing: "cubic-bezier(.3,1.4,.5,1)" });
+  };
+  dots.forEach((d, k) => {
+    d.addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; clearTimeout(gone); gone = 0; clearTimeout(soon); soon = setTimeout(() => tell(k), told < 0 ? 60 : 130); });
+    d.addEventListener("pointerleave", leave);
+    d.addEventListener("focus", () => { if (d.matches(":focus-visible")) tell(k); });
+    d.addEventListener("blur", leave);
+  });
+  cloud.addEventListener("pointerenter", () => { clearTimeout(gone); gone = 0; clearTimeout(soon); });
+  cloud.addEventListener("pointerleave", leave);
+  addEventListener("keydown", e => { if (e.key === "Escape") hush(); });
 
   /* Home stands alone. Pointing at it (or tapping it, or reaching it with the Tab key) makes the other icons jump out;
      they go back behind it when the pointer leaves or the page is tapped */
-  const spread = on => { clearTimeout(tuck); tuck = 0; if (on && !isOut()) spreadAt = performance.now(); dock.classList.toggle("out", on); root.classList.toggle("spread", on); };
+  const spread = on => { clearTimeout(tuck); tuck = 0; dock.classList.toggle("out", on); root.classList.toggle("spread", on); if (!on) hush(); };
   const later = ms => { if (!tuck) tuck = setTimeout(() => { tuck = 0; if (!busy && !$(".dot:focus-visible", dock)) spread(false); }, ms); };
-  dots[0].addEventListener("pointerenter", e => { if (e.pointerType !== "touch") spread(true); });
+  dots[0].addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; spread(true); shots.forEach(x => { if (!x.src) x.src = x.dataset.src; }); });
   dock.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) spread(true); });
   dock.addEventListener("focusout", () => later(200));
   addEventListener("pointermove", e => {
     if (e.pointerType === "touch" || !isOut()) return;
-    const r = dock.getBoundingClientRect(), near = e.clientX > r.left - 40 && e.clientX < r.right + 70 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40;
+    const r = dock.getBoundingClientRect(), near = e.target.closest?.(".dot, .cloud") || e.clientX > r.left - 40 && e.clientX < r.right + 70 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40;
     if (near) { clearTimeout(tuck); tuck = 0; } else later(450);
   }, { passive: true });
-  addEventListener("pointerdown", e => { if (isOut() && !dock.contains(e.target)) later(60); }, { passive: true });
+  addEventListener("pointerdown", e => { if (isOut() && !dock.contains(e.target) && !cloud.contains(e.target)) later(60); }, { passive: true });
   /* the first page of a visit shows once what is behind Home */
   try { if (!sessionStorage.getItem("tpk-dock")) { sessionStorage.setItem("tpk-dock", 1); setTimeout(() => { if (!isOut()) { spread(true); later(2600); } }, 1300); } } catch {}
 
   /* The jump: the icon leaps to the middle of the screen while its colour spreads over the page. The next page starts
      under that colour, and the icon drops back to its place as the colour closes up */
-  const REST = 320;
   const sheet = p => { const x = document.createElement("div"); x.className = `hop${p.name === "Apply" ? " apply" : ""}`; x.innerHTML = `<div class="ink"></div><i>${icon(p.name)}</i>`; document.body.append(x); return x; };
   const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   const jump = (url, p, x, y) => {
     if (busy) return;
     if (calm) { location.href = url; return; }
-    busy = true; clearTimeout(aim);
+    busy = true;
+    hush();
     const s = sheet(p), i = $("i", s), dx = x - innerWidth / 2, dy = y - innerHeight / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     try { sessionStorage.setItem("tpk-jump", p.name); } catch {}
     const ink = $(".ink", s).animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${far}px at ${x}px ${y}px)` }], { duration: 430, delay: 70, easing: "cubic-bezier(.5,0,.3,1)", fill: "both" });
@@ -102,6 +144,29 @@ saved.show();
       { transform: "none" }], { duration: 500, fill: "both" });
     ink.finished.then(() => { location.href = url; setTimeout(() => { s.remove(); busy = false; try { sessionStorage.removeItem("tpk-jump"); } catch {} }, 6000); });
   };
+  /* A click while the bubble is open: the bubble jumps, then the small page inside opens out until it fills the screen.
+     The next page starts under the same picture (see `opening` in the head of every page), which then fades away */
+  const openUp = k => {
+    if (busy) return;
+    const p = ITEMS[k];
+    if (calm) { location.href = p.page; return; }
+    busy = true; clearTimeout(soon); clearTimeout(gone); clearTimeout(tuck);
+    try { sessionStorage.setItem("tpk-open", shots[k].dataset.src); } catch {}
+    const now = getComputedStyle(cloud).scale; cloud.classList.remove("grow"); cloud.style.scale = now;
+    cloud.animate([{ translate: "0 0", easing: "cubic-bezier(.2,.7,.4,1)" }, { translate: "0 -2.6rem", rotate: "-1.6deg", offset: .5, easing: "cubic-bezier(.6,0,.8,.5)" }, { translate: "0 0" }], { duration: 340 }).finished.then(() => {
+      const r = $(".shots", cloud).getBoundingClientRect(), k1 = r.width / innerWidth, cut = Math.max(0, innerHeight - r.height / k1), x = document.createElement("div");
+      x.className = "opener"; x.innerHTML = `<img src="${shots[k].src}" alt="">`;
+      document.body.append(x);
+      cloud.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+      return x.animate([{ transform: `translate(${r.left}px,${r.top}px) scale(${k1})`, clipPath: `inset(0 0 ${cut}px 0 round ${18 / k1}px)` }, { transform: "none", clipPath: "inset(0 0 0 0 round 0px)" }], { duration: 560, easing: "cubic-bezier(.55,0,.15,1)", fill: "forwards" }).finished;
+    }).then(() => { location.href = p.page; setTimeout(reset, 6000); });
+  };
+  const reset = () => { $$(".hop, .opener").forEach(x => x.remove()); cloud.getAnimations().forEach(x => x.cancel()); cloud.style.scale = ""; busy = false; hush(); try { sessionStorage.removeItem("tpk-jump"); sessionStorage.removeItem("tpk-open"); } catch {} };
+  try { sessionStorage.removeItem("tpk-open"); } catch {}
+  if (root.classList.contains("opening")) {
+    const end = () => { root.classList.add("opened"); setTimeout(() => root.classList.remove("opening", "opened"), 480); };
+    Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 500))]).then(() => setTimeout(end, 120));
+  }
   let from = "";
   try { from = sessionStorage.getItem("tpk-jump") || ""; sessionStorage.removeItem("tpk-jump"); } catch {}
   if (from) {
@@ -121,29 +186,23 @@ saved.show();
     }));
   }
 
-  /* Resting the pointer on an icon jumps to its page by itself; a press goes at once. Just passing over the icons does nothing */
+  /* pressing an icon jumps to the page */
   const plain = e => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
   dots.forEach((d, k) => {
-    const p = ITEMS[k], stop = () => { clearTimeout(aim); d.classList.remove("aim"); };
-    let at;
-    const wait = e => {
-      stop();
-      if (!k || p.page === page || busy || !isOut()) return;
-      at = [e.clientX, e.clientY];
-      d.classList.add("aim");
-      aim = setTimeout(() => { if (d.matches(":hover")) jump(p.page, p, ...centre($("i", d))); else stop(); }, Math.max(REST, 900 + spreadAt - performance.now()));
-    };
-    d.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") wait(e); });
-    d.addEventListener("pointermove", e => { if (e.pointerType === "mouse" && at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 9) wait(e); }, { passive: true });
-    d.addEventListener("pointerleave", () => { at = null; stop(); });
+    const p = ITEMS[k];
     d.onclick = e => {
       if (!plain(e)) return;
       e.preventDefault();
       if (!k && !isOut()) return spread(true);
       if (p.page === page) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
-      jump(p.page, p, ...centre($("i", d)));
+      if (told === k && cloud.classList.contains("on") && getComputedStyle(cloud).display !== "none") openUp(k); else jump(p.page, p, ...centre($("i", d)));
     };
   });
+  cloud.onclick = e => {
+    if (!plain(e) || told < 0) return;
+    e.preventDefault(); e.stopPropagation();
+    if (ITEMS[told].page === page) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); } else openUp(told);
+  };
   /* every other link to a page of this site jumps too, from the place that was pressed */
   addEventListener("click", e => {
     const a = e.target.closest?.("a[href]");
@@ -151,22 +210,120 @@ saved.show();
     const file = a.getAttribute("href").match(/^([\w-]+\.html)(?:[?].*)?$/), p = file && itemOf(file[1]);
     if (!p) return;
     e.preventDefault();
+    if (a.getAttribute("href") === page && !location.search) { scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
     const [x, y] = e.clientX || e.clientY ? [e.clientX, e.clientY] : centre(a);
     jump(a.href, p, x, y);
   });
   /* coming back with the browser's back button */
-  addEventListener("pageshow", e => { if (!e.persisted) return; $$(".hop").forEach(x => x.remove()); busy = false; root.classList.remove("landing"); spread(false); try { sessionStorage.removeItem("tpk-jump"); } catch {} });
+  addEventListener("pageshow", e => { if (!e.persisted) return; reset(); root.classList.remove("landing", "opening", "opened"); spread(false); });
 }
 if ($("#worlds")) $("#worlds").innerHTML = COUNTRIES.map(c => `<a href="${c.page}">${photo(c.image, "(max-width:900px) 100vw, 60vh")}<b>${c.name}</b><small>${c.note}</small></a>`).join("");
-$("#footer").innerHTML = `<div class="foot"><img ${pic("assets/img/crest.png", "9rem")} alt="">
+$("#footer").innerHTML = `<div class="foot">${LOGO}
   <div><h2>Academy</h2>${PAGES.filter(p => !["Home", "Study Abroad"].includes(p.name) && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</div>
   <div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
   <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</p></div></div>
-  <p class="legal">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
-if (!["contact.html", "apply.html"].includes(page)) {
-  document.body.insertAdjacentHTML("beforeend", `<a class="btn wa away" href="${waLink("Hello, I would like to ask about a course.")}" target="_blank" rel="noopener">Chat on WhatsApp</a>`);
-  /* it waits until the opening has been read, and steps aside for the footer */
-  const wa = $(".wa"), place = () => wa.classList.toggle("away", scrollY < innerHeight * .6 || $("#footer").getBoundingClientRect().top < innerHeight);
+  <p class="legal"><img ${pic("assets/img/crest.png", "4rem")} alt="">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
+/* Chat with Agent: a chat box that answers by keyword, only with what is written in data.js. Anything else goes to WhatsApp */
+{
+  document.body.insertAdjacentHTML("beforeend", `<button class="btn wa" aria-expanded="false" aria-controls="agent">Chat with Agent</button>
+    <section class="agent" id="agent" role="dialog" aria-label="Chat with Agent" hidden>
+      <header><div><h2>Chat with Agent</h2><p>Automatic answers. For a person, use WhatsApp.</p></div><button class="shut" aria-label="Close the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+      <div class="talk" role="log" tabindex="0" aria-label="Messages"></div>
+      <form><label class="sr" for="agent-q">Your question</label><input id="agent-q" autocomplete="off" maxlength="160" placeholder="Try nursing or Dubai"><button class="btn">Ask</button></form>
+      <a class="btn to-wa" target="_blank" rel="noopener">Continue on WhatsApp</a>
+    </section>`);
+  const open = $(".wa"), box = $("#agent"), talk = $(".talk", box), form = $("form", box), q = $("#agent-q"), person = $(".to-wa", box);
+  const NOT = new Set("a an the i im am is are was be do does did can could would will want wants need like to for of in on at and or with about me my you your u we our us it's its what whats which who how when where why there have has get take study studying learn course courses class classes program programs programme programmes degree degrees tell show find give please pls any some all more information info details university universities college from this that offer available after".split(" "));
+  const SAME = { it: "computing", ict: "computing", computer: "computing", computers: "computing", computing: "computing", nurse: "nursing", nurses: "nursing", manager: "management", teacher: "childhood", teaching: "childhood", kids: "childhood", children: "childhood", preschool: "childhood", montessori: "childhood", ai: "artificial intelligence", doctor: "mbbs", medicine: "mbbs", medical: "medic", phd: "ph.d", bsc: "b.sc", msc: "m.sc", masters: "master", bachelors: "bachelor", doctorate: "doctorate", hacking: "security", cybersecurity: "cyber", marketing: "marketing", bba: "bba", engineer: "engineering", pharmacist: "pharm", pharmacy: "pharm", accountant: "account", accounting: "account", certificates: "certificate", diplomas: "diploma" };
+  const link = (text, url) => ({ text, url }), human = "Use the WhatsApp button below and a counsellor will answer you.";
+  const hay = c => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "computing" : ""} ${c.level || ""} ${c.about || ""}`.toLowerCase();
+  const reply = raw => {
+    const t = ` ${raw.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.\s]/g, " ").replace(/\.(?=\s|$)/g, "").replace(/\s+/g, " ").trim()} `;
+    const says = (...w) => w.some(x => new RegExp(`\\b(?:${x})\\b`).test(t));
+    const land = COUNTRIES.find(c => t.includes(` ${c.name.toLowerCase()} `)) || (says("america", "american", "united states") ? COUNTRIES.find(c => c.name === "USA") : says("uae", "emirates") ? COUNTRIES.find(c => c.name === "Dubai") : null);
+    const uni = BOOKS.find(b => b.place === "India" && says(b.short.toLowerCase()) );
+    if (says("fees?", "prices?", "pricing", "costs?", "how much", "payments?", "pay", "installments?", "instalments?")) return { say: `Fees depend on the course and the level. ${human}` };
+    if (says("scholarships?", "financial", "discounts?")) return { say: QUESTIONS[2].a };
+    if (says("visas?", "accommodation", "hostels?", "loans?", "ielts")) return { say: `That depends on the country and on you. ${human}` };
+    if (says("documents?", "nic", "passport", "how to apply", "how do i apply", "apply", "application", "register", "enrol", "enroll", "admission")) return { say: `${QUESTIONS[3].a} The form takes three short steps.`, links: [link("Start your application", "apply.html")] };
+    if (says("levels?", "a l", "o l", "after al", "after ol", "qualified", "eligible", "eligibility", "requirements?", "start at")) return { say: QUESTIONS[1].a, links: [link("Ask a counsellor", "contact.html")] };
+    if (says("phone", "call", "number", "contact", "whatsapp", "email", "hours", "open", "opening")) return { say: `Call ${SITE.phone}, ${SITE.hours}, or send a message on WhatsApp.`, links: [link("Contact page", "contact.html")] };
+    if (says("address", "location", "located", "office", "branch", "visit")) return { say: `Our counsellors can tell you where to come. ${human}`, links: [link("Contact page", "contact.html")] };
+    if (says("accredit\\w*", "recogni\\w*", "ugc", "approved", "genuine", "valid")) return { say: "The About page shows our accreditations and recognitions.", links: [link("Accreditations and recognitions", "about.html#recognition")] };
+    if (says("staff", "team", "lecturers?", "ceo", "director", "founder", "counsell?ors?")) return { say: "You can meet the team on the Staff page.", links: [link("Staff", "staff.html")] };
+    if (says("agent", "human", "person", "someone", "real")) return { say: `These answers are automatic. ${human}` };
+
+    /* courses: what is left of the message once the small words, the country and the university are out */
+    const skip = new Set([...NOT, ...(land ? [land.name.toLowerCase(), "america", "american", "united", "states", "uae", "emirates"] : []), ...(uni ? `${uni.name} ${uni.short}`.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/) : [])]);
+    const keys = t.trim().split(" ").filter(w => w && (w === "it" || !skip.has(w))).map(w => SAME[w] || w);
+    const pool = COURSES.filter(c => (!land || c.place === land.name) && (!uni || c.university === uni.name));
+    const at = keys.map(k => new RegExp(`(?:^|[^a-z])${k.replace(/[.]/g, "\\.")}`));
+    const hits = keys.length ? pool.filter(c => at.every(x => x.test(hay(c)))) : [];
+    if (hits.length) {
+      const named = c => at.every(x => x.test(c.name.toLowerCase())), list = [...hits].sort((a, b) => named(b) - named(a)), few = [];
+      list.forEach(c => { if (few.length < 4 && !few.some(x => x.name === c.name)) few.push(c); });
+      const from = c => c.university || (c.place === "Online" ? "TPK Physical Academy" : c.place);
+      const more = land ? link(`Study in ${land.name}`, land.page) : link("Search all courses", "courses.html");
+      return { say: `I found ${hits.length} ${hits.length === 1 ? "course" : "courses"}${uni ? ` at ${uni.name}` : land ? ` in ${land.name}` : ""}.${hits.length > few.length ? " Here are some of them." : ""}`, links: [...few.map(c => ({ ...link(c.name, `courses.html?find=${encodeURIComponent(c.name)}`), small: from(c) })), ...(hits.length > few.length ? [more] : [])] };
+    }
+    if (uni) return { say: uni.about, links: [link(`See its ${pool.length} courses`, "study-in-india.html")] };
+    if (land) {
+      const n = pool.length, unis = [...new Set(pool.map(c => c.university).filter(Boolean))];
+      if (keys.length && n) return { say: `I found no course like that in ${land.name}, but we have ${n} others there.`, links: [link(`See ${land.name}`, land.page)] };
+      return n ? { say: `We have ${n} courses for ${land.name}${unis.length > 1 ? ` at ${unis.length} universities: ${BOOKS.filter(b => b.place === land.name).map(b => b.short).join(", ")}` : ""}.`, links: [link(`See ${land.name}`, land.page)] }
+        : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
+    }
+    if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can study with ${COUNTRIES.map(c => c.name).join(", ").replace(/, (\w+)$/, " or $1")}.`, links: COUNTRIES.map(c => link(c.name, c.page)) };
+    if (says("work", "working", "job", "online", "part time", "distance")) return { say: QUESTIONS[0].a, links: [link("TPK Physical Academy", "tpk-academy.html")] };
+    if (says("hi", "hello", "hey", "ayubowan", "vanakkam", "good morning", "good evening", "good afternoon")) return { say: "Hello! Type a subject, a country or a question, such as nursing, Dubai or scholarships." };
+    if (says("thanks", "thank", "thank you", "ok", "okay", "bye")) return { say: "You're welcome. Ask me anything else about our courses." };
+    if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `There are ${COURSES.length} courses on this site. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
+    return { say: `I don't have an answer for that. ${human}`, links: [link("Search all courses", "courses.html")] };
+  };
+  const bubble = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; talk.append(p); return p; };
+  const down = () => talk.scrollTo({ top: talk.scrollHeight, behavior: "instant" });
+  const past = () => { try { return JSON.parse(sessionStorage.getItem("tpk-chat")) || []; } catch { return []; } };
+  const answer = (box, text) => {
+    const a = reply(text);
+    box.textContent = a.say;
+    if (a.links) {
+      const list = document.createElement("div"); list.className = "found";
+      a.links.forEach(l => { const x = document.createElement("a"); x.href = l.url; x.textContent = l.text; if (l.small) { const m = document.createElement("small"); m.textContent = l.small; x.append(m); } list.append(x); });
+      box.after(list);
+    }
+  };
+  const ask = (text, old) => {
+    bubble("mine", text);
+    person.href = waLink(`Hello, I have a question: ${text}`);
+    const b = bubble("reply", "");
+    if (old || calm) { answer(b, text); return down(); }
+    try { sessionStorage.setItem("tpk-chat", JSON.stringify([...past(), text].slice(-12))); } catch {}
+    b.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    down();
+    setTimeout(() => { answer(b, text); down(); }, 550);
+  };
+  let begun = false;
+  const show = on => {
+    box.hidden = !on; open.setAttribute("aria-expanded", on); document.documentElement.classList.toggle("chatting", on);
+    if (!on) return open.focus({ preventScroll: true });
+    if (!begun) {
+      begun = true;
+      person.href = waLink("Hello, I would like to ask about a course.");
+      bubble("reply", "Hello! What would you like to study, and where?");
+      const tips = document.createElement("div"); tips.className = "tips";
+      ["Nursing", "Computing in India", "Dubai", "Scholarships", "How to apply"].forEach(t => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => ask(t); tips.append(b); });
+      talk.append(tips);
+      past().forEach(t => ask(t, true));
+    }
+    down();
+    if (matchMedia("(hover: hover)").matches) q.focus({ preventScroll: true });
+  };
+  open.onclick = () => show(true);
+  $(".shut", box).onclick = () => show(false);
+  box.addEventListener("keydown", e => { if (e.key === "Escape") show(false); });
+  form.onsubmit = e => { e.preventDefault(); const t = q.value.trim(); if (!t) return; q.value = ""; ask(t); };
+  /* on the home page the button waits until the opening has been read. On small screens it steps aside for the footer */
+  const place = () => open.classList.toggle("away", page === "index.html" && scrollY < innerHeight * .35 || innerWidth <= 900 && $("#footer").getBoundingClientRect().top < innerHeight - 80);
   addEventListener("scroll", place, { passive: true });
   place();
 }
@@ -249,23 +406,16 @@ if ($("#f-done")) {
 
 /* The staircase: every level is a solid step. The chosen step slides forward */
 if ($("#stairs")) {
-  const pick = $("#pick"), box = $("#stairs"), text = $("#step-text");
-  pick.innerHTML = SUBJECTS.map(s => `<button>${s.name}</button>`).join("");
-  const step = (s, i) => {
-    const l = s.levels[i];
+  const box = $("#stairs"), text = $("#step-text"), n = STEPS.length;
+  box.style.setProperty("--n", n);
+  box.innerHTML = `<div class="flight">${STEPS.map((l, k) => `<div class="step${k > (n - 1) / 2 ? " deep" : ""}" style="--i:${k};--k:${(k / (n - 1)).toFixed(2)}"><i class="tread"></i><i class="wallside"></i><button><b>${l.short}</b><span>${l.time || ""}</span></button></div>`).join("")}</div>`;
+  const step = i => {
+    const l = STEPS[i];
     $$(".step", box).forEach((x, k) => { x.classList.toggle("on", k === i); $("button", x).setAttribute("aria-pressed", k === i); });
     text.innerHTML = `<h3>${l.name}</h3><p>${l.time ? `Takes ${l.time}. ` : ""}${l.focus}</p><a class="link" href="apply.html?course=${encodeURIComponent(l.name)}">Apply for this level</a>`;
   };
-  const show = i => {
-    const s = SUBJECTS[i], n = s.levels.length;
-    $$("button", pick).forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-    box.style.setProperty("--n", n);
-    box.innerHTML = `<div class="flight">${s.levels.map((l, k) => `<div class="step${k > (n - 1) / 2 ? " deep" : ""}" style="--i:${k};--k:${(k / (n - 1)).toFixed(2)}"><i class="tread"></i><i class="wallside"></i><button><b>${l.short}</b><span>${l.time || ""}</span></button></div>`).join("")}</div>`;
-    $$(".step button", box).forEach((b, k) => { b.onclick = () => step(s, k); });
-    step(s, 0);
-  };
-  $$("button", pick).forEach((b, i) => { b.onclick = () => show(i); });
-  show(0);
+  $$(".step button", box).forEach((b, k) => { b.onclick = () => step(k); });
+  step(0);
 }
 
 /* Countries: names beside the globe on the home page, cards on the country pages */
@@ -385,6 +535,64 @@ if ($("#chat")) {
   ask(0, true);
 }
 
+/* A brochure inside a book: two pages side by side on computers, one on phones. A leaf turns over like paper.
+   Only the open pages and the next ones are loaded. "Read bigger" shows one page across the screen */
+const brochure = (box, b) => {
+  const [dir, n] = b.brochure, name = b.title || b.name, src = i => `assets/brochures/${dir}/${String(i).padStart(2, "0")}.webp`;
+  const img = i => i > 0 && i <= n ? `<img src="${src(i)}" alt="${name}, brochure page ${i}" draggable="false">` : "";
+  const two = matchMedia("(min-width: 901px)"), arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 4 7 12l8 8" : "m9 4 8 8-8 8"}"/></svg>`;
+  box.innerHTML = `<div class="leaves" tabindex="0" role="group" aria-label="${name}: brochure"></div>
+    <div class="bar"><button class="turn-to" data-d="-1" aria-label="Previous page">${arrow(-1)}</button><span role="status"></span><button class="turn-to" data-d="1" aria-label="Next page">${arrow(1)}</button>
+      <button class="bigger">Read bigger</button><a class="ask-book" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${name}.`)}">Ask about this</a></div>`;
+  const flip = $(".leaves", box), say = $(".bar span", box);
+  let at = b.start || 1, busy = false;
+  /* the pages lying open: [left, right], or [page] on a phone. The cover lies on the right by itself */
+  const lie = i => two.matches ? (i <= 1 ? [0, 1] : [i - i % 2, i - i % 2 + 1]) : [i];
+  const next = d => two.matches ? (at <= 1 ? (d > 0 ? 2 : 0) : at - at % 2 + 2 * d || 1) : at + d;
+  const fits = i => i >= 1 && i <= n;
+  const side = (i, cls) => `<div class="folio ${cls}${fits(i) ? "" : " blank"}">${img(i)}</div>`;
+  const ahead = () => [1, -1].forEach(d => { const i = next(d); if (fits(i)) lie(i).filter(fits).forEach(x => { new Image().src = src(x); }); });
+  const show = () => {
+    const p = lie(at);
+    flip.innerHTML = p.length > 1 ? side(p[0], "l") + side(p[1], "r") : side(p[0], "one");
+    const seen = p.filter(fits);
+    say.textContent = `${seen.join(" and ")} of ${n}`;
+    $$(".turn-to", box).forEach(x => { x.disabled = !fits(next(+x.dataset.d)); });
+    ahead();
+  };
+  const go = d => {
+    const to = next(d);
+    if (busy || !fits(to)) return;
+    const old = lie(at), fresh = lie(to);
+    at = to;
+    if (calm || old.length < 2) { show(); if (!calm) $(".folio", flip).animate([{ transform: `perspective(70rem) rotateY(${d * 70}deg)`, opacity: .2 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.3,1)" }); return; }
+    busy = true;
+    /* underneath: the page that stays and the page that appears. On top: the leaf, with a page on each side */
+    flip.innerHTML = side(d > 0 ? old[0] : fresh[0], "l") + side(d > 0 ? fresh[1] : old[1], "r")
+      + `<div class="leafy ${d > 0 ? "r" : "l"}">${side(d > 0 ? old[1] : old[0], "front")}${side(d > 0 ? fresh[0] : fresh[1], "back")}</div>`;
+    $(".leafy", flip).animate([{ transform: "rotateY(0)" }, { transform: `rotateY(${d * -180}deg)` }], { duration: 820, easing: "cubic-bezier(.45,.05,.3,1)", fill: "forwards" }).finished.then(() => { busy = false; show(); });
+  };
+  const read = i => {
+    const d = document.createElement("dialog");
+    d.className = "reading"; d.setAttribute("aria-label", `${name}: brochure`);
+    d.innerHTML = `<div class="desk" tabindex="0"></div><div class="bar"><button class="turn-to" data-d="-1" aria-label="Previous page">${arrow(-1)}</button><span role="status"></span><button class="turn-to" data-d="1" aria-label="Next page">${arrow(1)}</button><button class="bigger">Close</button></div>`;
+    const paper = $(".desk", d), draw = k => { if (!fits(k)) return; i = k; paper.innerHTML = img(i); paper.scrollTop = 0; $("span", d).textContent = `${i} of ${n}`; $$(".turn-to", d).forEach(x => { x.disabled = !fits(i + +x.dataset.d); }); };
+    $$(".turn-to", d).forEach(x => { x.onclick = () => draw(i + +x.dataset.d); });
+    d.onkeydown = e => { if (e.key === "ArrowRight") draw(i + 1); if (e.key === "ArrowLeft") draw(i - 1); };
+    d.onclick = e => { if (e.target === d || e.target === paper || e.target.closest(".bigger")) d.close(); };
+    d.onclose = () => { d.remove(); at = i; show(); };
+    document.body.append(d); draw(i); d.showModal(); paper.focus();
+  };
+  $$(".turn-to", box).forEach(x => { x.onclick = () => go(+x.dataset.d); });
+  $(".bigger", box).onclick = () => read(lie(at).find(fits));
+  flip.onkeydown = e => { if (e.key === "ArrowRight") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); } if (e.key === "Enter") read(lie(at).find(fits)); };
+  let sx = 0, sy = 0;
+  flip.onpointerdown = e => { sx = e.clientX; sy = e.clientY; };
+  flip.onpointerup = e => { const dx = e.clientX - sx; if (Math.abs(e.clientY - sy) > 60) return; const r = flip.getBoundingClientRect(); if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); else if (e.pointerType !== "touch") go(e.clientX > r.left + r.width / 2 ? 1 : -1); };
+  two.addEventListener("change", () => { if (!busy) show(); });
+  show();
+};
+
 /* The bookshelf. Every line of BOOKS is a solid book. The open one unfolds into two pages */
 $$(".shelf").forEach(box => {
   const place = box.dataset.place, books = BOOKS.filter(b => b.place === place);
@@ -394,10 +602,10 @@ $$(".shelf").forEach(box => {
   box.innerHTML = books.map((b, i) => {
     const list = inside(b), times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
     return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${list.length}</span></button>
-      <div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "Online" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
-      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`;
+      ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "Online" ? " courses at TPK Physical Academy" : ""}.`)}">Ask about this</a></div>
+      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
   }).join("");
-  const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; });
+  const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; const paper = $(".reader:empty", x); if (on && paper) brochure(paper, books[k]); });
   all.forEach((x, i) => { $(".spine", x).onclick = () => { open(i); if (innerWidth <= 900 && x.classList.contains("on")) { const y = x.getBoundingClientRect().top; if (y < 10 || y > innerHeight * .5) scrollBy({ top: y - 80, behavior: "smooth" }); } }; $(".pages", x).inert = true; });
   if (innerWidth <= 900) { if (books.length === 1) open(0); }
   else if (calm) open(0);
@@ -411,7 +619,7 @@ $$(".course-list").forEach(box => {
   if (wrap) wrap.hidden = !all.length;
   if (!all.length) return;
   $$(".no-courses").forEach(x => { x.hidden = true; });
-  const group = c => c.place === "Online" ? "TPK Academy" : c.place, cats = [...new Set(all.map(group))], unis = [...new Set(all.map(c => c.university).filter(Boolean))];
+  const group = c => c.place === "Online" ? "TPK Physical Academy" : c.place, cats = [...new Set(all.map(group))], unis = [...new Set(all.map(c => c.university).filter(Boolean))];
   box.innerHTML = `<div class="tools"><label class="sr" for="q">Search courses</label><input class="search" id="q" type="search" placeholder="Try nursing" autocomplete="off">
     ${place ? "" : `<button class="only" aria-pressed="false">${HEART}Saved</button>`}</div>
     ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Where">${["All", ...cats].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>` : ""}
@@ -419,7 +627,7 @@ $$(".course-list").forEach(box => {
     <p id="count" role="status"></p><div class="rows"></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
   const q = $(".search", box), rows = $(".rows", box), only = $(".only", box), every = $(".all", box), send = $(".send", box), uni = $(".uni select", box);
   let cat = "", full = false, mine = !place && query.has("saved");
-  const where = c => [c.place === "Online" ? "TPK Academy, online" : place ? "" : c.place, c.university].filter(Boolean).join(", ");
+  const where = c => [c.place === "Online" ? "TPK Physical Academy" : place ? "" : c.place, c.university].filter(Boolean).join(", ");
   const draw = open => {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), exact = q.value.trim().toLowerCase();
     const hits = all.filter(c => (!mine || saved.has(c)) && (!cat || group(c) === cat) && (!uni || !uni.value || c.university === uni.value)
@@ -614,19 +822,27 @@ else {
   addEventListener("beforeprint", () => openAll());
 
   /* the pointer: turns the logo */
-  const turn = $(".turn"), flight = $("#stairs");
+  const turns = $$(".turn"), flight = $("#stairs");
   let px = 0, py = 0, sx = 0, sy = 0, moved = false;
-  if (hover) addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; if (!moved && scrollY < 220) { moved = true; requestAnimationFrame(live); } }, { passive: true });
+  if (hover) addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; if (!moved && turns.some(t => t.on)) { moved = true; requestAnimationFrame(live); } }, { passive: true });
   /* runs only while something still has to move */
   const live = () => {
     sx += (px - sx) * .09; sy += (py - sy) * .09;
-    if (scrollY < 220) turn.style.transform = `rotateY(${(sx * 40).toFixed(1)}deg) rotateX(${(-sy * 24).toFixed(1)}deg)`;
+    turns.forEach(t => { if (t.on) t.style.transform = `rotateY(${(sx * 40).toFixed(1)}deg) rotateX(${(-sy * 24).toFixed(1)}deg)`; });
     moved = Math.abs(px - sx) + Math.abs(py - sy) > .002;
     if (moved) requestAnimationFrame(live);
   };
-  const mark = $(".p-mark", turn), spinMark = () => { if (!mark.spinning) { mark.spinning = true; mark.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.15,1)" }).finished.finally(() => { mark.spinning = false; }); } };
-  $(".logo").addEventListener("pointerenter", spinMark);
-  $(".logo").addEventListener("focus", spinMark);
+  /* a logo out of sight rests. The one in the footer swings into place when it is reached */
+  const eye = new IntersectionObserver(all => all.forEach(e => { $(".turn", e.target).on = e.isIntersecting; e.target.classList.toggle("off", !e.isIntersecting); }));
+  $$(".logo").forEach(logo => {
+    const mark = $(".p-mark", logo);
+    let spinning = false;
+    const spin = () => { if (spinning) return; spinning = true; mark.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.15,1)" }).finished.finally(() => { spinning = false; }); };
+    if (logo.closest("footer")) logo.classList.add("off");
+    logo.addEventListener("pointerenter", spin);
+    logo.addEventListener("focus", spin);
+    eye.observe(logo);
+  });
   if (hover) {
     const pull = (el, f) => {
       let box, wait = 0;

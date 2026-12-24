@@ -21,10 +21,11 @@ const QUESTIONS = [
   { q: "What do I need to apply?", a: "Your passport or National Identity Card, and your A/L results sheet." }
 ];
 
-/* The floating icons, in order. Pages with `inside` belong to the Study Abroad icon. */
+/* The floating icons, in order. Pages with `inside` belong to the Study Abroad icon.
+   The message bubble beside an icon shows a picture of its page from assets/pages. Make them again with: node .claude/previews.cjs */
 const PAGES = [
   { name: "Home", page: "index.html" },
-  { name: "TPK Academy", page: "tpk-academy.html" },
+  { name: "TPK Physical Academy", page: "tpk-academy.html" },
   { name: "Courses", page: "courses.html" },
   { name: "Study Abroad", page: "study-abroad.html" },
   { name: "India", page: "study-in-india.html", inside: true },
@@ -38,7 +39,16 @@ const PAGES = [
   { name: "Apply", page: "apply.html" }
 ];
 
-/* The four subjects: the photos on the home page, the course finder and the staircase of levels.
+/* The staircase on the home page, from the bottom step to the top one. */
+const STEPS = [
+  { short: "Certificate", name: "Certificate", focus: "Basic skills to start working or to go on studying." },
+  { short: "Diploma", name: "Diploma", focus: "Practical training for skilled jobs, and a way into a degree." },
+  { short: "B.Sc.", name: "Bachelor's degree", time: "3 to 4 years", focus: "Full university study in one field, from nursing to computing and business." },
+  { short: "M.Sc.", name: "Master's degree", time: "1 to 2 years", focus: "Go deeper into one part of your field. You usually need a bachelor's degree first." },
+  { short: "Ph.D.", name: "Doctorate", time: "3 to 5 years", focus: "Your own research, for a career in universities, industry or policy." }
+];
+
+/* The four subjects: the photos on the home page and the course finder.
      job, tint         the headline word and the colour that goes with it
      fx, fy            the part of the photo to keep in view
      find              the word searched on the Courses page when the photo's button is pressed
@@ -108,20 +118,22 @@ const COUNTRIES = [
   { name: "Malaysia", page: "study-in-malaysia.html", image: "assets/img/malaysia.jpg", note: "Ask a counsellor", at: [101.7, 3.1] }
 ];
 
+/* A book with `brochure: [folder, pages]` opens the real brochure: the pictures 01.webp, 02.webp ... in assets/brochures/<folder>.
+   `start` is the page it opens at. A book without a brochure shows its text and its courses. */
 /* The bookshelves. One line is one book: `place` says which page's shelf it stands on, and the courses inside are the ones
    whose `university` or `level` has the same name (for "Online", the subject with that name). */
 const BOOKS = [
-  { place: "India", name: "Adichunchanagiri University", short: "Adichunchanagiri", where: "B.G. Nagara, Karnataka", about: "A 67-acre campus with eight colleges, from medicine and nursing to engineering. It holds an A+ grade from India's NAAC." },
-  { place: "India", name: "University of Bristol, Mumbai", short: "Bristol", where: "Powai, Mumbai", about: "A British university founded in 1876. You earn a UK degree at its Mumbai Enterprise Campus." },
-  { place: "India", name: "University of Liverpool, Bengaluru", short: "Liverpool", where: "Whitefield, Bengaluru", about: "A British university founded in 1881, with a campus in India's technology capital." },
-  { place: "India", name: "University of York, Mumbai", short: "York", where: "Mumbai", about: "A UK degree with links to the York campus and to employers in Mumbai." },
-  { place: "India", name: "University of Aberdeen, Mumbai", short: "Aberdeen", where: "Andheri East, Mumbai", about: "A Scottish university. The four-year honours degrees follow the same structure as in the UK." },
-  { place: "India", name: "Illinois Tech, Mumbai", short: "Illinois Tech", where: "Vikhroli, Mumbai", about: "An American university founded in Chicago in 1890. You can apply to spend a term or two on the Chicago campus." },
-  { place: "India", name: "Victoria University, Delhi", short: "Victoria", where: "Sector 21, Gurugram, near Delhi", about: "An Australian university from Melbourne. Its campus near Delhi opened in 2026." },
+  { place: "India", name: "Adichunchanagiri University", short: "Adichunchanagiri", brochure: ["adichunchanagiri", 4], where: "B.G. Nagara, Karnataka", about: "A 67-acre campus with eight colleges, from medicine and nursing to engineering. It holds an A+ grade from India's NAAC." },
+  { place: "India", name: "University of Bristol, Mumbai", short: "Bristol", brochure: ["bristol", 18], where: "Powai, Mumbai", about: "A British university founded in 1876. You earn a UK degree at its Mumbai Enterprise Campus." },
+  { place: "India", name: "University of Liverpool, Bengaluru", short: "Liverpool", brochure: ["liverpool", 16], where: "Whitefield, Bengaluru", about: "A British university founded in 1881, with a campus in India's technology capital." },
+  { place: "India", name: "University of York, Mumbai", short: "York", brochure: ["york", 12], where: "Mumbai", about: "A UK degree with links to the York campus and to employers in Mumbai." },
+  { place: "India", name: "University of Aberdeen, Mumbai", short: "Aberdeen", brochure: ["aberdeen", 17], where: "Andheri East, Mumbai", about: "A Scottish university. The four-year honours degrees follow the same structure as in the UK." },
+  { place: "India", name: "Illinois Tech, Mumbai", short: "Illinois Tech", brochure: ["illinois-tech", 28], where: "Vikhroli, Mumbai", about: "An American university founded in Chicago in 1890. You can apply to spend a term or two on the Chicago campus." },
+  { place: "India", name: "Victoria University, Delhi", short: "Victoria", brochure: ["victoria", 15], where: "Sector 21, Gurugram, near Delhi", about: "An Australian university from Melbourne. Its campus near Delhi opened in 2026." },
   { place: "Dubai", name: "Vibe Education", short: "Vibe Education", where: "Dubai", about: "UK Level 4 and Level 5 diplomas, which match the first two years of a bachelor's degree. Take one or two years." },
-  { place: "USA", name: "Short certificate", title: "Short certificates", short: "Certificates", where: "About 2 weeks each", about: "One course on one skill. You don't need earlier qualifications to apply." },
-  { place: "USA", name: "Professional Diploma", title: "Professional Diplomas", short: "Diplomas", where: "4 levels, 20 courses", about: "Foundation, Diploma, Advanced and Professional, with five courses in each. You pay level by level." },
-  { place: "USA", name: "Mini Master's", title: "Mini Master's", short: "Mini Master's", where: "5 advanced courses", about: "For people with at least one year of work experience in the field." },
+  { place: "USA", name: "Short certificate", title: "Short certificates", short: "Certificates", brochure: ["aies", 6], start: 4, where: "About 2 weeks each", about: "One course on one skill. You don't need earlier qualifications to apply." },
+  { place: "USA", name: "Professional Diploma", title: "Professional Diplomas", short: "Diplomas", brochure: ["aies", 6], start: 3, where: "4 levels, 20 courses", about: "Foundation, Diploma, Advanced and Professional, with five courses in each. You pay level by level." },
+  { place: "USA", name: "Mini Master's", title: "Mini Master's", short: "Mini Master's", brochure: ["aies", 6], start: 4, where: "5 advanced courses", about: "For people with at least one year of work experience in the field." },
   { place: "Online", name: "Nursing", short: "Nursing", where: "Certificate to Ph.D.", about: "From healthcare assistant to registered nurse, specialist and researcher." },
   { place: "Online", name: "IT", title: "Information technology", short: "IT", where: "Certificate to Ph.D.", about: "Start with computer basics and build towards software, networks, data or security." },
   { place: "Online", name: "Business", title: "Business management", short: "Business", where: "Certificate to doctorate", about: "Office skills first, then marketing, finance, people and strategy." },
@@ -133,7 +145,7 @@ const BOOKS = [
      place             "Online", or a country name from COUNTRIES
      university, level optional
      about             optional text shown when the course is opened
-   The buttons above the list (TPK Academy, India, Dubai, USA) and the university menu come from these lines by themselves. */
+   The buttons above the list (TPK Physical Academy, India, Dubai, USA) and the university menu come from these lines by themselves. */
 const COURSES = [
   { name: "NVQ Level 2 Certificate in Nursing", place: "Online", about: "Entry-level training for healthcare assistants and support workers." },
   { name: "NVQ Level 3 / 4 Diploma in Nursing", place: "Online", about: "Practical care skills and clinical support for senior care workers, auxiliary nurses and assistant practitioners." },
