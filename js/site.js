@@ -392,10 +392,10 @@ $$(".shelf").forEach(box => {
   const short = (c, b) => place === "USA" ? c.name.replace(/^(Professional Diploma|Mini Master's) in /, "") : place === "Dubai" ? c.name.replace("UK Diploma in ", "") : c.name;
   box.style.setProperty("--n", books.length);
   box.innerHTML = books.map((b, i) => {
-    const list = inside(b), fees = [...new Set(list.map(c => c.fee).filter(Boolean))], one = fees.length === 1 ? fees[0] : "", times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
+    const list = inside(b), times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
     return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${list.length}</span></button>
-      <div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p>${one ? `<p class="at">${one}</p>` : ""}<a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "Online" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
-      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${[same ? "" : c.time, one ? "" : c.fee].filter(Boolean).join(", ")}</small></a></li>`).join("")}</ul></div></article>`;
+      <div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "Online" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
+      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`;
   }).join("");
   const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; });
   all.forEach((x, i) => { $(".spine", x).onclick = () => { open(i); if (innerWidth <= 900 && x.classList.contains("on")) { const y = x.getBoundingClientRect().top; if (y < 10 || y > innerHeight * .5) scrollBy({ top: y - 80, behavior: "smooth" }); } }; $(".pages", x).inert = true; });
@@ -433,7 +433,7 @@ $$(".course-list").forEach(box => {
       const r = document.createElement("div");
       r.className = "row";
       r.innerHTML = `<button class="name" aria-expanded="false"><b>${c.name}</b><span>${where(c)}</span><span>${c.time || ""}</span></button><button class="heart" aria-label="Save ${c.name}" aria-pressed="${saved.has(c)}">${HEART}</button>
-        <div class="more"><div>${c.about ? `<p>${c.about}</p>` : ""}${c.fee ? `<p>Fee: ${c.fee}. A counsellor confirms the current fee.</p>` : ""}<a class="link" href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}">Apply for this course</a><a class="link" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")}).`)}">Ask on WhatsApp</a></div></div>`;
+        <div class="more"><div>${c.about ? `<p>${c.about}</p>` : ""}<a class="link" href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}">Apply for this course</a><a class="link" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")}).`)}">Ask on WhatsApp</a></div></div>`;
       const b = $(".name", r), h = $(".heart", r);
       b.onclick = () => b.setAttribute("aria-expanded", r.classList.toggle("on"));
       h.onclick = () => { saved.flip(c); h.setAttribute("aria-pressed", saved.has(c)); if (mine) draw(); };
