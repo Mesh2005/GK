@@ -27,10 +27,10 @@
     document.body.insertAdjacentHTML("beforeend", `<div class="girl" hidden><canvas aria-hidden="true"></canvas><i class="shade"></i><button class="girl-hit" aria-label="Student counsellor: press and she follows you" aria-pressed="false"></button><div class="girl-says"><span aria-live="polite"></span><button type="button" class="girl-chat">Chat</button></div><button type="button" class="girl-sound" aria-label="Voice on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="waves" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.500a8 8 0 0 1 0 11"/><path class="cut" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button class="girl-off" aria-label="Hide the student counsellor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="girl-back" aria-label="Bring back the counsellor" title="Bring back the counsellor" hidden><img src="assets/girl/face.webp" alt="" width="96" height="96"></button>`);
     const box = document.querySelector(".girl"), cv = box.querySelector("canvas"), hit = box.querySelector(".girl-hit"), says = box.querySelector(".girl-says"), words = says.querySelector("span"), ask = says.querySelector("button"), E = player(cv, D, big);
     if (!E) return box.remove();
-    let atHome = true, rest = 0, H, x, y, tx, ty, hiUntil = 0, last = 0, on = true, raf = 0, after = null, blink = 2, gaze = -.5, seen = -.5, half = false, talkTo = 0, speed = 0, ran = 0, restUntil = 0, lastRest = 0, px = -1, py = -1, ax = -1e4, ay = -1e4, movedAt = 0, along = false, holdUntil = 0, mood = null, kind = "", tips = 0, lastLook = 0, calmFor = 0;
+    let atHome = true, rest = 0, H, x, y, tx, ty, hiUntil = 0, last = 0, on = true, raf = 0, after = null, blink = 2, gaze = -.5, seen = -.5, half = false, talkTo = 0, speed = 0, ran = 0, restUntil = 0, lastRest = 0, px = -1, py = -1, ax = -1e4, ay = -1e4, movedAt = 0, along = false, holdUntil = 0, mood = null, kind = "", tips = 0, lastLook = 0, calmFor = 0, show = "", from0 = 0, leaveAt = 0, said = false;
     const can = n => !!D.frames[n], canWalk = can("walk_l_00") && can("walk_r_00"), ready = () => canWalk && E.has("walk_l") && E.has("walk_r"), waves = can("wave_00");
     let state = "idle", dir = "l", pos = 0, gone = 0, prev = null, fade = 0, now2 = [];
-    const size = () => { H = innerWidth <= 760 ? 92 : clamp(innerHeight * .19, 125, 185); const w = H * VIEW[0], d = Math.min(devicePixelRatio || 1, innerWidth <= 760 ? 1.5 : 2); box.style.width = `${w}px`; box.style.height = `${H * VIEW[1] / 1}px`; cv.width = w * d; cv.height = H * VIEW[1] * d; };
+    const size = () => { H = innerWidth <= 760 ? 64 : clamp(innerHeight * .127, 86, 124); const w = H * VIEW[0], d = Math.min(devicePixelRatio || 1, 2); box.style.width = `${w}px`; box.style.height = `${H * VIEW[1] / 1}px`; cv.width = w * d; cv.height = H * VIEW[1] * d; };
     /* H is one metre of her world on the screen: she is 1.65 of them tall. At rest she stands on the line of the first screen, or on the edge of the window */
     const sill = document.querySelector(".sill"), low = () => { const e = innerHeight - (innerWidth <= 760 ? 10 : 14), s = sill ? sill.getBoundingClientRect() : null; return s && s.top < e && s.bottom > innerHeight * .6 ? s.top + 5 : e; }, side = () => H * .42, home = () => innerWidth - side() - (innerWidth <= 760 ? 4 : 24);
     const set = size;
@@ -96,8 +96,11 @@
       return Object.entries(flow).map(([k, v]) => [k, v ** 4 / sum]);
     };
     /* the bubble over her head. With `button` it also offers the chat, and stays a little longer */
-    const talk = (say, button) => { words.textContent = say; says.classList.toggle("left", x > innerWidth - H * 1.9); says.classList.toggle("offers", !!button); says.classList.add("on"); clearTimeout(talk.t); talk.t = setTimeout(() => says.classList.remove("on"), (button ? 4200 : 1800) + say.length * 55); speak(say); wake(); };
-    const greet = (then, say = "Hii!") => { hiUntil = performance.now() + (say.length > 9 ? 1500 : 1700); talk(say); feel("happy", say.length > 9 ? 4200 : 3000); after = null; if (then) setTimeout(then, 1150); wake(); };
+    const talk = (say, button) => { words.textContent = say; says.classList.toggle("offers", !!button);
+      /* beside her where there is room, or else over her head */
+      const wide = H * VIEW[0], l = x - wide / 2, b = says.offsetWidth, over = show === "in" || l + wide * .64 + b > innerWidth - 8 && l + wide * .34 - b < 8;
+      says.classList.toggle("mid", over); says.classList.toggle("left", !over && l + wide * .64 + b > innerWidth - 8); says.style.setProperty("--to", over ? `${clamp(x, b / 2 + 8, innerWidth - b / 2 - 8) - x}px` : "0px"); says.classList.add("on"); clearTimeout(talk.t); talk.t = setTimeout(() => says.classList.remove("on"), (button ? 4200 : 1800) + say.length * 55); speak(say); wake(); };
+    const greet = (then, say = "Hii!", ms = say.length > 9 ? 1500 : 1700) => { hiUntil = performance.now() + ms; talk(say); feel("happy", say.length > 9 ? 4200 : 3000); after = null; if (then) setTimeout(then, 1150); wake(); };
     const chat = () => { const a = document.querySelector("#agent"); if (a && a.hidden) document.querySelector(".wa")?.click(); };
 
     /* ---- what she does: idle, start (turning into the walk), walk, stop (turning back), up, wave, down */
@@ -116,7 +119,7 @@
       else if (state === "start") { pos += dt * 24; if (pos >= N) { enter("walk"); fade = .6; gone = 0; } }
       else if (state === "walk" || state === "run") {
         /* near things she walks to, far ones she runs to. The steps keep their place in the round when one turns into the other */
-        const runs = E.has("run_l") && E.has("run_r") && (dir === "r" || dir === "l") && !tired(), way = far / H, fast = runs && (state === "run" ? way > 1.1 : way > 2.2), next = !going ? "stop" : fast ? "run" : "walk";
+        const runs = E.has("run_l") && E.has("run_r") && (dir === "r" || dir === "l") && !tired(), way = far / H, fast = show === "in" ? E.has("run_r") && dir === "r" && way > 1 && (x - from0) / H > (phone ? .9 : 1.7) : show !== "out" && runs && (state === "run" ? way > 1.1 : way > 2.2), next = !going ? "stop" : fast ? "run" : "walk";
         if (!going) enter("stop");
         else if (next !== state || need !== dir) { const a = cycle(state, dir), b = cycle(next, need); gone = gone / a.travel[a.n] % 1 * b.travel[b.n]; prev = now2; fade = 1; state = next; dir = need; }
       }
@@ -176,7 +179,7 @@
     /* she never stands in the way: over text, pictures and buttons she turns faint and lets presses through */
     const solid = el => el && el.closest("a, button, input, select, textarea, label, summary, h1, h2, h3, p, li, img, canvas:not(.ribbon), video, dialog, .panel, .agent, .field, form");
     const under = (a, b) => document.elementsFromPoint(a, b).find(e => !e.closest(".girl, .halo, .tassel"));
-    const clear = () => { if (box.hidden) return; if (atHome && !document.hidden) { tx = home(); ty = low(); if (Math.abs(ty - y) > 60) y = ty; } let k = 0; for (const [a, b] of [[0, .2], [0, .8], [0, 1.35], [-.18, .5], [.18, .5], [-.16, 1.1], [.16, 1.1]]) if (solid(under(x + a * H, y - b * H))) k++; box.classList.toggle("faint", k > 0);
+    const clear = () => { if (box.hidden) return; if (show === "in") { ty = low(); if (Math.abs(ty - y) > 60) y = ty; return; } if (atHome && !document.hidden) { tx = home(); ty = low(); if (Math.abs(ty - y) > 60) y = ty; } let k = 0; for (const [a, b] of [[0, .2], [0, .8], [0, 1.35], [-.18, .5], [.18, .5], [-.16, 1.1], [.16, 1.1]]) if (solid(under(x + a * H, y - b * H))) k++; box.classList.toggle("faint", k > 0);
       /* after a while, or sooner when she is over something, she walks back to her place */
       if (atHome || Math.hypot(tx - x, ty - y) > 3 || agent && !agent.hidden || performance.now() < hiUntil) rest = 0; else if (along) { if (k > 1 && ++rest > 6 && !phone) { rest = 0; ax = -1e4; near(); } } else if ((rest += k > 2 ? 4 : 1) > 40) { go(home(), low()); atHome = true; } };
     setInterval(clear, 350);
@@ -234,23 +237,42 @@
     const come = () => { if (tired()) return void talk("Just a second, please!", true); mode(true); hiUntil = 0; holdUntil = performance.now() + 1100; feel("happy", 1800); after = null; rest = 0; talk(pick(COMING), true); };
     const stay = () => { if (tired()) return void talk("Just a second, please!", true); mode(false); holdUntil = performance.now() + 1000; feel("happy", 1500); talk(pick(WAIT), true); if (ready()) { go(home(), low()); atHome = true; } };
     ask.onclick = () => { says.classList.remove("on"); chat(); };
-    const back = document.querySelector(".girl-back"), hide = () => { quiet(); box.hidden = true; back.hidden = false; on = false; };
+    const back = document.querySelector(".girl-back"), hide = () => { settle(); quiet(); box.hidden = true; back.hidden = false; on = false; };
     box.querySelector(".girl-off").onclick = () => { hide(); put("tpk-girl", "off"); };
     back.onclick = () => { back.hidden = true; box.hidden = false; on = true; put("tpk-girl", "met"); atHome = false; y = ty = low(); x = innerWidth + H * .5; tx = home(); last = performance.now(); after = () => { atHome = true; greet(); }; wake(); };
     addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; gaze = clamp((e.clientX - x) / innerWidth * 1.8, -1, 1); px = e.clientX; py = e.clientY; movedAt = performance.now(); }, { passive: true });
-    addEventListener("resize", () => { mode(false); const r = innerWidth ? x / innerWidth : 1; set(); atHome = true; x = tx = home(); y = ty = low(); });
+    addEventListener("resize", () => { mode(false); if (show) { settle(); after = null; } const r = innerWidth ? x / innerWidth : 1; set(); atHome = true; x = tx = home(); y = ty = low(); });
     /* when the chat is open she stands beside it */
-    if (agent) new MutationObserver(() => { mode(false); if (!ready()) return void box.classList.toggle("away", !agent.hidden); if (agent.hidden) { quiet(); go(home(), low()); atHome = true; } else if (innerWidth <= 760) { box.classList.add("away"); return; } else go(agent.offsetLeft - H * .5, low()); box.classList.remove("away"); }).observe(agent, { attributes: true, attributeFilter: ["hidden"] });
+    if (agent) new MutationObserver(() => { mode(false); settle(); if (!ready()) return void box.classList.toggle("away", !agent.hidden); if (agent.hidden) { quiet(); go(home(), low()); atHome = true; } else if (innerWidth <= 760) { box.classList.add("away"); return; } else go(agent.offsetLeft - H * .5, low()); box.classList.remove("away"); }).observe(agent, { attributes: true, attributeFilter: ["hidden"] });
     document.addEventListener("visibilitychange", () => { last = performance.now(); wake(); });
-    /* on every opening and refresh she walks in and welcomes the visitor. On the next pages she is simply there */
+    /* on every opening and refresh she walks in from the left, runs, stops in the middle, waves and says hello. Then she walks on to her place at the
+       right. Presses go through her all the time. When the visitor scrolls or presses something she runs to her place at once. On the next pages she is simply there */
+    const settle = () => { clearTimeout(leaveAt); show = ""; box.classList.remove("show"); };
+    const invite = () => setTimeout(() => { if (!along && !show && !box.hidden && agent?.hidden !== false && state === "idle") talk(phone ? "Tap me and I'll come with you." : "Click me and I'll follow you."); }, said ? 500 : 5600);
+    const leave = rush => {
+      if (show !== "in") { if (rush && show === "out") show = "rush"; return; }
+      clearTimeout(leaveAt); show = rush ? "rush" : "out"; if (rush) { hiUntil = 0; mood = null; quiet(); says.classList.remove("on"); }
+      go(home(), low()); atHome = true; after = () => { settle(); invite(); if (!said) { greet(null, HELLO); said = true; } };
+    };
+    const enterShow = () => {
+      show = "in"; box.classList.add("show"); atHome = false; from0 = x = -H * .6; tx = innerWidth / 2; const y0 = scrollY;
+      after = () => { said = true; greet(null, HELLO, 2500); leaveAt = setTimeout(leave, 4300); };
+      const go1 = () => leave(true), scrolled = () => { if (Math.abs(scrollY - y0) > 40) leave(true); };
+      ["wheel", "touchmove"].forEach(n => addEventListener(n, go1, { passive: true })); addEventListener("scroll", scrolled, { passive: true });
+      addEventListener("keydown", e => { if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) leave(true); });
+      addEventListener("pointerdown", e => {
+        /* a press on herself, with nothing to press behind her, means: come along */
+        if (show && Math.abs(e.clientX - x) < H * .35 && e.clientY < y && e.clientY > y - H * 1.75 && !solid(under(e.clientX, e.clientY)) && state === "idle") { settle(); said = true; atHome = false; come(); } else leave(true);
+      }, true);
+    };
     const fresh = root.classList.contains("loaded");
     const HELLO = "Hello! Welcome to TPK Academy!";
     const sheets = [...new Set(Object.values(D.frames).map(f => f[0]))], first = ["idle", "wave"], later = sheets.filter(n => !first.includes(n) && n !== "walk_l" && n !== "walk_r");
     /* standing and waving first. The walk may take a little longer on a slow line, then she is simply there */
-    Promise.all(first.map(E.load)).then(() => Promise.race([Promise.all(["walk_l", "walk_r"].map(E.load)), new Promise(ok => setTimeout(ok, 2500))])).then(() => new Promise(ok => { const wait = () => document.querySelector(".loader") ? setTimeout(wait, 60) : ok(); wait(); })).then(() => {
+    Promise.all(first.map(E.load)).then(() => Promise.race([Promise.all(["walk_r", "walk_l", ...(fresh && !calm ? ["run_r"] : [])].map(E.load)), new Promise(ok => setTimeout(ok, 3500))])).then(() => new Promise(ok => { const wait = () => document.querySelector(".loader") ? setTimeout(wait, 60) : ok(); wait(); })).then(() => {
       set(); y = ty = low(); tx = home();
       if (get("tpk-girl") === "off") hide(); else box.hidden = false;
-      if (!fresh || calm) x = tx; else { x = innerWidth + H * .5; after = () => { greet(null, HELLO); setTimeout(() => { if (!along && !box.hidden && agent?.hidden !== false) talk(phone ? "Tap me and I'll come with you." : "Click me and I'll follow you."); }, 5600); }; if (!ready()) { x = tx; box.classList.add("pops"); } }
+      if (!fresh || calm || box.hidden) x = tx; else if (ready()) enterShow(); else { x = tx; box.classList.add("pops"); after = () => { greet(null, HELLO); invite(); }; }
       last = performance.now(); wake(); window.girl = { go, greet, come, stay, talk, feel, say: text => { feel("happy", 1500); speak(text); }, tire: () => { ran = 99; lastRest = -1e9; }, line: () => line, box, at: () => [x, y, H], state: () => state };
       setTimeout(async () => { for (const n of ["face", "run_l", "run_r", ...later]) if (sheets.includes(n)) await E.load(n).catch(() => {}); }, calm ? 4000 : 600);
     }, () => box.remove());

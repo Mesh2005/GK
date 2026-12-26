@@ -642,3 +642,10 @@ html:not(.calm) .grand .sway { animation: sway-soft 8s ease-in-out infinite; } @
 @media (max-width: 760px) { .inside .count-row { font-size: 1rem; grid-template-columns: 8.2rem 1fr; padding: .55rem .9rem; } .inside .roll { font-size: 1.6rem; } }
 
 .dark .first { text-shadow: 0 0 1.6rem rgb(5 26 20 / .75); }
+
+/* the smaller counsellor: her bubble over her head, more room for a finger, and nothing in the way during her entrance */
+.girl-says.mid { left: 50%; right: auto; top: auto; bottom: 95%; translate: calc(-50% + var(--to, 0px)) 0; border-radius: 1.3rem; transform-origin: calc(50% - var(--to, 0px)) 100%; text-align: center; } .girl-says.mid::after { content: ""; position: absolute; left: calc(50% - var(--to, 0px)); top: 100%; margin: -1px 0 0 -.5rem; border: .5rem solid transparent; border-top-color: #fff; border-bottom: 0; }
+.girl-hit { left: 27%; right: 27%; } .girl.show, .girl.show * { pointer-events: none !important; } .girl-off { right: auto; left: 4%; bottom: calc(4% + 2.2rem); }
+@media (hover: none) { .girl .girl-off { display: none; } .girl .girl-sound:not(.in-chat) { left: -18%; } .girl-hit { left: 20%; right: 20%; } }
+.girl.show .girl-sound { opacity: 0 !important; }
+@media (max-width: 760px) { .girl-says { max-width: 13rem; } }
