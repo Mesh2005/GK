@@ -67,7 +67,12 @@ const drawLogo = (how = SITE.logo, still = false) => {
     ${LT.map((d, i) => `<g class="lt" style="--i:${i}"><g class="shine" fill="none" stroke="#2f6bff">${[26, 16, 8].map(w => `<path d="${d}" stroke-width="${w}" stroke-opacity=".09"/>`).join("")}</g><g class="body" clip-path="url(#${id}c${i})"><rect x="-10" y="-10" width="780" height="250" fill="url(#${id}b)"/><path class="w1" d="${wave(120, 74, 70)}"/><path class="w2" d="${wave(60, 60, 46)}"/><path class="w3" d="${wave(170, 66, 40)}"/><path class="w4" d="${wave(104, 80, 9)}"/><path class="glare" d="M0-10h120L-40 240h-120Z"/><path class="sweep" d="M-160-10h170L-150 240h-170Z"/></g><path class="rim" d="${d}" fill="none" stroke="url(#${id}s)" stroke-width="5"/></g>`).join("")}` : `<path class="ink" d="${all}"/>`}
     ${how !== "glass" ? `<g class="pen">${TPK.map((d, i) => `<path style="--i:${i}" pathLength="1" d="${d}"/>`).join("")}</g>` : ""}<path class="nm" d="${NAME}"/><path class="ln" d="${LINE}"/></svg>`;
 };
-const LOGO = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home">${drawLogo(SITE.logo, document.documentElement.classList.contains("loading"))}</a>`;
+/* `3d`: TPK as a solid object, a stack of thin sharp slices. The name under it stays flat in front, so that its small letters are easy to read */
+const solidLogo = still => {
+  const box = 'viewBox="-10 -10 780 356" aria-hidden="true"', all = TPK.join(""), n = 12;
+  return `<span class="turn"><span class="sway"><span class="obj${still ? " still" : ""}">${Array.from({ length: n }, (_, i) => `<svg ${box} class="slice${i === n - 2 ? " lip" : ""}" style="--z:${i - n / 2}"><path d="${all}"/></svg>`).join("")}<svg ${box} class="tpk draw fore${still ? " still" : ""}" style="--z:${n / 2}"><defs><linearGradient id="tpk3d" x2="1" y2="1"><stop class="t1"/><stop offset=".5" class="t2"/><stop offset="1" class="t3"/></linearGradient><clipPath id="tpk3c"><path d="${all}"/></clipPath></defs><path class="face" fill="url(#tpk3d)" d="${all}"/><g clip-path="url(#tpk3c)"><path class="sweep" d="M-160-10h170L-150 240h-170Z"/></g><g class="pen">${TPK.map((d, i) => `<path style="--i:${i}" pathLength="1" d="${d}"/>`).join("")}</g></svg></span><svg ${box} class="tpk draw words${still ? " still" : ""}"><path class="nm" d="${NAME}"/><path class="ln" d="${LINE}"/></svg></span></span>`;
+};
+const LOGO = `<a class="logo${SITE.logo === "3d" ? " three" : ""}" href="index.html" aria-label="The Pacific Kalvin Academy, home">${(SITE.logo === "3d" ? solidLogo : still => drawLogo(SITE.logo, still))(document.documentElement.classList.contains("loading"))}</a>`;
 $("#header").innerHTML = `${LOGO}
   <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button>
     <button class="btn go-chat">Chat with Agent</button><button class="menu-btn" aria-expanded="false" aria-label="Open the menu"><b>Menu</b><i></i></button></div>
@@ -1320,6 +1325,16 @@ if ($("#more-team")) {
 /* once the page has moved, the logo at the top folds down to TPK. On phones it steps aside while the visitor reads on */
 {
   const logo = $("#header .logo"); let last = scrollY;
+  /* the 3D logo turns a little towards the pointer, and all the way round when the pointer or the keyboard reaches it */
+  const turn = $(".turn", logo), solid = $(".obj", logo);
+  if (turn && !calm) {
+    let gx = 0, gy = 0, x = 0, y = 0, run = 0, spinning = false;
+    const live = () => { x += (gx - x) * .09; y += (gy - y) * .09; turn.style.transform = `rotateY(${(x * 34).toFixed(1)}deg) rotateX(${(-y * 20).toFixed(1)}deg)`; run = Math.abs(gx - x) + Math.abs(gy - y) > .003 ? requestAnimationFrame(live) : 0; };
+    if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", e => { gx = e.clientX / innerWidth - .5; gy = e.clientY / innerHeight - .5; run ||= requestAnimationFrame(live); }, { passive: true });
+    const spin = () => { if (spinning) return; spinning = true; solid.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.15,1)" }).finished.finally(() => { spinning = false; }); };
+    logo.addEventListener("pointerenter", spin); logo.addEventListener("focus", spin);
+    if ($(".loader")) { const wait = setInterval(() => { if (!$(".loader") || document.documentElement.classList.contains("lifting")) { clearInterval(wait); setTimeout(spin, 250); } }, 60); }
+  }
   const fold = () => { const y = scrollY; logo.classList.toggle("small", y > 90); logo.classList.toggle("aside", innerWidth <= 760 && y > 90 && y > last); if (Math.abs(y - last) > 6 || y < 90) last = y; };
   addEventListener("scroll", fold, { passive: true }); fold();
 }
