@@ -42,7 +42,8 @@
     const chat = () => { const a = document.querySelector("#agent"); if (a && a.hidden) document.querySelector(".wa")?.click(); };
 
     /* ---- what she does: idle, start (turning into the walk), walk, stop (turning back), up, wave, down */
-    const enter = s => { prev = now2; fade = 1; state = s; pos = 0; };
+    /* every move ends with her face to the front, and from there she looks at the mouse again */
+    const enter = s => { prev = now2; fade = 1; state = s; pos = 0; if (s === "idle") seen = 0; };
     const N = D.start, tick = now => {
       raf = 0; if (!on || document.hidden) return;
       if ((phone || state === "idle") && (half = !half)) { raf = requestAnimationFrame(tick); return; }

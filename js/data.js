@@ -7,7 +7,7 @@ const SITE = {
   /* true: the site opens in dark mode. false: it opens in white. The sun and moon button switches it for each visitor */
   startsDark: true,
   /* how the logo at the top appears: "draw" (a line of light draws it), "glass" (clear glass with the wave inside) or "both" */
-  logo: "draw",
+  logo: "both",
   /* Address that receives application forms. Empty: the form is a preview and sends nothing.
      Add it at hosting, once the academy's email and document storage are connected. */
   applyUrl: "",

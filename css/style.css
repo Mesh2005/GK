@@ -597,3 +597,11 @@ footer { position: relative; padding: clamp(2rem, 3.4vw, 3.2rem) var(--right) 0 
 /* on upright phones and tablets the light runs below the words, not through them */
 .hero .lead, .hero .fact { text-shadow: 0 0 .5rem var(--paper), 0 0 1rem var(--paper), 0 0 1.6rem var(--paper); }
 @media (max-width: 1100px) and (orientation: portrait) { .open { overflow: clip; } .open .ribbon { translate: 0 21%; mask: linear-gradient(transparent, #000 40%); } }
+
+/* the logo at the top: glass letters that a line of light draws, a wave that keeps moving in them, and a jump under the pointer */
+.r1 { stop-color: #1747d1; } .r2 { stop-color: #0d6a4c; stop-opacity: .75; } .r3 { stop-color: #17a673; } :is(.dark, .art, .loader) .r1 { stop-color: #fff; } :is(.dark, .art, .loader) .r2 { stop-color: #bcd4ff; stop-opacity: .85; } :is(.dark, .art, .loader) .r3 { stop-color: #9fe8c9; }
+.sweep { fill: #fff; opacity: .85; transform: translateX(-60px); } .lt { transition: transform .3s var(--ease); }
+header > .logo { --w: 8.4rem; } header > .logo :is(.nm, .ln) { stroke: currentColor; stroke-width: 0; } header > .logo .nm { stroke: #1747d1; stroke-width: 1.6; } .dark header > .logo .nm { stroke: #fff; } .dark header > .logo .ln { stroke: #9fe8c9; } header > .logo .ln { stroke-width: 1.6; }
+@media (max-width: 760px) { header > .logo { --w: 7.6rem; } }
+@media (hover: hover) { html:not(.calm) .logo:hover .lt { animation: hop .75s calc(var(--i) * .11s) var(--ease); } html:not(.calm) .logo:hover .sweep { animation: sweep .95s .08s cubic-bezier(.4, 0, .3, 1); } html:not(.calm) .logo:hover .shine path { stroke-opacity: .22; } .logo:hover .w1 { opacity: 1; } .shine path { transition: stroke-opacity .4s; } }
+@keyframes hop { 0%, 100% { transform: none; } 35% { transform: translateY(-34px); } 65% { transform: translateY(6px); } } @keyframes sweep { to { transform: translateX(1080px); } }

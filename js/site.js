@@ -61,10 +61,10 @@ const TPK = ["M26.500 1.500H401V49.700L194 48.600V223.500H129.500V48.600H26.500Z
 let logos = 0;
 const drawLogo = (how = SITE.logo, still = false) => {
   const id = `tpk${++logos}`, glass = how !== "draw", all = TPK.join(""), wave = (y, h, d) => `M-760 ${y}${Array.from({ length: 4 }, (_, i) => `q95 ${i % 2 ? h : -h} 190 0t190 0`).join("")}V${y + d}${Array.from({ length: 4 }, (_, i) => `q-95 ${i % 2 ? h : -h} -190 0t-190 0`).join("")}Z`;
-  return `<svg class="tpk ${how}${still ? " still" : ""}" viewBox="-10 -10 780 356" aria-hidden="true">${glass ? `<defs><clipPath id="${id}c"><path d="${all}"/></clipPath><linearGradient id="${id}b" x2="0" y2="1"><stop class="g1"/><stop offset="1" class="g2"/></linearGradient><linearGradient id="${id}s" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#9fe8c9"/></linearGradient></defs>
-    <g class="shine" fill="none" stroke="#2f6bff">${[26, 16, 8].map(w => `<path d="${all}" stroke-width="${w}" stroke-opacity=".09"/>`).join("")}</g>
-    <g class="body" clip-path="url(#${id}c)"><rect x="-10" y="-10" width="780" height="250" fill="url(#${id}b)"/><path class="w1" d="${wave(120, 74, 70)}"/><path class="w2" d="${wave(60, 60, 46)}"/><path class="w3" d="${wave(170, 66, 40)}"/><path class="w4" d="${wave(104, 80, 9)}"/><path class="glare" d="M0-10h120L-40 240h-120Z"/></g>
-    <path class="rim" d="${all}" fill="none" stroke="url(#${id}s)" stroke-width="4"/>` : `<path class="ink" d="${all}"/>`}
+  /* T, P and K are three glass letters with their own piece of the moving wave, so that each of them can lift */
+  const LT = [TPK[0], TPK[1] + TPK[2], TPK[3]];
+  return `<svg class="tpk ${how}${still ? " still" : ""}" viewBox="-10 -10 780 356" aria-hidden="true">${glass ? `<defs>${LT.map((d, i) => `<clipPath id="${id}c${i}"><path d="${d}"/></clipPath>`).join("")}<linearGradient id="${id}b" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="224"><stop class="g1"/><stop offset="1" class="g2"/></linearGradient><linearGradient id="${id}s" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="730" y2="224"><stop class="r1"/><stop offset=".5" class="r2"/><stop offset="1" class="r3"/></linearGradient></defs>
+    ${LT.map((d, i) => `<g class="lt" style="--i:${i}"><g class="shine" fill="none" stroke="#2f6bff">${[26, 16, 8].map(w => `<path d="${d}" stroke-width="${w}" stroke-opacity=".09"/>`).join("")}</g><g class="body" clip-path="url(#${id}c${i})"><rect x="-10" y="-10" width="780" height="250" fill="url(#${id}b)"/><path class="w1" d="${wave(120, 74, 70)}"/><path class="w2" d="${wave(60, 60, 46)}"/><path class="w3" d="${wave(170, 66, 40)}"/><path class="w4" d="${wave(104, 80, 9)}"/><path class="glare" d="M0-10h120L-40 240h-120Z"/><path class="sweep" d="M-160-10h170L-150 240h-170Z"/></g><path class="rim" d="${d}" fill="none" stroke="url(#${id}s)" stroke-width="5"/></g>`).join("")}` : `<path class="ink" d="${all}"/>`}
     ${how !== "glass" ? `<g class="pen">${TPK.map((d, i) => `<path style="--i:${i}" pathLength="1" d="${d}"/>`).join("")}</g>` : ""}<path class="nm" d="${NAME}"/><path class="ln" d="${LINE}"/></svg>`;
 };
 const LOGO = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home">${drawLogo(SITE.logo, document.documentElement.classList.contains("loading"))}</a>`;
@@ -83,7 +83,7 @@ if (document.documentElement.classList.contains("loading")) {
   const root = document.documentElement, t0 = performance.now(), x = document.createElement("div");
   try { sessionStorage.setItem("tpk-seen", 1); } catch {}
   x.className = "loader"; x.setAttribute("role", "status"); x.setAttribute("aria-label", "Loading");
-  x.innerHTML = ["blue", "green"].map(c => `<div class="${c}"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>${c === "green" ? `${drawLogo("draw")}<b aria-hidden="true">0%</b>` : ""}</div>`).join("");
+  x.innerHTML = ["blue", "green"].map(c => `<div class="${c}"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>${c === "green" ? `${drawLogo("both")}<b aria-hidden="true">0%</b>` : ""}</div>`).join("");
   document.body.append(x); root.classList.replace("loading", "loaded");
   const num = $("b", x), parts = [document.fonts.ready, new Promise(ok => document.readyState === "complete" ? ok() : addEventListener("load", ok))];
   let done = 0, shown = 0, over = false;
@@ -1261,10 +1261,10 @@ if (document.documentElement.classList.contains("look")) {
 /* The mouse. The black cap with its swinging tassel is drawn here and the browser's own pointer is hidden while it shows. A round light
    follows, which grows over buttons and says "View" over cards */
 if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.documentElement.classList.contains("look")) {
-  document.body.insertAdjacentHTML("beforeend", `<div class="halo" aria-hidden="true"><i></i><b></b></div><div class="cap" aria-hidden="true"><img src="assets/img/cap.svg" alt="" width="40" height="40"><img src="assets/img/cap-link.svg" alt="" width="46" height="46"></div><svg class="tassel" viewBox="-6 -2 12 22" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M0 0v7"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z"/></g><path d="M0 0v7" stroke="#000" stroke-width="1.300" stroke-linecap="round"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z" fill="#000"/><path d="M-1.700 8.700h3.400" stroke="#fff" stroke-width=".7"/></svg>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="halo" aria-hidden="true"><i></i><b></b></div><div class="cap" aria-hidden="true"><img src="assets/img/cap.svg" alt="" width="40" height="40"><img src="assets/img/cap-link.svg" alt="" width="46" height="46"></div><svg class="tassel" viewBox="-6 -2 12 22" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M0 0v3.500"/><path d="M-1 3.200h2l1 6q-2 .8-4 0Z"/></g><path d="M0 0v3.500" stroke="#000" stroke-width="1.200" stroke-linecap="round"/><path d="M-1 3.200h2l1 6q-2 .8-4 0Z" fill="#000"/><path d="M-1.150 4.700h2.300" stroke="#fff" stroke-width=".6"/></svg>`);
   const halo = $(".halo"), glow = $("i", halo), word = $("b", halo), tas = $(".tassel"), cap = $(".cap");
   let x = -200, y = -200, hx = x, hy = y, size = 30, goal = 30, off = 0, offTo = 0, a = 0, v = 0, pace = 0, last = 0, run = 0, mode = "", down = false, over = null, stale = false, seen = false;
-  const HANG = { rest: [32.57, 22.81, 1], press: [37.12, 25.90, 1.15] };
+  const HANG = { rest: [25.14, 17.01, 1], press: [29.62, 20.06, 1.12] };
   const read = el => {
     over = el; let m = "", text = "";
     if (!el || !el.closest) m = "none";
