@@ -282,6 +282,14 @@ $("#footer").innerHTML = `<div class="foot">${LOGO}
     if (says("staff", "team", "lecturers?", "ceo", "director", "founder", "counsell?ors?")) return { say: "You can meet the team on the Staff page.", links: [link("Staff", "staff.html")] };
     if (says("agent", "human", "person", "someone", "real")) return { say: `These answers are automatic. ${human}` };
 
+    /* countries without a page of their own. "UK" alone may also mean a UK diploma, so that is asked about further down */
+    const ask4 = c => ({ say: `A counsellor can go through your options in ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name}. ${human}`, links: [link("See all countries", "study-abroad.html#board")] });
+    const other = LANDS.find(c => !c.page && says(c.name.toLowerCase()));
+    if (other) return ask4(other);
+    /* a subject area with no course on this site yet, such as law */
+    const bare = AREAS.find(x => x.also && says(x.also) && !COURSES.some(c => x.match.test(c.name)));
+    if (bare) return { say: `${bare.name} is one of our subject areas. ${human}`, links: [link("See all subject areas", "courses.html#subjects")] };
+
     /* courses: what is left of the message once the small words, the country and the university are out */
     const skip = new Set([...NOT, ...(land ? [land.name.toLowerCase(), "america", "american", "united", "states", "uae", "emirates"] : []), ...(uni ? `${uni.name} ${uni.short}`.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/) : [])]);
     const keys = t.trim().split(" ").filter(w => w && (w === "it" || !skip.has(w))).map(w => SAME[w] || w);
@@ -295,6 +303,10 @@ $("#footer").innerHTML = `<div class="foot">${LOGO}
       const more = land ? link(`Study in ${land.name}`, land.page) : link("Search all courses", "courses.html");
       return { say: `I found ${hits.length} ${hits.length === 1 ? "course" : "courses"}${uni ? ` at ${uni.name}` : land ? ` in ${land.name}` : ""}.${hits.length > few.length ? " Here are some of them." : ""}`, links: [...few.map(c => ({ ...link(c.name, `courses.html?find=${encodeURIComponent(c.name)}`), small: from(c) })), ...(hits.length > few.length ? [more] : [])] };
     }
+    const near = LANDS.find(c => c.also && says(c.also));
+    if (near) return ask4(near);
+    const field = !land && !uni && AREAS.find(a => a.also && says(a.also));
+    if (field) return { say: `${field.name} is one of our subject areas. ${human}`, links: [link("See all subject areas", "courses.html#subjects")] };
     if (uni) return { say: uni.about, links: [link(`See its ${pool.length} courses`, "study-in-india.html")] };
     if (land) {
       const n = pool.length, unis = [...new Set(pool.map(c => c.university).filter(Boolean))];
@@ -302,7 +314,7 @@ $("#footer").innerHTML = `<div class="foot">${LOGO}
       return n ? { say: `We have ${n} courses for ${land.name}${unis.length > 1 ? ` at ${unis.length} universities: ${BOOKS.filter(b => b.place === land.name).map(b => b.short).join(", ")}` : ""}.`, links: [link(`See ${land.name}`, land.page)] }
         : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
     }
-    if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can study with ${COUNTRIES.map(c => c.name).join(", ").replace(/, (\w+)$/, " or $1")}.`, links: COUNTRIES.map(c => link(c.name, c.page)) };
+    if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#board")] };
     if (says("work", "working", "job", "online", "part time", "distance")) return { say: QUESTIONS[0].a, links: [link("TPK Physical Academy", "tpk-academy.html")] };
     if (says("hi", "hello", "hey", "ayubowan", "vanakkam", "good morning", "good evening", "good afternoon")) return { say: "Hello! Type a subject, a country or a question, such as nursing, Dubai or scholarships." };
     if (says("thanks", "thank", "thank you", "ok", "okay", "bye")) return { say: "You're welcome. Ask me anything else about our courses." };
@@ -433,7 +445,76 @@ if ($("#stairs")) {
 }
 
 /* Countries: names beside the globe on the home page, cards on the country pages */
-if ($("#lands")) $("#lands").innerHTML = COUNTRIES.map(c => `<a href="${c.page}">${photo(c.image, "6rem")}<span><b>${c.name}</b><small>${c.note}</small></span></a>`).join("");
+const landLink = c => c.page ? `href="${c.page}"` : `target="_blank" rel="noopener" href="${waLink(`Hello, I would like to study in ${c.name}. What are my options?`)}"`;
+if ($("#lands")) $("#lands").innerHTML = LANDS.map(c => `<a ${landLink(c)}>${c.name}</a>`).join(" ");
+
+/* The departure board on the Study Abroad page: the letters flap round until each country is there, and again when a row is pointed at */
+if ($("#board")) {
+  const board = $("#board"), AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  board.innerHTML = LANDS.map(c => `<a ${landLink(c)} aria-label="${c.name}">${[...c.name.toUpperCase()].map(x => `<i aria-hidden="true">${x === " " ? "&nbsp;" : x}</i>`).join("")}${'<i class="blank"></i>'.repeat(28 - c.name.length)}</a>`).join("");
+  const rows = $$("a", board).map((el, n) => ({ el, cells: $$("i:not(.blank)", el), word: [...LANDS[n].name.toUpperCase()].map(x => x === " " ? "\u00a0" : x), at: Infinity }));
+  let clock = 0;
+  const tick = () => {
+    let busy = false;
+    rows.forEach(r => {
+      if (r.at === Infinity) return;
+      const f = r.at++;
+      if (f < 0) { busy = true; return; }
+      r.cells.forEach((c, i) => { const stop = 5 + i * .7; if (f <= stop + 1) { const t = f >= stop ? r.word[i] : AZ[Math.random() * 26 | 0]; if (c.textContent !== t) c.textContent = t; } });
+      if (f > 7 + r.cells.length * .7) r.at = Infinity; else busy = true;
+    });
+    if (!busy) { clearInterval(clock); clock = 0; }
+  };
+  const flap = (r, wait = 0) => { if (r.at !== Infinity) return; r.at = -wait; clock ||= setInterval(tick, 55); };
+  if (!calm) {
+    rows.forEach(r => { r.cells.forEach(c => { c.textContent = "\u00a0"; }); r.el.onpointerenter = e => { if (e.pointerType === "mouse") flap(r); }; });
+    let queue = 0, last = 0;
+    const io = new IntersectionObserver(all => {
+      if (performance.now() - last > 300) queue = 0;
+      last = performance.now();
+      all.filter(e => e.isIntersecting).forEach(e => { io.unobserve(e.target); flap(rows.find(r => r.el === e.target), queue++ * 2); });
+    });
+    rows.forEach(r => io.observe(r.el));
+    addEventListener("beforeprint", () => rows.forEach(r => { r.at = Infinity; r.cells.forEach((c, i) => { c.textContent = r.word[i]; }); }));
+  }
+}
+
+/* The totals: every digit is a strip of numbers that rolls to its place */
+$$(".totals").forEach(box => {
+  box.insertAdjacentHTML("beforeend", TOTALS.map(t => {
+    let k = 0;
+    return `<div class="count-row"><p class="roll" role="img" aria-label="${t.number}">${[...t.number].map(x => /\d/.test(x) ? `<span class="wheel" aria-hidden="true"><span style="--to:${10 + +x};--k:${k++}">${"01234567890123456789".split("").map(d => `<i>${d}</i>`).join("")}</span></span>` : `<span aria-hidden="true">${x}</span>`).join("")}</p><p class="what"><b>${t.what}</b>${t.note ? `<small>${t.note}</small>` : ""}</p></div>`;
+  }).join(""));
+  if (calm) return;
+  $$(".count-row", box).forEach(row => {
+    row.classList.add("zero");
+    const io = new IntersectionObserver(all => { if (all.some(e => e.isIntersecting)) { io.disconnect(); row.classList.remove("zero"); } }, { threshold: .35 });
+    io.observe(row);
+  });
+});
+
+/* Subject areas on the Courses page: a line turns over to show what is in it, and then shows its courses in the list below */
+if ($("#areas")) {
+  const box = $("#areas");
+  box.innerHTML = AREAS.map((a, i) => {
+    const n = COURSES.filter(c => a.match.test(c.name)).length;
+    return `<li style="--i:${i}"><div class="bar4"><button class="front" aria-expanded="false">${a.name}</button><div class="under" inert><span>${a.inside || a.name}</span>${n ? `<button class="go" data-i="${i}">See ${n} ${n === 1 ? "course" : "courses"}</button>` : `<a class="go" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to study ${a.name}. What are my options?`)}">Ask a counsellor</a>`}</div></div></li>`;
+  }).join("");
+  const lines = $$("li", box);
+  const turn = (li, on) => { li.classList.toggle("over", on); $(".front", li).setAttribute("aria-expanded", on); $(".under", li).inert = !on; };
+  const only = li => lines.forEach(x => turn(x, x === li));
+  lines.forEach(li => {
+    li.onpointerenter = e => { if (e.pointerType === "mouse") only(li); };
+    li.onpointerleave = e => { if (e.pointerType === "mouse") turn(li, false); };
+    $(".front", li).onclick = e => { only(li); if (!e.detail) $(".go", li).focus({ preventScroll: true }); };
+  });
+  box.onclick = e => { const b = e.target.closest("button.go"); if (b) dispatchEvent(new CustomEvent("tpk-area", { detail: AREAS[b.dataset.i] })); };
+  if (!calm) {
+    box.classList.add("wait-turn");
+    const io = new IntersectionObserver(all => all.filter(e => e.isIntersecting).forEach(e => { io.unobserve(e.target); e.target.classList.add("in"); }), { rootMargin: "0px 0px -8% 0px" });
+    lines.forEach(x => io.observe(x));
+  }
+}
 if ($("#others")) $("#others").innerHTML = COUNTRIES.filter(c => c.page !== page).map(c => `<a class="card flip" href="${c.page}">${photo(c.image, "(max-width:900px) 100vw, 45vw")}<span><b>${c.title || `Study in ${c.name}`}</b><small>${c.note}</small></span></a>`).join("");
 
 /* The globe. Routes leave Sri Lanka; the globe turns to one country after another, or to the one you point at */
@@ -443,7 +524,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
   const mix = (a, b, t) => { const w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), s = Math.sin(w), p = Math.sin((1 - t) * w) / s, q = Math.sin(t * w) / s; return a.map((v, i) => v * p + b[i] * q); };
   const small = innerWidth <= 900, dots = [];
   for (let i = 0; i < LAND.length; i += small ? 4 : 2) dots.push(vec(LAND[i] / 10, LAND[i + 1] / 10));
-  const home = vec(79.9, 6.9), trips = COUNTRIES.map(c => {
+  const home = vec(79.9, 6.9), trips = LANDS.map(c => {
     const to = vec(...c.at), far = Math.acos(home[0] * to[0] + home[1] * to[1] + home[2] * to[2]), mid = mix(home, to, .5);
     return { c, far, lon: Math.atan2(mid[0], mid[2]), lat: Math.max(-.2, Math.min(1.2, Math.asin(mid[1]))), zoom: Math.max(1, Math.min(1.55, .9 / far)), path: Array.from({ length: 41 }, (_, k) => { const lift = 1 + Math.sin(k / 40 * Math.PI) * Math.min(.42, far * .3); return mix(home, to, k / 40).map(v => v * lift); }) };
   });
@@ -478,7 +559,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
     raf = 0;
     if (!seen) return;
     const trip = trips[now];
-    if (!held && !drag && t - since > 5200) pick((now + 1) % trips.length);
+    if (!held && !drag && t - since > 4200) pick((now + 1) % trips.length);
     const was = [lon, lat, zoom];
     if (!drag) {
       const ease = calm ? 1 : .045, turn = ((trip.lon - lon + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
@@ -504,7 +585,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
       g.fillStyle = main ? "#0b2e3b" : "#0b2e3b"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);
     };
     trips.forEach((tr, i) => {
-      const on = i === now, grow = on ? Math.min(1, Math.max(0, (t - since - 500) / 1300)) : 1, n = Math.round(40 * grow);
+      const on = i === now, grow = on ? Math.min(1, Math.max(0, (t - since - 350) / 1100)) : 1, n = Math.round(40 * grow);
       if (!on && zoom > 1.4) return;
       g.strokeStyle = on ? "#ff5a36" : "rgba(255,255,255,.35)"; g.lineWidth = on ? Math.max(2.5, size * .007) : 1.5;
       g.beginPath(); let pen = false;
@@ -638,17 +719,18 @@ $$(".course-list").forEach(box => {
     ${place ? "" : `<button class="only" aria-pressed="false">${HEART}Saved</button>`}</div>
     ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Where">${["All", ...cats].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>` : ""}
     ${unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option>${x}</option>`).join("")}</select></label>` : ""}
-    <p id="count" role="status"></p><div class="rows"></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
+    <button class="picked" hidden></button><p id="count" role="status"></p><div class="rows"></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
   const q = $(".search", box), rows = $(".rows", box), only = $(".only", box), every = $(".all", box), send = $(".send", box), uni = $(".uni select", box);
-  let cat = "", full = false, mine = !place && query.has("saved");
+  const picked = $(".picked", box);
+  let area = null, cat = "", full = false, mine = !place && query.has("saved");
   const where = c => [c.place === "Online" ? "TPK Physical Academy" : place ? "" : c.place, c.university].filter(Boolean).join(", ");
   const draw = open => {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), exact = q.value.trim().toLowerCase();
-    const hits = all.filter(c => (!mine || saved.has(c)) && (!cat || group(c) === cat) && (!uni || !uni.value || c.university === uni.value)
+    const hits = all.filter(c => (!mine || saved.has(c)) && (!area || area.match.test(c.name)) && (!cat || group(c) === cat) && (!uni || !uni.value || c.university === uni.value)
       && words.every(w => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "IT computing information technology" : ""} ${c.place} ${c.university || ""} ${c.level || ""} ${c.about || ""}`.toLowerCase().includes(w)));
     /* names that match come before courses that only mention the word */
     if (words.length) { const rank = c => { const n = c.name.toLowerCase(); return n === exact ? 0 : words.every(w => n.includes(w)) ? 1 : 2; }; hits.sort((a, b) => rank(a) - rank(b)); }
-    const list = full || mine || words.length ? hits : hits.slice(0, STEP);
+    const list = full || mine || area || words.length ? hits : hits.slice(0, STEP);
     if (only) only.setAttribute("aria-pressed", mine);
     $("#count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "course" : "courses"}` : mine ? "Nothing saved yet. Tap the heart beside a course to keep it here." : "No course matches that search. Try a shorter word, or ask us on WhatsApp.";
     rows.replaceChildren(...list.map((c, i) => {
@@ -667,8 +749,15 @@ $$(".course-list").forEach(box => {
     send.hidden = !mine || !hits.length;
     send.href = waLink("Hello, I would like to ask about these courses:\n" + hits.map(c => `- ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")})`).join("\n"));
   };
+  const choose = a => { area = a; picked.hidden = !a; picked.innerHTML = a ? `${a.name}<span aria-hidden="true"></span><span class="sr">. Show all subjects</span>` : ""; };
   q.oninput = () => { mine = false; draw(); };
-  if (only) only.onclick = () => { mine = !mine; q.value = ""; draw(); };
+  picked.onclick = () => { choose(null); draw(); q.focus({ preventScroll: true }); };
+  if (!place) addEventListener("tpk-area", e => {
+    choose(e.detail); mine = full = false; q.value = ""; cat = ""; if (uni) uni.value = "";
+    $$(".cats button", box).forEach((x, i) => x.setAttribute("aria-pressed", !i));
+    draw(); $("#all").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+  });
+  if (only) only.onclick = () => { mine = !mine; q.value = ""; choose(null); draw(); };
   every.onclick = () => { full = true; draw(); $$(".name", rows)[STEP].focus({ preventScroll: true }); };
   $$(".cats button", box).forEach((b, i) => b.onclick = () => { cat = i ? cats[i - 1] : ""; if (uni) { uni.value = ""; [...uni.options].forEach(o => { o.hidden = o.value && cat && !all.some(c => c.university === o.value && group(c) === cat); }); } $$(".cats button", box).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
   if (uni) uni.onchange = () => draw();
@@ -702,6 +791,7 @@ if ($("#application")) {
 
   /* links can fill in the course and the place */
   COUNTRIES.forEach(c => f.place.add(new Option(c.name, c.name)));
+  LANDS.filter(c => !c.page).forEach(c => f.place.add(new Option(c.name, c.name)));
   f.course.value = query.get("course") || "";
   if ([...f.place.options].some(o => o.value === query.get("where"))) f.place.value = query.get("where");
   if (!SITE.applyUrl) $("#app-preview").hidden = false;

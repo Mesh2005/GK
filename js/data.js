@@ -118,6 +118,54 @@ const COUNTRIES = [
   { name: "Malaysia", page: "study-in-malaysia.html", image: "assets/img/malaysia.jpg", note: "Ask a counsellor", at: [101.7, 3.1] }
 ];
 
+/* Every country a student can ask about: the names beside the globe and the board on the Study Abroad page.
+   `at` is [longitude, latitude]. With `page` the name opens that page; without it, WhatsApp opens with a question about that country.
+   `also` holds other words people type for it in the chat. */
+const LANDS = [
+  { name: "India", at: [77, 13], page: "study-in-india.html" },
+  { name: "United Kingdom", at: [-1.5, 52.5], also: "uk|britain|england|scotland|wales" },
+  { name: "Australia", at: [145, -37.8] },
+  { name: "Canada", at: [-79.4, 43.7], page: "study-in-canada.html" },
+  { name: "United States", at: [-117.8, 33.9], page: "study-in-usa.html" },
+  { name: "New Zealand", at: [174.8, -36.9] },
+  { name: "Germany", at: [13.4, 52.5] },
+  { name: "Ireland", at: [-6.3, 53.3] },
+  { name: "Finland", at: [24.9, 60.2] },
+  { name: "Sweden", at: [18.1, 59.3] },
+  { name: "Netherlands", at: [4.9, 52.4], also: "holland" },
+  { name: "France", at: [2.4, 48.9] },
+  { name: "Italy", at: [12.5, 41.9] },
+  { name: "Austria", at: [16.4, 48.2] },
+  { name: "Switzerland", at: [8.5, 47.4] },
+  { name: "Cyprus", at: [33.4, 35.2] },
+  { name: "Malaysia", at: [101.7, 3.1], page: "study-in-malaysia.html" },
+  { name: "Singapore", at: [103.8, 1.35] },
+  { name: "United Arab Emirates (Dubai)", at: [55.3, 25.2], page: "study-in-dubai.html" },
+  { name: "Japan", at: [139.7, 35.7] },
+  { name: "South Korea", at: [127, 37.6], also: "korea" }
+];
+
+/* The numbers that roll into place on the home page and the Study Abroad page. They count what exists worldwide */
+const TOTALS = [
+  { number: "30,000+", what: "universities" },
+  { number: "1,24,000+", what: "bachelor's degrees" },
+  { number: "1,30,000+", what: "programs in total", note: "Bachelor's, master's, PhD and diplomas" }
+];
+
+/* Subject areas on the Courses page. `match` finds their courses in COURSES by name, `also` holds words people type in the chat */
+const AREAS = [
+  { name: "Computer Science & Information Technology", inside: "IT, AI, Cybersecurity, Data Science", match: /\bIT\b|Comput|\bAI\b|Artificial|Cyber|Data (Sci|Ana)|Information (Tech|Sci|and Comm)|CSE/ },
+  { name: "Business Management & Administration", inside: "BBA, MBA, Commerce", match: /Business|Management|MBA|BBA|Marketing|Commerce|B\.Com|Human Resource/ },
+  { name: "Engineering", inside: "Civil, Mechanical, Electrical and Biomedical Engineering", match: /^B\.E\.|^M\.Tech|Engineering/, also: "electrical|electronic|biomedical" },
+  { name: "Nursing, Healthcare & Allied Health", inside: "Physiotherapy, Medical Science, Public Health", match: /Nurs|Midwif|Pharm|Health|Physio|Medical|Optom|Dialysis|Cardi|Anaesth|Trauma|Biomedical|Clinical|Nutrition/, also: "allied health" },
+  { name: "Accounting, Finance & Banking", match: /Account|Financ/, also: "banking|bank" },
+  { name: "Medicine & Dentistry", inside: "MBBS, BDS", match: /^MBBS|^MD$|^MS$/, also: "bds|dentist|dentistry|dental" },
+  { name: "Law", inside: "LLB, International Law", match: /\bLaw\b|LLB/, also: "law|llb|lawyer|legal" },
+  { name: "Hospitality, Tourism & Event Management", match: /Hospitality|Tourism|Hotel/, also: "events?|event management|hospitality" },
+  { name: "Education & Early Childhood Teaching", match: /Educat|B\.Ed|Teacher|Childhood/ },
+  { name: "Architecture, Design, Media & Communication", match: /Architect|Design|Media|Professional Communication|Creative|User Experience/, also: "architecture|architect|design|designer|media|journalism|communications?" }
+];
+
 /* A book with `brochure: [folder, pages]` opens the real brochure: the pictures 01.webp, 02.webp ... in assets/brochures/<folder>.
    `start` is the page it opens at. A book without a brochure shows its text and its courses. */
 /* The bookshelves. One line is one book: `place` says which page's shelf it stands on, and the courses inside are the ones
