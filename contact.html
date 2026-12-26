@@ -13,7 +13,7 @@
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
-<script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("tpk-dark")) document.documentElement.classList.add("dark"); } catch {} if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); } catch {}</script>
+<script>document.documentElement.classList.add("js"); let look = null; try { look = localStorage.getItem("tpk-colours"); } catch {} if (look ? look === "dark" : SITE.startsDark) document.documentElement.classList.add("dark"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); else if (performance.getEntriesByType("navigation")[0]?.type === "navigate" && !sessionStorage.getItem("tpk-seen") && !(Date.now() - localStorage.getItem("tpk-seen") < 18e5)) document.documentElement.classList.add("loading"); sessionStorage.setItem("tpk-seen", 1); localStorage.setItem("tpk-seen", Date.now()); } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap">
@@ -23,9 +23,9 @@
 <a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<section class="top"><h1 style="--f:17vw">Let's talk</h1><div><p class="lead">Ask a question here, or fill in the online application if you know what you want to study.</p><a class="btn" href="apply.html">Apply online</a></div></section>
+<section class="top"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas><h1 style="--f:17vw">Let's talk</h1><div><p class="lead">Ask a question here, or fill in the online application if you know what you want to study.</p><a class="btn" href="apply.html">Apply online</a></div></section>
 <section class="sec two near">
-  <div class="stack"><a class="phone" href="tel:+94718830555">071 8830 555</a><a class="link" href="https://wa.me/94718830555">Message us on WhatsApp</a><p>Monday to Friday, 9:00 am to 5:00 pm.<br>Closed Saturday and Sunday.</p><p>Have your passport or National Identity Card and your A/L results sheet ready.</p></div>
+  <div class="stack"><a class="phone" href="tel:+94718830555">071&nbsp;8830&nbsp;555</a><a class="link" href="https://wa.me/94718830555">Message us on WhatsApp</a><p>Monday to Friday, 9:00 am to 5:00 pm.<br>Closed Saturday and Sunday.</p><p>Have your passport or National Identity Card and your A/L results sheet ready.</p></div>
   <form id="apply" class="box apply">
     <div><label for="fullname">Your name</label><input id="fullname" name="fullname" autocomplete="name" required></div>
     <div><label for="course-sel">What do you want to study?</label><input id="course-sel" name="course" list="course-names" autocomplete="off" placeholder="Start typing, for example nursing"><datalist id="course-names"></datalist></div>
@@ -37,5 +37,6 @@
 </main>
 <footer id="footer"></footer>
 <script src="js/site.js"></script>
+<script src="js/girl.js" defer></script>
 </body>
 </html>

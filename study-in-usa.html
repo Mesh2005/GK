@@ -13,7 +13,7 @@
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
-<script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("tpk-dark")) document.documentElement.classList.add("dark"); } catch {} if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); } catch {}</script>
+<script>document.documentElement.classList.add("js"); let look = null; try { look = localStorage.getItem("tpk-colours"); } catch {} if (look ? look === "dark" : SITE.startsDark) document.documentElement.classList.add("dark"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); else if (performance.getEntriesByType("navigation")[0]?.type === "navigate" && !sessionStorage.getItem("tpk-seen") && !(Date.now() - localStorage.getItem("tpk-seen") < 18e5)) document.documentElement.classList.add("loading"); sessionStorage.setItem("tpk-seen", 1); localStorage.setItem("tpk-seen", Date.now()); } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap">
@@ -23,19 +23,20 @@
 <a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<section class="top"><h1 style="--f:15vw">Study with the USA</h1><div><p class="lead">Study online with the American Institute of Extended Studies in California. You stay in Sri Lanka and learn at your own pace.</p><a class="btn" href="apply.html?where=USA">Start your application</a></div></section>
-<div class="sec near"><div class="hall one"><canvas class="world" id="route" aria-hidden="true"></canvas></div><dl class="facts" id="facts"></dl></div>
+<section class="top"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas><h1 style="--f:15vw">Study with the USA</h1><div><p class="lead">Study online with the American Institute of Extended Studies in California. You stay in Sri Lanka and learn at your own pace.</p><a class="btn" href="apply.html?where=USA">Start your application</a></div></section>
+<div class="band route"><div class="hall one"><canvas class="world" id="route" aria-hidden="true"></canvas></div><dl class="facts" id="facts"></dl></div>
 <section class="sec shelf-sec"><div class="row-head"><h2>Three ways to study</h2></div><div class="shelf" data-place="USA"></div></section>
 <section class="sec"><div class="mosaic pair-tiles"><div class="tile wide flip"><span class="huge solid" data-count="100">100%</span><p>online. AIES gives you learning materials, academic support and virtual job simulations.</p></div>
   <div class="tile sky flip"><h3>A route to a bachelor's degree</h3><p>Nine of the Professional Diplomas are in an agreement with International American University. Finish all four levels, then apply there. The university decides admission and credit.</p></div></div>
   <p class="fine note">AIES certificates, Professional Diplomas and Mini Master's are professional qualifications, not degrees. AIES can change its courses and fees.</p></section>
 <section class="sec"><h2>Other countries</h2><div class="lands wide" id="others"></div></section>
-<a class="ask stand" href="https://wa.me/94718830555"><strong>Ask us anything</strong><span>Message a student counsellor on WhatsApp, or call 071 8830 555.</span></a>
+<a class="ask strip" href="https://wa.me/94718830555"><strong>Ask us anything</strong><span>Chat with us on WhatsApp or call 071&nbsp;8830&nbsp;555.</span></a>
 </main>
 <footer id="footer"></footer>
 <script src="js/flags.js"></script>
 <script src="js/globe.js"></script>
 <script src="js/site.js"></script>
+<script src="js/girl.js" defer></script>
 <script src="js/map.js"></script>
 </body>
 </html>

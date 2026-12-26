@@ -53,19 +53,60 @@ const icon = name => `<svg class="flat" viewBox="0 0 32 32" aria-hidden="true">$
 const ITEMS = PAGES.filter(p => !p.inside);
 const itemOf = file => { const p = PAGES.find(p => p.page === file); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
 const here = p => p === itemOf(page);
-/* the logo is a solid object: each part is a stack of thin slices, dark at the sides and in its own colour at the front */
-const solid = (part, slices) => `<span class="part p-${part}">${Array.from({ length: slices }, (_, i) => `<img src="assets/img/logo-${part}-${i && i < slices - 1 ? "side" : "front"}.webp" alt="" style="--z:${i - (slices - 1) / 2}">`).join("")}</span>`;
-const LOGO = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>`;
+/* The client's logo as sharp shapes. `draw`: a line of light draws TPK, then colour fills it. `glass`: clear letters with the blue and
+   green wave moving inside. `both`: glass letters that draw themselves */
+const TPK = ["M26.500 1.500H401V49.700L194 48.600V223.500H129.500V48.600H26.500Z", "M221 78H281.500V118.800H396C420 118.800 428 108 428 88V2C462 6.500 489.500 18 489.500 71C489.500 152 470 167 400 167H281.500V223.500H221Z", "M428 192.800C455 190.500 474 184.500 489.500 172V223.500H428Z", "M516.500 86H535L627 0H719.500L591 110.800L729.500 223.500H638L535 135H511.500C515 120 516.500 105 516.500 86Z"],
+  NAME = "M6.2 227.5L7.5 226.8L8.5 226.8L47.5 226.8L49.5 226.9L50.5 227.6L50.9 229.5L50.9 238.5L50.5 240.1L49.5 241.1L48.5 241.2L47.2 240.5L44.9 233.5L44.5 232.5L43.5 231.5L42.5 231.3L34.5 231.2L33.3 231.5L32.5 232.5L32.4 272.5L32.6 274.5L33.5 275.7L37.2 276.5L39.5 277.5L39.8 278.5L39.6 279.5L38.5 280.3L18.5 280.4L17.5 280.1L17.0 279.5L16.7 278.5L17.0 277.5L17.5 277.1L19.5 276.4L22.5 275.9L23.1 275.5L23.7 274.5L23.7 232.5L22.5 231.3L14.5 231.3L13.1 231.5L12.0 232.5L9.5 240.0L8.5 241.1L7.5 241.2L6.5 240.8L5.8 239.5L5.7 229.5L5.8 228.5ZM55.0 227.5L55.5 227.1L56.5 226.8L71.5 226.8L74.5 226.9L75.7 227.5L76.1 228.5L76.0 229.5L75.5 230.1L70.8 231.5L69.9 232.5L69.7 233.5L69.7 248.5L70.0 249.5L70.5 249.9L73.5 250.1L91.5 250.0L92.5 249.8L92.8 249.5L93.0 247.5L93.0 234.5L92.8 232.5L91.5 231.3L87.5 230.3L86.5 229.6L86.3 228.5L86.8 227.5L87.5 227.0L89.5 226.8L105.5 226.8L106.5 226.9L107.6 227.5L108.1 228.5L108.1 229.5L107.5 230.2L102.7 231.5L101.8 232.5L101.7 233.5L101.7 274.5L102.5 275.6L107.5 277.1L107.9 277.5L108.2 278.5L107.9 279.5L107.5 279.9L106.5 280.3L104.5 280.4L88.5 280.4L87.5 280.1L86.8 279.5L86.4 278.5L86.7 277.5L88.9 276.5L91.5 275.9L92.2 275.5L92.9 274.5L93.0 256.5L92.5 255.4L90.5 255.0L71.5 255.0L70.1 255.5L69.7 256.5L69.6 257.5L69.8 274.5L70.5 275.6L71.5 276.0L74.5 276.7L75.8 277.5L76.1 278.5L76.0 279.5L75.5 280.0L73.5 280.4L57.5 280.4L55.5 280.1L54.7 279.5L54.3 278.5L54.6 277.5L56.7 276.5L59.5 276.0L60.5 275.2L60.9 274.5L60.9 273.5L60.9 233.5L60.8 232.5L59.8 231.5L55.5 230.3L54.5 229.7L54.4 228.5ZM112.7 227.5L113.5 227.0L114.5 226.8L148.5 226.8L150.5 227.0L151.5 228.0L151.8 229.5L151.7 238.5L151.5 239.5L150.7 240.5L149.5 240.8L148.5 240.6L147.7 239.5L145.5 233.1L145.2 232.5L144.2 231.5L142.5 231.3L129.5 231.3L128.5 231.3L127.5 232.1L127.2 233.5L127.2 248.5L127.5 249.5L128.5 250.0L129.5 250.0L137.5 250.0L138.5 249.8L139.4 248.5L141.3 243.5L142.5 242.9L143.5 243.0L144.3 243.5L144.8 244.5L144.8 259.5L144.5 261.2L143.5 262.2L142.5 262.4L141.5 262.0L140.7 260.5L139.7 257.5L138.7 255.5L137.5 255.0L128.5 255.1L127.5 255.6L127.2 256.5L127.2 258.5L127.2 273.5L127.2 274.5L127.8 275.5L128.5 275.8L129.5 275.9L145.5 275.9L147.5 275.7L148.5 274.5L149.0 273.5L150.8 266.5L151.5 265.5L152.5 265.3L153.5 265.4L154.5 266.3L154.9 267.5L154.9 277.5L154.5 279.7L153.5 280.3L152.5 280.4L115.5 280.4L113.5 280.3L112.3 279.5L111.9 278.5L112.2 277.5L114.5 276.5L117.5 275.7L118.4 274.5L118.5 273.5L118.5 233.5L118.3 232.5L117.5 231.5L112.5 230.1L112.0 229.5L112.0 228.5ZM181.2 227.5L182.5 226.9L184.5 226.8L201.5 226.8L207.5 227.4L210.5 228.2L215.5 230.9L217.9 233.5L219.9 237.5L220.2 241.5L219.9 245.5L218.6 249.5L216.8 252.5L213.5 255.7L211.5 256.9L208.5 258.2L205.5 259.0L202.5 259.1L200.5 259.0L197.5 258.0L196.5 258.0L195.9 258.5L195.8 259.5L195.8 268.5L196.0 274.5L196.5 275.4L197.5 276.0L199.5 276.2L202.5 277.2L203.0 278.5L202.5 279.7L201.5 280.3L200.5 280.4L182.5 280.3L181.5 280.1L180.8 279.5L180.4 278.5L180.7 277.5L181.5 277.0L183.5 276.3L185.5 276.0L186.4 275.5L186.9 274.5L187.0 273.5L187.0 233.5L186.9 232.5L186.0 231.5L181.5 230.3L180.5 229.5L180.5 228.5ZM197.5 231.4L196.5 231.8L196.0 232.5L195.9 233.5L196.0 252.5L196.5 253.3L197.5 253.7L202.5 254.0L205.5 253.1L207.5 251.8L208.6 250.5L209.8 248.5L210.8 245.5L210.8 240.5L209.6 236.5L207.5 234.0L206.5 233.2L204.5 232.2L200.5 231.4ZM246.0 226.5L246.5 226.2L247.5 226.2L248.5 226.6L249.1 227.5L267.3 274.5L268.5 275.7L271.5 276.9L272.2 277.5L272.5 278.5L272.3 279.5L271.5 280.2L270.5 280.4L255.5 280.4L253.5 280.1L252.8 279.5L252.4 278.5L252.7 277.5L254.9 276.5L257.5 275.9L257.9 275.5L258.0 274.5L253.5 262.4L252.5 261.4L249.5 261.1L237.5 261.2L236.5 261.5L235.3 263.5L231.5 274.5L231.7 275.5L232.5 276.1L234.5 276.5L236.7 277.5L237.0 278.5L236.5 279.9L235.5 280.3L234.5 280.4L222.5 280.4L221.5 280.1L221.0 279.5L220.7 278.5L220.9 277.5L221.5 277.0L225.0 275.5L225.9 274.5L226.5 273.2L240.5 236.5L245.0 227.5ZM244.5 241.1L243.5 242.3L242.2 245.5L239.3 253.5L238.9 255.5L239.5 256.4L240.0 256.5L245.5 256.6L249.5 256.5L250.5 255.5L249.6 252.5L245.5 242.1ZM298.3 225.5L300.5 225.5L307.5 226.5L311.5 227.3L314.5 228.2L315.5 228.7L316.3 229.5L316.5 230.5L316.5 239.5L316.2 241.5L315.5 242.2L314.5 242.5L313.5 242.3L312.5 241.5L310.7 236.5L309.5 234.5L307.5 233.3L304.5 232.1L300.5 231.2L294.5 231.1L293.5 231.3L290.9 232.5L288.3 234.5L286.0 237.5L285.0 239.5L283.7 243.5L283.0 247.5L282.8 251.5L282.8 255.5L283.7 261.5L284.2 263.5L285.5 266.5L287.5 269.5L289.5 271.6L292.7 273.5L295.5 274.5L300.5 275.2L304.5 274.9L306.5 274.6L308.5 273.8L312.5 271.9L316.5 268.8L317.5 268.8L318.1 269.5L318.4 271.5L318.3 272.5L317.9 273.5L315.5 275.5L312.5 277.5L307.5 279.9L304.5 280.9L300.5 281.4L296.5 281.4L292.5 281.0L289.5 280.0L285.5 278.2L283.5 276.9L279.8 273.5L277.1 269.5L275.2 265.5L274.3 262.5L273.6 258.5L273.3 255.5L273.5 249.5L274.3 245.5L275.3 242.5L277.2 238.5L278.4 236.5L279.5 235.0L282.5 231.9L284.5 230.2L286.5 229.0L292.5 226.4ZM322.3 227.5L323.5 226.9L324.5 226.8L341.5 226.8L342.5 227.0L343.1 227.5L343.5 228.3L343.5 229.5L342.5 230.3L338.5 231.3L337.2 232.5L336.9 233.5L336.9 271.5L337.1 274.5L337.5 275.2L338.5 275.9L342.5 277.0L343.2 277.5L343.5 278.5L343.3 279.5L342.5 280.2L341.5 280.4L324.5 280.4L323.5 280.3L322.2 279.5L321.8 278.5L322.1 277.5L322.5 277.1L324.5 276.4L326.5 276.1L327.6 275.5L328.2 274.5L328.3 272.5L328.3 233.5L328.1 232.5L327.2 231.5L322.5 230.2L321.9 229.5L321.9 228.5ZM348.1 227.5L348.5 227.1L349.5 226.8L358.5 226.8L384.5 226.8L385.5 226.9L386.8 227.5L387.4 228.5L387.5 229.5L387.5 238.5L387.2 239.5L386.5 240.2L385.5 240.6L384.5 240.5L383.3 239.5L380.8 232.5L379.5 231.4L364.5 231.3L363.5 231.5L363.0 232.5L362.9 248.5L363.0 249.5L363.4 250.5L364.5 250.8L373.5 250.7L374.5 250.2L375.0 249.5L377.3 243.5L378.5 243.1L379.5 243.3L380.6 244.5L380.7 245.5L380.7 257.5L380.7 261.5L380.1 262.5L379.5 263.0L378.5 263.2L377.5 263.0L377.1 262.5L375.7 258.5L374.5 256.1L373.5 255.7L364.5 255.7L363.5 256.0L363.1 256.5L363.0 274.5L363.5 275.4L364.5 276.0L367.3 276.5L369.5 277.4L369.9 278.5L369.5 279.7L368.5 280.3L367.5 280.4L350.5 280.4L348.5 280.1L347.9 279.5L347.7 278.5L347.9 277.5L348.5 277.0L349.9 276.5L352.5 276.0L353.3 275.5L353.9 274.5L353.9 234.5L353.8 232.5L352.9 231.5L348.5 230.2L347.8 229.5L347.7 228.5ZM390.9 227.5L392.5 226.8L406.5 226.8L410.5 226.9L411.7 227.5L412.0 228.5L411.9 229.5L411.5 230.1L406.5 231.6L405.7 232.5L405.4 234.5L405.4 273.5L405.6 274.5L406.5 275.7L409.5 276.4L411.8 277.5L412.0 278.5L411.5 279.8L410.5 280.3L409.5 280.4L393.5 280.4L391.5 280.2L390.6 279.5L390.3 278.5L390.6 277.5L392.5 276.6L395.5 275.9L396.1 275.5L396.8 274.5L396.9 273.5L396.9 233.5L396.7 232.5L395.8 231.5L391.9 230.5L390.5 229.7L390.3 228.5ZM441.4 225.5L443.5 225.5L450.5 226.4L452.5 227.0L454.5 227.3L458.5 228.6L459.4 229.5L459.6 230.5L459.6 240.5L459.3 241.5L458.5 242.3L457.5 242.5L456.5 242.2L455.8 241.5L453.6 235.5L452.8 234.5L450.5 233.1L448.5 232.4L444.5 231.3L440.5 231.1L437.5 231.2L434.5 232.3L432.5 233.6L430.5 235.7L429.3 237.5L428.3 239.5L427.3 242.5L426.6 245.5L426.0 251.5L426.0 254.5L426.8 260.5L427.5 263.5L429.3 267.5L431.7 270.5L434.5 272.8L438.5 274.4L442.5 275.2L446.5 275.1L451.5 274.0L455.5 272.1L459.5 269.0L460.5 268.8L461.6 269.5L461.9 270.5L461.9 272.5L461.3 273.5L458.5 275.7L455.5 277.6L452.5 279.2L448.5 280.7L444.5 281.4L440.5 281.5L435.5 280.9L432.5 280.0L428.5 278.1L425.5 275.9L423.9 274.5L420.3 269.5L418.5 265.4L417.3 261.5L416.5 255.5L416.5 252.5L417.4 246.5L419.0 241.5L420.4 238.5L422.3 235.5L426.1 231.5L429.5 229.1L433.5 227.2L436.5 226.3ZM558.7 226.5L559.5 226.2L560.5 226.2L561.5 226.8L561.9 227.5L577.3 267.5L580.2 274.5L581.5 275.8L584.5 276.8L585.5 277.0L590.5 276.0L591.5 275.4L592.0 274.5L592.2 273.5L592.1 233.5L592.0 232.5L591.0 231.5L586.5 230.2L585.8 229.5L585.7 228.5L586.1 227.5L587.5 226.8L588.5 226.8L605.5 226.8L606.5 227.0L607.1 227.5L607.5 228.3L607.5 229.5L606.5 230.3L602.0 231.5L601.1 232.5L600.9 233.5L601.0 274.5L601.5 275.6L602.5 275.9L616.5 275.9L618.5 275.7L619.6 274.5L622.5 264.6L623.5 263.8L624.5 263.7L625.8 264.5L626.2 265.5L626.3 277.5L626.0 279.5L625.5 280.1L623.5 280.4L588.5 280.4L585.5 280.1L582.5 280.4L566.5 280.2L565.5 279.4L565.3 278.5L565.7 277.5L566.5 277.0L570.5 275.9L570.9 275.5L570.9 274.5L566.8 263.5L565.6 261.5L564.5 261.2L551.5 261.1L549.5 261.4L548.5 262.5L544.3 274.5L544.5 275.6L545.5 276.1L547.5 276.5L549.7 277.5L549.9 278.5L549.6 279.5L548.5 280.2L544.5 280.4L518.5 280.4L516.5 280.2L515.6 279.5L515.5 279.0L515.4 278.5L515.8 277.5L518.5 276.2L519.4 275.5L519.2 274.5L506.7 257.5L505.5 256.3L504.5 256.2L502.5 258.1L502.0 259.5L502.0 274.5L502.6 275.5L503.5 276.0L505.5 276.3L507.5 277.0L508.2 277.5L508.5 278.5L508.2 279.5L507.5 280.1L506.5 280.4L503.5 280.4L488.5 280.4L487.5 280.1L486.9 279.5L486.7 278.5L487.1 277.5L487.5 277.1L489.5 276.4L491.5 276.0L492.5 275.5L493.1 274.5L493.3 272.5L493.3 233.5L493.1 232.5L492.1 231.5L487.5 230.2L486.9 229.5L486.8 228.5L487.1 227.5L488.5 226.8L498.5 226.8L506.5 226.9L507.9 227.5L508.4 228.5L508.3 229.5L507.5 230.3L503.5 231.3L502.5 231.9L502.1 232.5L501.9 248.5L502.0 249.5L502.5 250.4L503.5 250.1L504.2 249.5L519.7 232.5L519.9 231.5L519.5 231.1L517.5 230.4L516.4 229.5L516.4 228.5L517.0 227.5L518.5 226.8L527.5 226.8L531.5 226.8L532.5 227.1L532.9 227.5L533.3 228.5L533.3 229.5L532.5 230.3L529.5 231.3L527.5 232.3L526.5 233.2L515.5 244.5L511.9 248.5L511.5 249.5L513.3 252.5L529.1 273.5L531.5 275.7L534.5 276.6L537.5 275.7L538.6 274.5L540.0 271.5L553.3 236.5L557.2 228.5ZM557.5 241.1L556.5 241.8L556.1 242.5L552.1 253.5L551.6 255.5L552.5 256.5L557.5 256.6L562.5 256.4L563.3 255.5L562.8 253.5L558.5 242.5ZM625.7 227.5L626.5 226.9L627.5 226.8L632.5 226.8L642.5 226.8L643.5 226.9L644.8 227.5L645.5 228.5L645.5 229.5L644.5 230.3L640.5 231.4L640.0 232.5L640.1 233.5L652.1 264.5L652.5 265.4L653.5 266.0L654.8 264.5L665.9 234.5L666.5 232.5L666.0 231.5L665.5 231.3L663.5 230.9L661.5 230.0L661.1 229.5L661.0 228.5L661.5 227.3L662.5 226.9L663.5 226.8L674.5 226.8L677.5 227.3L680.5 226.8L696.5 226.8L698.5 227.1L699.1 227.5L699.7 228.5L699.5 229.8L698.5 230.4L694.5 231.3L693.3 232.5L693.1 233.5L693.1 273.5L693.2 274.5L693.5 275.2L694.5 276.0L697.2 276.5L699.5 277.5L699.8 278.5L699.3 279.5L698.5 280.1L697.5 280.4L682.5 280.4L679.5 280.4L678.5 280.0L678.1 279.5L677.9 278.5L678.5 277.2L683.5 275.6L684.3 274.5L684.4 273.5L684.4 234.5L684.1 232.5L683.5 231.7L682.5 231.2L679.5 230.6L677.5 230.4L676.5 230.5L673.5 231.4L672.3 232.5L671.2 234.5L656.7 272.5L652.5 280.5L651.5 281.1L650.5 281.2L649.3 280.5L630.9 233.5L630.4 232.5L629.5 231.6L626.5 230.5L625.5 229.8L625.2 228.5ZM703.7 227.5L704.5 226.9L705.5 226.8L715.5 226.8L716.5 226.9L717.5 227.4L718.5 228.5L742.5 263.1L743.5 263.8L744.0 262.5L744.0 261.5L744.1 233.5L743.8 232.5L742.5 231.4L740.5 231.0L738.5 230.2L737.9 229.5L737.8 228.5L738.5 227.2L739.5 226.9L753.5 226.8L754.5 226.9L755.4 227.5L755.8 228.5L755.5 229.8L754.5 230.5L750.5 231.8L749.7 232.5L749.3 233.5L749.2 270.5L748.9 275.5L747.9 280.5L747.5 280.9L745.5 281.0L744.5 280.5L742.9 278.5L717.5 241.9L716.5 240.9L715.5 241.0L715.2 242.5L715.2 273.5L715.3 274.5L716.3 275.5L720.5 276.9L721.6 277.5L721.8 278.5L721.5 279.5L720.5 280.2L719.5 280.4L705.5 280.4L704.5 280.1L703.8 279.5L703.5 278.5L703.7 277.5L705.5 276.6L708.5 275.8L709.5 275.1L709.9 274.5L710.0 234.5L709.8 232.5L709.5 232.1L708.5 231.4L704.7 230.5L703.5 229.7L703.3 228.5Z",
+  LINE = "M18.3 293.5L19.5 293.2L25.5 293.2L26.5 293.4L27.2 294.5L38.3 331.5L39.5 333.1L41.3 334.5L41.5 335.5L41.2 336.5L40.5 337.0L39.5 337.1L24.5 336.9L24.0 336.5L23.7 335.5L23.9 334.5L25.6 333.5L26.2 332.5L26.3 329.5L26.0 327.5L25.4 325.5L24.5 324.5L23.5 324.3L14.5 324.3L13.5 324.4L12.5 325.1L11.2 328.5L11.0 331.5L11.2 332.5L11.5 333.0L14.0 334.5L14.2 335.5L13.5 336.8L11.5 337.1L1.5 337.1L0.5 336.8L0.0 335.5L0.2 334.5L0.5 334.1L2.6 332.5L4.0 330.5L17.1 295.5ZM19.5 306.8L18.8 307.5L18.2 308.5L15.0 317.5L15.0 318.5L15.5 319.1L18.5 319.3L22.5 319.1L23.2 318.5L22.7 315.5L21.0 309.5L20.2 307.5ZM137.2 293.5L140.5 293.1L145.5 293.2L147.5 293.8L150.5 294.2L152.5 295.1L152.9 295.5L153.0 302.5L152.9 303.5L152.2 304.5L151.5 304.9L149.5 305.0L148.5 304.9L147.7 304.5L145.8 300.5L144.5 299.1L143.5 298.5L142.5 298.2L139.5 298.3L137.5 299.1L135.1 301.5L134.0 303.5L133.0 306.5L132.7 309.5L132.3 310.5L132.0 317.5L132.3 321.5L132.7 322.5L133.0 325.5L134.1 328.5L135.5 330.7L136.5 331.7L138.5 332.7L140.5 332.9L142.5 332.8L144.5 331.8L145.8 330.5L147.2 326.5L147.5 326.1L148.5 325.4L150.5 325.4L151.5 325.5L152.8 326.5L153.0 327.5L153.0 334.5L152.9 335.5L152.5 336.0L149.5 336.9L146.5 337.2L143.5 337.9L137.5 337.9L132.5 336.9L129.5 335.5L127.5 334.2L124.2 330.5L123.1 328.5L122.1 325.5L121.8 323.5L121.2 321.5L121.0 313.5L121.3 310.5L123.0 304.5L125.3 300.5L128.5 297.2L131.5 295.4L133.6 294.5ZM250.3 293.5L251.5 293.2L257.5 293.2L258.5 293.4L259.6 294.5L263.2 307.5L263.7 308.5L270.1 330.5L271.5 332.9L273.9 334.5L274.1 335.5L273.9 336.5L273.5 336.9L272.5 337.1L256.5 336.9L255.9 336.5L255.7 335.5L255.9 334.5L257.7 333.5L258.6 332.5L258.9 331.5L258.9 330.5L257.9 326.5L257.4 325.5L256.5 324.5L246.5 324.3L245.5 324.5L244.5 325.5L243.0 330.5L243.0 331.5L243.5 332.9L244.1 333.5L245.5 334.1L246.0 334.5L246.2 335.5L245.9 336.5L245.5 336.9L244.5 337.1L233.5 337.1L232.5 336.8L232.2 336.5L232.0 335.5L232.2 334.5L234.5 332.9L236.6 329.5L243.8 310.5L247.3 300.5ZM251.5 306.6L250.5 308.3L247.2 317.5L247.2 318.5L247.5 318.8L248.5 319.2L250.5 319.3L254.5 319.2L255.4 318.5L255.4 317.5L252.9 308.5L252.5 307.5ZM354.9 294.5L355.5 294.0L356.5 293.9L371.5 293.9L378.5 294.2L384.5 296.2L389.1 299.5L391.5 302.8L392.3 304.5L393.3 307.5L394.2 312.5L394.2 316.5L393.2 322.5L391.8 326.5L389.5 330.0L388.3 331.5L387.2 332.5L382.5 335.3L380.5 336.0L376.5 337.0L356.5 337.1L355.5 337.0L354.9 336.5L354.6 335.5L354.8 334.5L357.0 332.5L357.8 329.5L357.9 324.5L357.8 301.5L357.0 298.5L354.8 296.5L354.6 295.5ZM369.5 299.0L368.7 299.5L368.4 300.5L368.5 331.2L369.5 332.1L374.5 332.0L377.5 330.6L378.8 329.5L379.7 328.5L380.9 326.5L381.7 324.5L382.5 320.5L382.5 310.5L381.6 306.5L379.4 302.5L378.5 301.5L376.5 300.1L373.5 299.0ZM477.1 294.5L478.5 293.9L485.5 293.9L506.5 293.9L507.5 294.0L508.4 294.5L508.7 295.5L508.7 303.5L508.1 304.5L507.5 304.8L505.5 305.0L504.5 304.8L503.9 304.5L501.5 300.4L500.5 299.4L499.5 299.0L492.5 298.9L491.5 299.2L491.2 299.5L491.0 301.5L491.1 311.5L491.5 312.0L492.5 312.4L494.5 312.3L496.6 311.5L497.5 310.5L498.4 308.5L499.5 307.7L501.5 307.7L502.5 308.2L502.8 309.5L502.8 319.5L502.8 320.5L502.1 321.5L501.5 321.8L499.5 321.7L498.5 321.0L497.5 318.9L496.5 317.7L495.5 317.1L493.5 316.9L492.5 317.0L491.5 317.4L491.0 318.5L491.0 319.5L491.0 330.5L491.2 331.5L491.5 331.9L492.5 332.2L499.5 332.1L501.5 330.4L502.7 328.5L503.8 325.5L504.5 324.7L507.5 324.6L508.5 325.0L509.0 325.5L509.3 326.5L508.8 329.5L508.7 335.5L508.3 336.5L507.5 337.0L506.5 337.1L483.5 337.1L478.5 337.0L477.2 336.5L476.8 335.5L477.0 334.5L479.5 332.8L480.0 331.5L480.0 300.5L479.7 298.5L478.7 297.5L477.0 296.5L476.7 295.5ZM591.9 294.5L592.5 294.0L593.5 293.9L598.5 293.9L606.5 293.9L607.5 294.1L607.9 294.5L614.5 313.5L615.5 315.7L616.5 315.8L617.7 313.5L622.3 300.5L624.2 295.5L624.8 294.5L625.5 294.0L626.5 293.9L637.5 293.9L639.5 294.0L640.3 294.5L640.5 295.5L640.2 296.5L638.5 297.6L637.7 298.5L637.3 299.5L637.2 300.5L637.3 331.5L637.6 332.5L638.5 333.5L640.3 334.5L640.5 335.5L640.1 336.5L639.5 336.9L637.5 337.1L625.5 337.1L624.5 337.0L623.5 336.6L623.1 335.5L623.2 334.5L625.5 333.2L626.1 332.5L626.3 331.5L626.4 324.5L626.3 311.5L626.2 310.5L625.8 309.5L625.5 309.3L624.4 311.5L616.5 332.4L615.5 332.8L614.5 332.8L611.5 332.8L610.7 332.5L609.5 330.5L602.5 310.5L601.5 309.9L601.1 310.5L600.9 312.5L600.9 330.5L601.0 331.5L601.5 332.5L602.4 333.5L604.0 334.5L604.2 335.5L603.9 336.5L603.5 336.9L602.5 337.1L598.5 337.1L593.5 337.1L592.5 337.0L591.9 336.5L591.6 335.5L591.8 334.5L594.1 332.5L594.8 330.5L594.9 302.5L594.8 300.5L594.1 298.5L593.5 297.8L591.8 296.5L591.5 295.5ZM720.9 294.5L721.5 294.1L723.5 293.9L735.5 293.9L737.5 294.2L738.1 295.5L737.9 296.5L736.8 297.5L736.2 298.5L736.3 300.5L741.2 311.5L741.5 311.9L742.5 312.3L743.5 311.4L744.0 310.5L747.5 303.4L748.7 299.5L748.5 298.3L746.7 296.5L746.5 295.5L746.8 294.5L747.5 294.0L748.5 293.9L757.5 293.9L759.5 294.3L760.0 295.5L759.8 296.5L759.5 296.9L757.5 298.1L755.7 300.5L749.5 311.9L745.5 319.5L744.9 321.5L745.0 331.5L745.5 332.6L746.4 333.5L748.7 334.5L748.8 335.5L748.4 336.5L747.5 337.0L746.5 337.1L731.5 337.0L730.7 336.5L730.5 336.0L730.4 335.5L730.6 334.5L732.6 333.5L733.6 332.5L733.9 331.5L733.9 321.5L733.7 319.5L724.6 300.5L722.5 297.6L720.5 296.5L720.4 295.5Z";
+let logos = 0;
+const drawLogo = (how = SITE.logo, still = false) => {
+  const id = `tpk${++logos}`, glass = how !== "draw", all = TPK.join(""), wave = (y, h, d) => `M-760 ${y}${Array.from({ length: 4 }, (_, i) => `q95 ${i % 2 ? h : -h} 190 0t190 0`).join("")}V${y + d}${Array.from({ length: 4 }, (_, i) => `q-95 ${i % 2 ? h : -h} -190 0t-190 0`).join("")}Z`;
+  return `<svg class="tpk ${how}${still ? " still" : ""}" viewBox="-10 -10 780 356" aria-hidden="true">${glass ? `<defs><clipPath id="${id}c"><path d="${all}"/></clipPath><linearGradient id="${id}b" x2="0" y2="1"><stop class="g1"/><stop offset="1" class="g2"/></linearGradient><linearGradient id="${id}s" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#9fe8c9"/></linearGradient></defs>
+    <g class="shine" fill="none" stroke="#2f6bff">${[26, 16, 8].map(w => `<path d="${all}" stroke-width="${w}" stroke-opacity=".09"/>`).join("")}</g>
+    <g class="body" clip-path="url(#${id}c)"><rect x="-10" y="-10" width="780" height="250" fill="url(#${id}b)"/><path class="w1" d="${wave(120, 74, 70)}"/><path class="w2" d="${wave(60, 60, 46)}"/><path class="w3" d="${wave(170, 66, 40)}"/><path class="w4" d="${wave(104, 80, 9)}"/><path class="glare" d="M0-10h120L-40 240h-120Z"/></g>
+    <path class="rim" d="${all}" fill="none" stroke="url(#${id}s)" stroke-width="4"/>` : `<path class="ink" d="${all}"/>`}
+    ${how !== "glass" ? `<g class="pen">${TPK.map((d, i) => `<path style="--i:${i}" pathLength="1" d="${d}"/>`).join("")}</g>` : ""}<path class="nm" d="${NAME}"/><path class="ln" d="${LINE}"/></svg>`;
+};
+const LOGO = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home">${drawLogo(SITE.logo, document.documentElement.classList.contains("loading"))}</a>`;
 $("#header").innerHTML = `${LOGO}
   <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button>
-    <a class="btn go-apply" href="apply.html">Apply</a><button class="menu-btn" aria-expanded="false" aria-label="Open the menu"><b>Menu</b><i></i></button></div>
+    <button class="btn go-chat">Chat with Agent</button><button class="menu-btn" aria-expanded="false" aria-label="Open the menu"><b>Menu</b><i></i></button></div>
   <div class="veil"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>
     <div class="veil-in"><div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
     <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours}</p></div></div></div>
   <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " last" : ""}" style="--i:${i}" href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i><b>${p.name}</b></a>`).join("")}</nav>`;
 saved.show();
 
-/* Light and dark. White is the default; the choice is kept in this browser. The new colours spread from the button in a circle */
+/* The loading screen, only for the first page of a visit: the parts of the logo rise one after the other, a number counts to 100,
+   and then the green sheet and the blue one behind it lift. It waits for the letters and the first pictures, never longer than 2.6 seconds */
+if (document.documentElement.classList.contains("loading")) {
+  const root = document.documentElement, t0 = performance.now(), x = document.createElement("div");
+  try { sessionStorage.setItem("tpk-seen", 1); } catch {}
+  x.className = "loader"; x.setAttribute("role", "status"); x.setAttribute("aria-label", "Loading");
+  x.innerHTML = ["blue", "green"].map(c => `<div class="${c}"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>${c === "green" ? `${drawLogo("draw")}<b aria-hidden="true">0%</b>` : ""}</div>`).join("");
+  document.body.append(x); root.classList.replace("loading", "loaded");
+  const num = $("b", x), parts = [document.fonts.ready, new Promise(ok => document.readyState === "complete" ? ok() : addEventListener("load", ok))];
+  let done = 0, shown = 0, over = false;
+  parts.forEach(p => p.then(() => done++));
+  const end = () => {
+    if (over) return; over = true; num.textContent = "100%";
+    const o = { duration: calm ? 1 : 760, easing: "cubic-bezier(.7,0,.2,1)", fill: "both" }, UP = "translateY(calc(-100% - 11.5rem))";
+    if (!calm) root.classList.add("lifting");
+    [...x.children].forEach((d, i) => { const w = { ...o, delay: calm ? 0 : i ? 60 : 200 }; $("svg", d).animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)", offset: .45 }, { transform: "scaleY(.7)" }], w); d.animate([{ transform: "none" }, { transform: UP }], w); });
+    setTimeout(() => root.classList.remove("lifting"), 380); setTimeout(() => x.remove(), 1100);
+  };
+  const count = now => {
+    if (over) return;
+    const t = now - t0, goal = done === parts.length ? 100 : Math.min(92, done / parts.length * 60 + t / 60);
+    shown += Math.max(.2, (Math.min(goal, t / 15) - shown) * .16); shown = Math.min(shown, goal);
+    num.textContent = `${Math.round(shown)}%`;
+    if (shown > 99.4 || t > 2600) end(); else requestAnimationFrame(count);
+  };
+  requestAnimationFrame(count);
+  setTimeout(end, 2800); x.onclick = end; addEventListener("keydown", end, { once: true });
+}
+
+/* Light and dark. `startsDark` in data.js sets how the site opens; the visitor's choice is kept in this browser. The new colours spread from the button in a circle */
 {
   const root = document.documentElement, b = $(".lamp"), isDark = () => root.classList.contains("dark");
   const label = () => { b.setAttribute("aria-label", isDark() ? "Switch to light colours" : "Switch to dark colours"); $('meta[name="theme-color"]').content = isDark() ? "#051a14" : "#ffffff"; };
@@ -73,7 +114,7 @@ saved.show();
   b.onclick = () => {
     const turn = () => {
       root.classList.toggle("dark"); label();
-      try { localStorage.setItem("tpk-dark", isDark() ? 1 : ""); } catch {}
+      try { localStorage.setItem("tpk-colours", isDark() ? "dark" : "light"); } catch {}
       $$(".shots iframe").forEach(x => x.contentWindow.postMessage({ tpk: "dark", on: isDark() }, "*"));
     };
     if (calm || !document.startViewTransition) return turn();
@@ -91,8 +132,8 @@ saved.show();
   let busy = false;
   const isOut = () => root.classList.contains("spread");
 
-  /* The message bubble: one for all icons. First a picture of the page, then the live page. When the pointer rests on the icon
-     or moves into the bubble, it grows, and the mouse wheel scrolls the page inside */
+  /* The message bubble: one for all icons. First a picture of the page, then the live page. It stays small,
+     and the page inside scrolls down slowly by itself and comes back to its top */
   document.body.insertAdjacentHTML("beforeend", `<div class="cloud" aria-hidden="true"><div class="frame"><div class="shots">${ITEMS.map(p => `<img alt="" data-src="assets/pages/${p.page.replace(".html", ".webp")}">`).join("")}</div></div></div>`);
   const cloud = $(".cloud"), frame = $(".frame", cloud), shots = $(".shots", cloud), pics = $$("img", cloud);
   let told = -1, soon = 0, gone = 0, swell = 0, lives = [];
@@ -100,7 +141,7 @@ saved.show();
   const send = (x, m) => x && x.el.contentWindow?.postMessage(m, "*");
   const hush = () => { clearTimeout(soon); clearTimeout(gone); clearTimeout(swell); gone = 0; told = -1; cloud.classList.remove("on"); dots.forEach(x => x.classList.remove("told")); };
   const leave = () => { clearTimeout(soon); if (!gone && !busy) gone = setTimeout(() => { gone = 0; if (told >= 0 && dock.matches(":hover") && !busy) leave(); else hush(); }, 420); };
-  const grow = () => { clearTimeout(swell); if (told >= 0) cloud.classList.add("grow"); };
+  const roam = () => { clearTimeout(swell); swell = setTimeout(() => { if (told >= 0) send(live(), { tpk: "roam" }); }, 900); };
   const tell = k => {
     if (busy || k === told || !isOut() || getComputedStyle(cloud).display === "none") return;
     told = k; clearTimeout(swell);
@@ -119,17 +160,16 @@ saved.show();
     send(me, { tpk: "top" }); me.y = 0;
     const d = dots[k], rem = parseFloat(getComputedStyle(root).fontSize), box = dock.getBoundingClientRect(), W = innerWidth, H = innerHeight, pad = rem * .55;
     /* the place of the icon at rest: it may still be on its way */
-    const y = box.top + d.offsetTop + d.offsetHeight / 2, start = box.right + rem * 3.2, top0 = rem * 5.6;
-    /* z: how much smaller than the screen the grown page is. The page inside is laid out exactly as on the screen */
-    const z = Math.min(.86, (W - start - 28 - pad * 2) / W, (H - top0 - 24 - pad * 2) / H), w = W * z + pad * 2, h = H * z + pad * 2, s = Math.min(1, Math.min(rem * 31, W * .5) / w);
+    const y = box.top + d.offsetTop + d.offsetHeight / 2, start = box.right + rem * 3.7, top0 = rem * 5.6;
+    /* z: how much smaller than the screen the bubble is. The page inside is laid out exactly as on the screen */
+    const z = Math.min(rem * 29, W * .36, W - start - 28 - pad * 2) / W, w = W * z + pad * 2, h = H * z + pad * 2, s = 1;
     const left = start, top = top0 + (H - top0 - 24 - h) / 2, sy = Math.max(top0 - top, Math.min(H - h * s - 12 - top, y - rem * 1.5 - top));
-    cloud.classList.remove("grow");
     cloud.classList.toggle("low", y - top - sy > rem * 1.6);
     for (const [n, v] of Object.entries({ left, top, width: w, height: h })) cloud.style[n] = `${v}px`;
     for (const [n, v] of Object.entries({ tip: `${y - top}px`, sx: "0px", sy: `${sy}px`, s, pad: `${pad}px`, z, pw: `${W}px`, ph: `${H}px`, round: `${1.7 / s}rem` })) cloud.style.setProperty(`--${n}`, v);
     cloud.classList.add("on");
     if (!calm) frame.animate([{ transform: `translate(${-rem * 3}px,${y - top}px) scale(.03)`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: `translate(0,${sy}px) scale(${s})` }], { duration: 360, easing: "cubic-bezier(.3,1.25,.5,1)" });
-    swell = setTimeout(grow, 750);
+    if (me.ready) roam();
   };
   dots.forEach((d, k) => {
     d.addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; clearTimeout(gone); gone = 0; clearTimeout(soon); soon = setTimeout(() => tell(k), told < 0 ? 60 : 130); });
@@ -137,18 +177,16 @@ saved.show();
     d.addEventListener("focus", () => { if (d.matches(":focus-visible")) tell(k); });
     d.addEventListener("blur", leave);
   });
-  cloud.addEventListener("pointerenter", () => { clearTimeout(gone); gone = 0; clearTimeout(soon); grow(); });
+  cloud.addEventListener("pointerenter", () => { clearTimeout(gone); gone = 0; clearTimeout(soon); });
   cloud.addEventListener("pointerleave", leave);
-  /* the wheel belongs to the page in the bubble, also while the pointer is still on the icon. The page behind the menu stays still */
-  for (const el of [dock, cloud, veil]) el.addEventListener("wheel", e => { if (told < 0 && el.scrollHeight > el.clientHeight + 2) return; e.preventDefault(); if (told < 0) return; grow(); send(live(), { tpk: "by", y: e.deltaY * (e.deltaMode === 1 ? 32 : 1) }); }, { passive: false });
-  /* what the live page tells: it is ready, how far it is scrolled, or that it was pressed */
+  /* the page behind the menu stays still */
+  for (const el of [dock, cloud, veil]) el.addEventListener("wheel", e => { if (told < 0 && el.scrollHeight > el.clientHeight + 2) return; e.preventDefault(); }, { passive: false });
+  /* what the live page tells: it is ready, or it was pressed */
   addEventListener("message", e => {
     const x = lives.find(x => x.el.contentWindow === e.source), m = e.data;
     if (!x || !m) return;
-    if (m.tpk === "ready") { x.ready = true; x.el.classList.add("ready"); }
-    if (m.tpk === "at") x.y = +m.y || 0;
+    if (m.tpk === "ready") { x.ready = true; x.el.classList.add("ready"); if (x.k === told) roam(); }
     if (m.tpk !== "press" || x.k !== told) return;
-    x.y = +m.y || 0;
     const file = /^([\w-]+\.html)(?:\?[\w=&%+.-]*)?$/.exec(m.href || "");
     if (file && file[1] !== ITEMS[told].page && itemOf(file[1])) leap(m.href); else press();
   });
@@ -216,11 +254,7 @@ saved.show();
   /* coming back with the browser's back button */
   addEventListener("pageshow", e => { if (!e.persisted) return; reset(); root.classList.remove("landing", "lifting"); });
 }
-$("#footer").innerHTML = `<div class="foot">${LOGO}
-  <div><h2>Academy</h2>${PAGES.filter(p => !["Home", "Study Abroad"].includes(p.name) && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</div>
-  <div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
-  <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</p></div></div>
-  <p class="legal"><img ${pic("assets/img/crest.png", "4rem")} alt="">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p><p class="giant" aria-hidden="true">Pacific Kalvin</p>`;
+$("#footer").innerHTML = `<nav class="foot" aria-label="Footer">${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</nav><p class="legal">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.<span>3D counsellor: <a href="https://studio.blender.org/characters/rain/" target="_blank" rel="noopener">Rain Rig</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>) Blender Foundation | studio.blender.org, clothes changed</span></p>`;
 /* Chat with Agent: a chat box that answers by keyword, only with what is written in data.js. Anything else goes to WhatsApp */
 {
   document.body.insertAdjacentHTML("beforeend", `<button class="btn wa" aria-expanded="false" aria-controls="agent">Chat with Agent</button>
@@ -503,40 +537,98 @@ if ($("#globe") && typeof LAND !== "undefined") {
   cv.onpointerup = cv.onpointercancel = () => { drag = null; since = performance.now(); };
 }
 
-/* The opening: a ribbon of light made of many thin lines, slowly turning. Drawn only while it can be seen */
+/* The wave of light at the top of every page: a bundle of fine bright lines in a blue glow, crossed by a softer dark green one.
+   Drawn by the graphics chip, only while it can be seen. Where that is not possible, the page keeps a still glow from the style sheet */
 if ($("#ribbon")) {
-  const cv = $("#ribbon"), g = cv.getContext("2d");
-  let W = 0, H = 0, seen = false, raf = 0, last = 0, t = 40;
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); go(); };
-  const draw = now => {
-    raf = 0;
-    const dt = Math.min(50, now - last); last = now; t += dt * .00042;
-    g.clearRect(0, 0, W, H);
-    const dark = document.documentElement.classList.contains("dark"), small = W < 900, n = small ? 30 : 52, steps = small ? 34 : 60;
-    const wash = g.createLinearGradient(0, H * .7, W, 0);
-    [[0, "23,166,115"], [.3, "13,90,65"], [.55, "47,107,255"], [.8, "23,71,209"], [1, "90,140,255"]].forEach(([k, c]) => wash.addColorStop(k, `rgb(${c})`));
-    g.strokeStyle = wash;
-    for (let i = 0; i < n; i++) {
-      const k = i / (n - 1), u = k - .5;
-      g.globalAlpha = (dark ? .75 : .62) * (.18 + .82 * Math.sin(k * Math.PI) ** 2); g.lineWidth = 1 + 1.7 * Math.abs(Math.sin(k * 5 + t * 1.5));
-      g.beginPath();
-      for (let s = 0; s <= steps; s++) {
-        const x = s / steps, wide = .5 * Math.sin(x * 3.6 + t * 1.3) + .16;
-        const y = H * ((small ? .3 : .36) + .17 * Math.sin(x * 4.2 - t * 1.1) - .1 * x + u * wide * .95 + .035 * Math.sin(x * 9 + k * 4 + t * 2));
-        if (s) g.lineTo(x * (W + 60) - 30, y); else g.moveTo(-30, y);
+  const cv = $("#ribbon"), gl = cv.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
+  const page = cv.parentNode.classList.contains("top");
+  const FRAG = `precision highp float; uniform vec2 size; uniform float t, dark, tall; uniform vec4 hand;
+    float g(float d, float w) { return exp(-d * d / (w * w)); }
+    void main() {
+      vec2 p = gl_FragCoord.xy / size; float x = p.x, y = 1. - p.y;
+      /* near the pointer the lines part, ripple and follow its movement. hand: place, strength and speed */
+      vec2 v = vec2((x - hand.x) * size.x / size.y, y - hand.y); float r = length(v), f = hand.z * exp(-r * r / .034), near = hand.z * exp(-r * r / .012);
+      y -= v.y * f * .5 - f * .011 * sin(r * 62. - t * 7.) + hand.w * f;
+      if (tall > .5) x = .22 + x * .78;
+      float px = 1.3 / size.y;
+      float mid = .52 + .105 * cos((x - .66) * 9.1 + .25 * sin(t * .5)) + .018 * sin(x * 5. - t * .7);
+      float wide = .014 + .034 * smoothstep(.34, .5, x) - .018 * g(x - .67, .1) + .075 * smoothstep(.68, 1.05, x);
+      float in1 = smoothstep(.3, .52, x), d = y - mid;
+      float body = g(d, wide * 1.15) * in1, halo = g(d, .07 + wide * 1.9) * smoothstep(.26, .72, x);
+      float lines = 0.;
+      for (int i = 0; i < 9; i++) {
+        float k = float(i) / 8. - .5;
+        float at = mid + k * wide * 1.9 + .010 * sin(x * (7. + k * 5.) + t * (.8 + k * .5) + k * 9.);
+        float w = max(px, .0016 + .0016 * sin(k * 20. + t * .6 + x * 4.));
+        lines += (.45 + .4 * sin(k * 14. + t)) * g(y - at, w);
+        lines += .16 * g(y - at, w * 5.);
       }
-      g.stroke();
-    }
-    g.globalAlpha = 1;
-    if (seen && !calm) go();
+      lines = clamp(lines * (1. + f * 1.5), 0., 1.) * in1;
+      float mid2 = .80 - .115 * cos((x - .66) * 6.6 - .2 * sin(t * .45)) + .012 * sin(x * 6. + t * .6);
+      float in2 = smoothstep(.3, .6, x), w2 = .02 + .06 * smoothstep(.6, 1., x);
+      float soft = (g(y - mid2, w2 * 1.6) * .75 + g(y - mid2 + w2 * .7, .010) * .5 + g(y - mid2 - w2 * .6, .007) * .45) * in2;
+      float flare = g(y - .665, .006 + .012 * g(x - .66, .2)) * g(x - .68, .22) * .55;
+      vec3 blue = mix(vec3(.25, .50, 1.), vec3(.09, .30, .86), smoothstep(.62, 1., x));
+      vec3 sky = vec3(.48, .67, 1.), green = mix(vec3(.12, .68, .48), vec3(.05, .40, .30), smoothstep(.6, 1., x));
+      float a = 0.; vec3 c = vec3(0.);
+      float q = halo * mix(.42, .5, dark); c = sky * q; a = q;
+      q = soft * .8; c = green * q + c * (1. - q); a = q + a * (1. - q);
+      q = clamp(body * (1. + f * .7), 0., 1.) * mix(.62, .92, smoothstep(.6, .95, x)); c = blue * q + c * (1. - q); a = q + a * (1. - q);
+      q = max(lines * .92, flare); c = vec3(.95, .985, 1.) * q + c * (1. - q); a = q + a * (1. - q);
+      float glow = near * .55 * clamp(halo + soft + body, 0., 1.) + f * .10; c += vec3(.55, .85, 1.) * glow; a = min(1., a + glow);
+      gl_FragColor = vec4(min(c, vec3(1.)), a);
+    }`;
+  const make = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return s; };
+  let prog = null;
+  const build = () => {
+    prog = gl.createProgram();
+    gl.attachShader(prog, make(gl.VERTEX_SHADER, "attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }")); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { prog = null; return; }
+    gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
   };
-  const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  new ResizeObserver(size).observe(cv);
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) go(); }).observe(cv);
-  /* the time in Sri Lanka */
+  if (gl) build();
+  if (!prog) cv.classList.add("still");
+  else {
+    const u = Object.fromEntries(["size", "t", "dark", "tall", "hand"].map(n => [n, gl.getUniformLocation(prog, n)]));
+    let seen = false, raf = 0, last = 0, t = 3, slow = 0, frames = 0, k = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 1.25);
+    const size = () => { cv.width = Math.max(2, Math.round(cv.clientWidth * k)); cv.height = Math.max(2, Math.round(cv.clientHeight * k)); gl.viewport(0, 0, cv.width, cv.height); go(); };
+    /* the hand of the visitor on the wave: it eases in, trails a little and lets go gently */
+    const at = { x: .7, y: .5, tx: .7, ty: .5, s: 0, ts: 0, v: 0, off: 0 };
+    const touch = (x, y) => { const b = cv.getBoundingClientRect(), a = (x - b.left) / b.width, c = (y - b.top) / b.height; if (c < 0 || c > 1) { at.ts = 0; return; } if (at.s < .03) { at.x = a; at.y = c; } at.tx = a; at.ty = c; at.ts = 1; };
+    addEventListener("pointermove", e => { if (seen && e.pointerType === "mouse") touch(e.clientX, e.clientY); }, { passive: true });
+    const finger = e => { if (seen) { touch(e.touches[0].clientX, e.touches[0].clientY); clearTimeout(at.off); at.off = setTimeout(() => { at.ts = 0; }, 900); } };
+    addEventListener("touchstart", finger, { passive: true }); addEventListener("touchmove", finger, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { at.ts = 0; });
+    const draw = now => {
+      raf = 0; if (gl.isContextLost()) return;
+      const dt = now - last; last = now; t += Math.min(50, dt) * .001;
+      const e = 1 - Math.pow(.87, Math.min(50, dt) / 16.7), oy = at.y; at.x += (at.tx - at.x) * e; at.y += (at.ty - at.y) * e; at.s += (at.ts - at.s) * e * .55; at.v += (Math.max(-.09, Math.min(.09, (at.y - oy) * 4)) - at.v) * e;
+      /* a slow computer gets a softer, cheaper picture */
+      if (dt < 400 && ++frames > 20) { slow += dt > 28 ? 1 : -1; slow = Math.max(0, slow); if (slow > 24 && k > .5) { k *= .7; slow = 0; frames = 0; size(); } }
+      gl.uniform2f(u.size, cv.width, cv.height); gl.uniform1f(u.t, t); gl.uniform4f(u.hand, at.x, at.y, at.s, at.v); gl.uniform1f(u.dark, document.documentElement.classList.contains("dark") ? 1 : 0); gl.uniform1f(u.tall, cv.width < cv.height * 1.05 ? 1 : 0);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (seen && !calm) go();
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    new ResizeObserver(size).observe(cv);
+    new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) go(); }).observe(cv);
+    cv.addEventListener("webglcontextlost", e => e.preventDefault()); cv.addEventListener("webglcontextrestored", () => { build(); if (prog) { for (const n in u) u[n] = gl.getUniformLocation(prog, n); size(); } });
+  }
+}
+/* the time in Sri Lanka */
+if ($("#clock")) {
   const c = $("#clock"), f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit", second: "2-digit" }), tick = () => { c.textContent = f.format(new Date()); };
   tick(); setInterval(tick, 1000);
 }
+$$("[data-courses]").forEach(x => { x.textContent = `${COURSES.length} courses`; });
+/* the panels on the home page: rows of real course names, moving slowly */
+$$(".names").forEach(box => {
+  const list = [...new Set(COURSES.filter(c => c.place === box.dataset.place).map(c => c.name))], n = +box.dataset.rows, per = Math.max(4, Math.ceil(list.length / n));
+  box.innerHTML = Array.from({ length: n }, (_, i) => { const r = Array.from({ length: per }, (_, k) => list[(i * per + k) % list.length]); return `<div style="--i:${i}">${[...r, ...r, ...r, ...r].map(x => `<span>${x}</span>`).join("")}</div>`; }).join("");
+});
+
+$$(".big-logo").forEach(x => { x.innerHTML = drawLogo("glass"); });
 
 /* University logos: three rows that slide in turns to the left and to the right */
 if ($("#uni-rows")) {
@@ -609,12 +701,6 @@ if ($("#way")) {
   };
   new ResizeObserver(lay).observe(box);
   addEventListener("scroll", aim, { passive: true });
-}
-
-/* The wall of programme names that slides past under "Take your degree in India" */
-if ($("#wall")) {
-  const names = [...new Set(COURSES.filter(c => c.place === "India").map(c => c.name))].filter(n => n.length < 42), rows = 5, per = Math.ceil(names.length / rows);
-  $("#wall").innerHTML = Array.from({ length: rows }, (_, i) => { const r = names.slice(i * per, (i + 1) * per); return `<div style="--i:${i}">${[...r, ...r].map(n => `<span>${n}</span>`).join("")}</div>`; }).join("");
 }
 
 /* Counsellor card: a tapped question is sent like a chat message, then answered */
@@ -813,13 +899,12 @@ const nothing = (box, f, clear) => {
 };
 
 /* The boarding pass on the home page: from Sri Lanka to one country after another, with a subject. Both flip over like the
-   board at an airport, and the headline follows the subject. Pressing the pass opens the finder with that choice */
+   board at an airport. Pressing the pass opens the finder with that choice */
 if ($("#pass")) {
-  const box = $("#pass"), role = $("#role"), be = $("#be"), head = $(".become"), flaps = $$(".flap", box), hold = $(".hold", box), link = $(".whole", box), plane = $(".plane", box);
+  const box = $("#pass"), flaps = $$(".flap", box), hold = $(".hold", box), link = $(".whole", box), plane = $(".plane", box);
   const TINT = ["#cfddff", "#bdeeda", "#dbe6f7", "#c9efe6"], order = [3, 0, 5, 1, 2, 8, 4, 6, 7, 9];
   /* the order of the countries takes turns between those with courses here and the others */
   const ready = LANDS.filter(l => COURSES.some(c => c.place === spot(l))), rest = LANDS.filter(l => !ready.includes(l)), lands = rest.flatMap((l, i) => i % 3 ? [l] : [ready[i / 3 % ready.length], l]);
-  const an = w => /^[aeiou]/.test(w) ? "Become an" : "Become a";
   let now = -1, play = !calm, spent = 0;
   const flip = (el, html) => {
     const old = el.dataset.now || ""; el.dataset.now = html;
@@ -832,28 +917,18 @@ if ($("#pass")) {
   const show = i => {
     now = i; spent = 0;
     const k = order[i % order.length], a = AREAS[k], l = lands[i % lands.length], n = COURSES.filter(c => fits(c, { subject: k, country: spot(l), level: "" })).length;
-    be.textContent = an(a.job); role.innerHTML = [...a.job].map((c, x) => `<span class="lt" style="--n:${x}">${c}</span>`).join("");
+    
     flip(flaps[0], `${flag(l.name)}${spot(l)}`); setTimeout(() => flip(flaps[1], a.name), calm ? 0 : 140); setTimeout(() => flip(flaps[2], n ? `${n} ${n === 1 ? "course" : "courses"}` : "Ask us"), calm ? 0 : 280);
     link.href = `courses.html?subject=${k}&country=${encodeURIComponent(spot(l))}&level=`;
     link.setAttribute("aria-label", `${a.name} in ${l.name}: open the course finder`);
     document.documentElement.style.setProperty("--tint", TINT[i % 4]);
     if (!calm) plane.animate([{ transform: "translateX(-40%)", opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { transform: "translateX(40%)", opacity: 0 }], { duration: 3600, easing: "cubic-bezier(.45,0,.4,1)" });
   };
-  /* the headline is as large as the longest word allows, so it keeps one size while the words change */
-  const rule = document.createElement("span"); rule.className = "rule";
-  const measure = () => {
-    const two = getComputedStyle(head).flexDirection === "column";
-    head.append(rule);
-    const widest = Math.max(...AREAS.map(a => { rule.textContent = two ? (a.job.length > 9 ? a.job : "Become an") : `${an(a.job)} ${a.job}`; return rule.offsetWidth; }));
-    rule.remove();
-    for (const x of $$(".fit", head)) x.style.fontSize = `${Math.min(1, head.clientWidth * .985 / widest).toFixed(3)}em`;
-  };
   const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause the boarding pass" : "Play the boarding pass"); };
   hold.onclick = () => { play = !play; label(); };
-  measure(); show(0); label();
-  document.fonts.ready.then(measure); document.fonts.addEventListener?.("loadingdone", measure); addEventListener("resize", measure);
+  show(0); label();
   /* it waits while the pointer rests on it, so that what is read is what opens */
-  setInterval(() => { const r = box.getBoundingClientRect(); if (play && !document.hidden && (r.bottom > 80 && r.top < innerHeight || head.getBoundingClientRect().bottom > 80) && !box.matches(":hover, :has(:focus-visible)") && (spent += 250) >= 4200) show(now + 1); }, 250);
+  setInterval(() => { const r = box.getBoundingClientRect(); if (play && !document.hidden && (r.bottom > 80 && r.top < innerHeight) && !box.matches(":hover, :has(:focus-visible)") && (spent += 250) >= 4200) show(now + 1); }, 250);
 }
 
 /* The finder on the home page: the answer is a few cards and a button to the full list */
@@ -924,7 +999,7 @@ $$(".course-list").forEach(box => {
   if (exact && !document.documentElement.classList.contains("look")) setTimeout(() => compare.open([exact]), 700);
 });
 
-$$("#main .chat-now").forEach(b => { b.onclick = () => $(".wa").click(); });
+$$("#main .chat-now, .go-chat").forEach(b => { b.onclick = () => $(".wa").click(); });
 /* names offered while typing in the forms */
 $$("#course-names").forEach(x => { x.innerHTML = [...new Set(COURSES.map(c => c.name))].map(n => `<option value="${n}">`).join(""); });
 
@@ -1056,7 +1131,7 @@ if ($("#questions")) $("#questions").innerHTML = QUESTIONS.map(x => `<details><s
 else {
   const root = document.documentElement, hover = matchMedia("(hover:hover)").matches;
   /* headlines come in by the word */
-  const heads = $$("#main h1:not(:has(.become)), #main h2:not(.sr):not([tabindex])").filter(h => h.textContent.trim());
+  const heads = $$("#main h1:not(.first), #main h2:not(.sr):not([tabindex])").filter(h => h.textContent.trim());
   heads.forEach(h => { const t = h.textContent.trim(); h.setAttribute("aria-label", t); h.innerHTML = t.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true"><span style="--n:${i}">${w}</span></span>`).join(" "); h.classList.add("wait"); });
   $$(".course").slice(0, 9).forEach(x => x.classList.add("flip"));
   const flips = $$(".flip, .faces img, .faq details, #steps li");
@@ -1084,28 +1159,7 @@ else {
   addEventListener("focusin", e => openAll(e.target));
   addEventListener("beforeprint", () => openAll());
 
-  /* the pointer: turns the logo */
-  const turns = $$(".turn"), flight = $("#stairs");
-  let px = 0, py = 0, sx = 0, sy = 0, moved = false;
-  if (hover) addEventListener("pointermove", e => { px = e.clientX / innerWidth - .5; py = e.clientY / innerHeight - .5; if (!moved && turns.some(t => t.on)) { moved = true; requestAnimationFrame(live); } }, { passive: true });
-  /* runs only while something still has to move */
-  const live = () => {
-    sx += (px - sx) * .09; sy += (py - sy) * .09;
-    turns.forEach(t => { if (t.on) t.style.transform = `rotateY(${(sx * 40).toFixed(1)}deg) rotateX(${(-sy * 24).toFixed(1)}deg)`; });
-    moved = Math.abs(px - sx) + Math.abs(py - sy) > .002;
-    if (moved) requestAnimationFrame(live);
-  };
-  /* a logo out of sight rests. The one in the footer swings into place when it is reached */
-  const eye = new IntersectionObserver(all => all.forEach(e => { $(".turn", e.target).on = e.isIntersecting; e.target.classList.toggle("off", !e.isIntersecting); }));
-  $$(".logo").forEach(logo => {
-    const mark = $(".p-mark", logo);
-    let spinning = false;
-    const spin = () => { if (spinning) return; spinning = true; mark.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 1300, easing: "cubic-bezier(.5,0,.15,1)" }).finished.finally(() => { spinning = false; }); };
-    if (logo.closest("footer")) logo.classList.add("off");
-    logo.addEventListener("pointerenter", spin);
-    logo.addEventListener("focus", spin);
-    eye.observe(logo);
-  });
+  const flight = $("#stairs");
   if (hover) {
     const pull = (el, f) => {
       let box, wait = 0;
@@ -1113,7 +1167,7 @@ else {
       el.addEventListener("pointermove", e => { if (wait || !box) return; wait = requestAnimationFrame(() => { wait = 0; if (box) f((e.clientX - box.left) / box.width - .5, (e.clientY - box.top) / box.height - .5); }); });
       el.addEventListener("pointerleave", () => { box = null; f(0, 0); });
     };
-    $$(".mark:not(.first), .tile:not(.chat), .person img, .faces img").forEach(el => { el.classList.add("tilt"); pull(el, (x, y) => { el.style.transform = x || y ? `perspective(50rem) rotateY(${(x * 16).toFixed(1)}deg) rotateX(${(-y * 14).toFixed(1)}deg) translateZ(1.4rem)` : ""; }); });
+    $$(".mark, .tile:not(.chat), .person img, .faces img").forEach(el => { el.classList.add("tilt"); pull(el, (x, y) => { el.style.transform = x || y ? `perspective(50rem) rotateY(${(x * 16).toFixed(1)}deg) rotateX(${(-y * 14).toFixed(1)}deg) translateZ(1.4rem)` : ""; }); });
     if (flight) pull(flight, (x, y) => { flight.style.setProperty("--ry", `${(x * 9).toFixed(1)}deg`); flight.style.setProperty("--rx", `${(y * -7).toFixed(1)}deg`); });
     $$("#main .btn").forEach(el => pull(el, (x, y) => { el.style.translate = x || y ? `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px` : ""; }));
   }
@@ -1135,12 +1189,86 @@ if (document.documentElement.classList.contains("look")) {
   }, true);
   /* at the top and the bottom the wheel must not go on to the page behind */
   addEventListener("wheel", e => { if (e.deltaY < 0 ? scrollY <= 0 : scrollY + innerHeight >= el.scrollHeight - 1) e.preventDefault(); }, { passive: false });
-  addEventListener("scroll", () => say({ tpk: "at", y: scrollY }), { passive: true });
+  /* down slowly, a rest at the end, quickly back, and again */
+  let ride = 0;
+  const roam = () => {
+    let y = 0, was = performance.now(), wait = 0, up = false; cancelAnimationFrame(ride);
+    const step = now => {
+      const dt = Math.min(60, now - was), end = document.documentElement.scrollHeight - innerHeight; was = now;
+      if (wait > 0) wait -= dt;
+      else if (up) { y = Math.max(0, y - Math.max(40, y * 3.4) * dt / 1000); if (y <= 0) { up = false; wait = 1200; } }
+      else { y = Math.min(end, y + 340 * dt / 1000); if (y >= end) { up = true; wait = 1100; } }
+      scrollTo({ top: y, behavior: "instant" }); ride = requestAnimationFrame(step);
+    };
+    if (!calm) ride = requestAnimationFrame(step);
+  };
   addEventListener("message", e => {
     if (e.source !== parent || !e.data) return;
-    if (e.data.tpk === "top") scrollTo({ top: 0, behavior: "instant" });
+    if (e.data.tpk === "top") { cancelAnimationFrame(ride); scrollTo({ top: 0, behavior: "instant" }); }
+    if (e.data.tpk === "roam") roam();
     if (e.data.tpk === "dark") document.documentElement.classList.toggle("dark", !!e.data.on);
-    if (e.data.tpk === "by") scrollBy({ top: +e.data.y || 0, behavior: "instant" });
   });
   addEventListener("load", () => Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 600))]).then(() => say({ tpk: "ready" })));
+}
+
+/* The mouse. The black cap is the real pointer of the browser, so it never lags. Two things follow it: the tassel, which hangs from the
+   cap and swings with the hand, and a round light, which grows over buttons and says "View" over cards */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.documentElement.classList.contains("look")) {
+  document.body.insertAdjacentHTML("beforeend", `<div class="halo" aria-hidden="true"><i></i><b></b></div><svg class="tassel" viewBox="-6 -2 12 22" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M0 0v7"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z"/></g><path d="M0 0v7" stroke="#000" stroke-width="1.300" stroke-linecap="round"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z" fill="#000"/><path d="M-1.700 8.700h3.400" stroke="#fff" stroke-width=".7"/></svg>`);
+  const halo = $(".halo"), glow = $("i", halo), word = $("b", halo), tas = $(".tassel");
+  let x = -200, y = -200, hx = x, hy = y, size = 30, goal = 30, off = 0, offTo = 0, a = 0, v = 0, pace = 0, last = 0, run = 0, mode = "", down = false, over = null, stale = false, seen = false;
+  const HANG = { rest: [32.57, 22.81, 1], press: [37.12, 25.90, 1.15] };
+  const read = el => {
+    over = el; let m = "", text = "";
+    if (!el || !el.closest) m = "none";
+    else if (el.closest("input:not([type=checkbox], [type=file]), textarea, iframe")) m = "type";
+    else {
+      const hit = el.closest("a, button, summary, select, label, [role=button], .frame"), slide = el.closest(".globe canvas, .reel, .world"), book = el.closest(".leaves"), card = el.closest(".panel");
+      if (hit) { const r = hit.getBoundingClientRect(); m = "press"; if (!hit.matches("button, summary, label, select") && r.height > 90 && r.width > 200 || hit.matches(".frame")) { m = "card"; text = hit.matches(".frame") ? "Open" : "View"; } }
+      else if (book) { m = "card"; text = "Turn"; }
+      else if (slide) { m = "card"; text = "Drag"; }
+      else if (card) { m = "card"; text = "View"; }
+    }
+    if (m === mode && (!text || text === word.textContent)) return;
+    if (m === "press" || m === "card") v += (mode === "press" || mode === "card") ? 0 : 5;
+    mode = m; if (text) word.textContent = text;
+    halo.dataset.mode = m; tas.classList.toggle("off", m === "type" || m === "none");
+    goal = m === "card" ? 104 : m === "press" ? 64 : 30; offTo = m === "card" ? 1 : 0;
+  };
+  const hang = () => { const [tx, ty, k] = mode === "press" || mode === "card" ? HANG.press : HANG.rest; tas.style.transform = `translate(${x + tx}px, ${y + ty}px) scale(${k}) rotate(${a.toFixed(2)}deg)`; };
+  const frame = now => {
+    const dt = Math.min(2.2, (now - last) / 16.7 || 1); last = now;
+    if (stale) { stale = false; read(document.elementFromPoint(x, y)); }
+    const f = 1 - Math.pow(calm ? 0 : .8, dt);
+    hx += (x - hx) * f; hy += (y - hy) * f; size += (goal * (down ? .8 : 1) - size) * f; off += (offTo - off) * f;
+    halo.style.transform = `translate(${(hx + off * 20).toFixed(1)}px, ${(hy + off * 24).toFixed(1)}px)`; glow.style.transform = `scale(${(size / 104).toFixed(4)})`;
+    /* the tassel is a small pendulum that the hand pushes */
+    if (!calm) { v += (-a * .055 + Math.max(-9, Math.min(9, pace * .5))) * dt; v *= Math.pow(.9, dt); a = Math.max(-78, Math.min(78, a + v * dt)); pace *= .55; }
+    hang();
+    run = Math.abs(x - hx) + Math.abs(y - hy) > .1 || Math.abs(goal * (down ? .8 : 1) - size) > .2 || Math.abs(a) + Math.abs(v) > .15 || Math.abs(offTo - off) > .01 ? requestAnimationFrame(frame) : 0;
+  };
+  const wake = () => { if (!run) { last = performance.now(); run = requestAnimationFrame(frame); } };
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    if (!seen) { seen = true; hx = e.clientX; hy = e.clientY; halo.classList.add("on"); tas.classList.add("on"); }
+    pace += e.clientX - x > 300 || x < 0 ? 0 : e.clientX - x; x = e.clientX; y = e.clientY;
+    if (e.target !== over) read(e.target);
+    /* close to the right and lower edge the browser shows its own arrow */
+    tas.classList.toggle("edge", x > innerWidth - 56 || y > innerHeight - 56);
+    hang(); wake();
+  }, { passive: true });
+  addEventListener("scroll", () => { stale = seen; if (seen) wake(); }, { passive: true });
+  addEventListener("pointerdown", () => { down = true; wake(); }); addEventListener("pointerup", () => { down = false; wake(); });
+  document.documentElement.addEventListener("pointerleave", () => { seen = false; halo.classList.remove("on"); tas.classList.remove("on"); });
+  /* a dialog lies above everything else, so the two move into it while it is open */
+  new MutationObserver(() => { const d = $("dialog[open]") || document.body; if (halo.parentNode !== d) d.append(halo, tas); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+  /* a panel opens its page wherever it is pressed */
+  $$(".panel").forEach(p => p.addEventListener("click", e => { if (!e.target.closest("a, button") && !String(getSelection())) $("a[href]", p)?.click(); }));
+}
+
+/* once the page has moved, the logo at the top folds down to TPK. On phones it steps aside while the visitor reads on */
+{
+  const logo = $("#header .logo"); let last = scrollY;
+  const fold = () => { const y = scrollY; logo.classList.toggle("small", y > 90); logo.classList.toggle("aside", innerWidth <= 760 && y > 90 && y > last); if (Math.abs(y - last) > 6 || y < 90) last = y; };
+  addEventListener("scroll", fold, { passive: true }); fold();
 }

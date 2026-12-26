@@ -33,7 +33,7 @@ $$("canvas.world").forEach(cv => {
   const way = (a, b) => { const [x0, y0] = put(a), [x1, y1] = put(b), d = Math.hypot(x1 - x0, y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - d * .24; return u => { const v = 1 - u; return [v * v * x0 + 2 * v * u * mx + u * u * x1, v * v * y0 + 2 * v * u * my + u * u * y1]; }; };
   const label = (x, y, text, back, ink) => {
     g.font = '600 16px "Funnel Display","Segoe UI",sans-serif';
-    const w = g.measureText(text).width + 22, tx = Math.max(6, Math.min(W - w - 6, x - w / 2)), ty = y - 42 < 4 ? y + 12 : y - 42;
+    const w = g.measureText(text).width + 22, tx = Math.max(6, Math.min(W - w - 6, x - w / 2)), ty = Math.min(H - 34, y - 42 < 4 ? y + 12 : y - 42);
     g.fillStyle = back; g.beginPath(); g.roundRect(tx, ty, w, 30, 10); g.fill(); g.fillStyle = ink; g.textBaseline = "middle"; g.fillText(text, tx + 11, ty + 16);
   };
   const draw = t => {
@@ -47,15 +47,15 @@ $$("canvas.world").forEach(cv => {
     const on = pins[now], f = way(HOME, on.at), grow = calm ? 1 : Math.min(1, Math.max(0, (t - since - 100) / 900));
     const small = Math.max(3.5, Math.min(6, W / 200));
     pins.forEach(l => { if (l === on) return; const [x, y] = put(l.at); g.fillStyle = "#9fe8c9"; g.beginPath(); g.arc(x, y, small, 0, 7); g.fill(); });
-    g.strokeStyle = "#2f6bff"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(...f(0)); for (let i = 1; i <= 40 * grow; i++) g.lineTo(...f(i / 40)); g.stroke();
+    g.strokeStyle = "#8fb0ff"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(...f(0)); for (let i = 1; i <= 40 * grow; i++) g.lineTo(...f(i / 40)); g.stroke();
     const [hx, hy] = put(HOME), [x, y] = put(on.at), beat = calm ? .4 : (t / 1500) % 1;
     g.fillStyle = "#2f6bff"; g.beginPath(); g.arc(hx, hy, small + 1.5, 0, 7); g.fill();
     if (grow === 1) {
-      g.strokeStyle = `rgba(255,228,138,${1 - beat})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, small + 2 + beat * 18, 0, 7); g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${1 - beat})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, small + 2 + beat * 18, 0, 7); g.stroke();
       if (!calm) { const [ax, ay] = f(((t - since) / 2400) % 1); g.fillStyle = "#fff"; g.beginPath(); g.arc(ax, ay, 4.5, 0, 7); g.fill(); }
     }
     g.fillStyle = "#9fe8c9"; g.beginPath(); g.arc(x, y, small + 2.5, 0, 7); g.fill();
-    if (Math.hypot(x - hx, y - hy) > 60) label(hx, hy + 56, "Sri Lanka", "#2f6bff", "#06281f");
+    if (Math.hypot(x - hx, y - hy) > 60) label(hx, hy + 56, "Sri Lanka", "#9fe8c9", "#06281f");
     /* closer up there is room for the names of the others too */
     if (view !== "Whole world") {
       g.font = '600 14px "Funnel Display","Segoe UI",sans-serif'; g.textBaseline = "middle"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#06281f"; g.fillStyle = "#fff";

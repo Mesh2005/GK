@@ -4,6 +4,10 @@ const SITE = {
   /* true: animations play for everyone, for the demo.
      Set to false at launch, so visitors who turned animations off on their device get a still site. */
   alwaysAnimate: true,
+  /* true: the site opens in dark mode. false: it opens in white. The sun and moon button switches it for each visitor */
+  startsDark: true,
+  /* how the logo at the top appears: "draw" (a line of light draws it), "glass" (clear glass with the wave inside) or "both" */
+  logo: "draw",
   /* Address that receives application forms. Empty: the form is a preview and sends nothing.
      Add it at hosting, once the academy's email and document storage are connected. */
   applyUrl: "",
@@ -99,18 +103,36 @@ const UNIS = [
   ["stanford", "Stanford University"],
   ["oxford", "University of Oxford"],
   ["imperial", "Imperial College London"],
+  ["ucl", "University College London"],
+  ["eth", "ETH Zurich"],
+  ["melbourne", "The University of Melbourne"],
+  ["sydney", "The University of Sydney"],
+  ["monash", "Monash University"],
+  ["toronto", "University of Toronto"],
   ["mcgill", "McGill University"],
   ["ubc", "The University of British Columbia"],
   ["tum", "Technical University of Munich"],
   ["heidelberg", "Heidelberg University"],
+  ["trinity", "Trinity College Dublin"],
+  ["ucd", "University College Dublin"],
   ["aalto", "Aalto University"],
+  ["kth", "KTH Royal Institute of Technology"],
+  ["delft", "Delft University of Technology"],
+  ["amsterdam", "University of Amsterdam"],
   ["sorbonne", "Sorbonne University"],
   ["bologna", "University of Bologna"],
+  ["polimi", "Politecnico di Milano"],
   ["vienna", "University of Vienna"],
   ["tokyo", "The University of Tokyo"],
   ["kyoto", "Kyoto University"],
   ["seoul", "Seoul National University"],
   ["kaist", "KAIST"],
+  ["auckland", "University of Auckland"],
+  ["otago", "University of Otago"],
+  ["bristol", "University of Bristol"],
+  ["liverpool", "University of Liverpool"],
+  ["york", "University of York"],
+  ["aberdeen", "University of Aberdeen"],
   ["illinois", "Illinois Tech"]
 ];
 
