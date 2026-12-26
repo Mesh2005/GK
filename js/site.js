@@ -398,7 +398,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     try { sessionStorage.setItem("tpk-chat", JSON.stringify([...past(), text].slice(-12))); } catch {}
     b.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
     down();
-    setTimeout(() => { if (answer(b, text).wave) window.girl?.greet(); down(); }, 650 + Math.random() * 450);
+    setTimeout(() => { const a = answer(b, text); if (a.wave) window.girl?.greet(null, a.say); else window.girl?.say(a.say); down(); }, 650 + Math.random() * 450);
   };
   let begun = false;
   const show = on => {
