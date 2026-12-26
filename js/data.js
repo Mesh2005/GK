@@ -60,29 +60,29 @@ const COUNTRIES = [
 
 /* Every country a student can ask about: the list beside the globe, the world map and the course finder.
    `at` is [longitude, latitude]. A country with `page` has its own page. The others share country.html. Each page shows `zone` (its time, in `city` where a
-   country has several), `speak` and `money`. `place` is its name in COURSES where that is different. `also` holds other words people type for it in the chat. */
+   country has several), `speak` and `money`. `intake` is the month its main intake usually starts (1 is January), then a second one. `place` is its name in COURSES where that is different. `also` holds other words people type for it in the chat. */
 const LANDS = [
-  { name: "India", at: [77, 13], page: "study-in-india.html", zone: "Asia/Kolkata", speak: "Hindi, English and many others", money: "Indian rupee" },
-  { name: "United Kingdom", at: [-1.5, 52.5], zone: "Europe/London", speak: "English", money: "Pound sterling", also: "uk|britain|england|scotland|wales" },
-  { name: "Australia", at: [145, -37.8], zone: "Australia/Melbourne", city: "Melbourne", speak: "English", money: "Australian dollar" },
-  { name: "Canada", at: [-79.4, 43.7], page: "study-in-canada.html", zone: "America/Toronto", city: "Toronto", speak: "English and French", money: "Canadian dollar" },
-  { name: "United States", place: "USA", at: [-117.8, 33.9], page: "study-in-usa.html", zone: "America/Los_Angeles", city: "California", speak: "English", money: "US dollar" },
-  { name: "New Zealand", at: [174.8, -36.9], zone: "Pacific/Auckland", speak: "English and Māori", money: "New Zealand dollar" },
-  { name: "Germany", at: [13.4, 52.5], zone: "Europe/Berlin", speak: "German", money: "Euro" },
-  { name: "Ireland", at: [-6.3, 53.3], zone: "Europe/Dublin", speak: "English and Irish", money: "Euro" },
-  { name: "Finland", at: [24.9, 60.2], zone: "Europe/Helsinki", speak: "Finnish and Swedish", money: "Euro" },
-  { name: "Sweden", at: [18.1, 59.3], zone: "Europe/Stockholm", speak: "Swedish", money: "Swedish krona" },
-  { name: "Netherlands", at: [4.9, 52.4], zone: "Europe/Amsterdam", speak: "Dutch", money: "Euro", also: "holland" },
-  { name: "France", at: [2.4, 48.9], zone: "Europe/Paris", speak: "French", money: "Euro" },
-  { name: "Italy", at: [12.5, 41.9], zone: "Europe/Rome", speak: "Italian", money: "Euro" },
-  { name: "Austria", at: [16.4, 48.2], zone: "Europe/Vienna", speak: "German", money: "Euro" },
-  { name: "Switzerland", at: [8.5, 47.4], zone: "Europe/Zurich", speak: "German, French, Italian and Romansh", money: "Swiss franc" },
-  { name: "Cyprus", at: [33.4, 35.2], zone: "Asia/Nicosia", speak: "Greek and Turkish", money: "Euro" },
-  { name: "Malaysia", at: [101.7, 3.1], page: "study-in-malaysia.html", zone: "Asia/Kuala_Lumpur", speak: "Malay", money: "Ringgit" },
-  { name: "Singapore", at: [103.8, 1.35], zone: "Asia/Singapore", speak: "English, Malay, Mandarin and Tamil", money: "Singapore dollar" },
-  { name: "United Arab Emirates (Dubai)", place: "Dubai", at: [55.3, 25.2], page: "study-in-dubai.html", zone: "Asia/Dubai", speak: "Arabic", money: "UAE dirham" },
-  { name: "Japan", at: [139.7, 35.7], zone: "Asia/Tokyo", speak: "Japanese", money: "Yen" },
-  { name: "South Korea", at: [127, 37.6], zone: "Asia/Seoul", speak: "Korean", money: "Won", also: "korea" }
+  { name: "India", at: [77, 13], intake: [8], page: "study-in-india.html", zone: "Asia/Kolkata", speak: "Hindi, English and many others", money: "Indian rupee" },
+  { name: "United Kingdom", at: [-1.5, 52.5], intake: [9, 1], zone: "Europe/London", speak: "English", money: "Pound sterling", also: "uk|britain|england|scotland|wales" },
+  { name: "Australia", at: [145, -37.8], intake: [2, 7], zone: "Australia/Melbourne", city: "Melbourne", speak: "English", money: "Australian dollar" },
+  { name: "Canada", at: [-79.4, 43.7], intake: [9, 1], page: "study-in-canada.html", zone: "America/Toronto", city: "Toronto", speak: "English and French", money: "Canadian dollar" },
+  { name: "United States", place: "USA", at: [-117.8, 33.9], intake: [8, 1], page: "study-in-usa.html", zone: "America/Los_Angeles", city: "California", speak: "English", money: "US dollar" },
+  { name: "New Zealand", at: [174.8, -36.9], intake: [2, 7], zone: "Pacific/Auckland", speak: "English and Māori", money: "New Zealand dollar" },
+  { name: "Germany", at: [13.4, 52.5], intake: [10, 4], zone: "Europe/Berlin", speak: "German", money: "Euro" },
+  { name: "Ireland", at: [-6.3, 53.3], intake: [9, 1], zone: "Europe/Dublin", speak: "English and Irish", money: "Euro" },
+  { name: "Finland", at: [24.9, 60.2], intake: [8], zone: "Europe/Helsinki", speak: "Finnish and Swedish", money: "Euro" },
+  { name: "Sweden", at: [18.1, 59.3], intake: [9, 1], zone: "Europe/Stockholm", speak: "Swedish", money: "Swedish krona" },
+  { name: "Netherlands", at: [4.9, 52.4], intake: [9, 2], zone: "Europe/Amsterdam", speak: "Dutch", money: "Euro", also: "holland" },
+  { name: "France", at: [2.4, 48.9], intake: [9], zone: "Europe/Paris", speak: "French", money: "Euro" },
+  { name: "Italy", at: [12.5, 41.9], intake: [10], zone: "Europe/Rome", speak: "Italian", money: "Euro" },
+  { name: "Austria", at: [16.4, 48.2], intake: [10], zone: "Europe/Vienna", speak: "German", money: "Euro" },
+  { name: "Switzerland", at: [8.5, 47.4], intake: [9, 2], zone: "Europe/Zurich", speak: "German, French, Italian and Romansh", money: "Swiss franc" },
+  { name: "Cyprus", at: [33.4, 35.2], intake: [9, 1], zone: "Asia/Nicosia", speak: "Greek and Turkish", money: "Euro" },
+  { name: "Malaysia", at: [101.7, 3.1], intake: [9, 2], page: "study-in-malaysia.html", zone: "Asia/Kuala_Lumpur", speak: "Malay", money: "Ringgit" },
+  { name: "Singapore", at: [103.8, 1.35], intake: [8, 1], zone: "Asia/Singapore", speak: "English, Malay, Mandarin and Tamil", money: "Singapore dollar" },
+  { name: "United Arab Emirates (Dubai)", place: "Dubai", at: [55.3, 25.2], intake: [9], page: "study-in-dubai.html", zone: "Asia/Dubai", speak: "Arabic", money: "UAE dirham" },
+  { name: "Japan", at: [139.7, 35.7], intake: [4, 10], zone: "Asia/Tokyo", speak: "Japanese", money: "Yen" },
+  { name: "South Korea", at: [127, 37.6], intake: [3, 9], zone: "Asia/Seoul", speak: "Korean", money: "Won", also: "korea" }
 ];
 
 /* The numbers that roll into place on the home page and the Study Abroad page. They count what exists worldwide */
@@ -90,6 +90,28 @@ const TOTALS = [
   { number: "30,000+", what: "universities" },
   { number: "1,24,000+", what: "bachelor's degrees" },
   { number: "1,30,000+", what: "programs in total", note: "Bachelor's, master's, PhD and diplomas" }
+];
+
+/* The moving rows of university logos on the home page. To take one out, delete its line. A new logo goes in assets/unis: one colour on a transparent background */
+const UNIS = [
+  ["harvard", "Harvard University"],
+  ["mit", "Massachusetts Institute of Technology"],
+  ["stanford", "Stanford University"],
+  ["oxford", "University of Oxford"],
+  ["imperial", "Imperial College London"],
+  ["mcgill", "McGill University"],
+  ["ubc", "The University of British Columbia"],
+  ["tum", "Technical University of Munich"],
+  ["heidelberg", "Heidelberg University"],
+  ["aalto", "Aalto University"],
+  ["sorbonne", "Sorbonne University"],
+  ["bologna", "University of Bologna"],
+  ["vienna", "University of Vienna"],
+  ["tokyo", "The University of Tokyo"],
+  ["kyoto", "Kyoto University"],
+  ["seoul", "Seoul National University"],
+  ["kaist", "KAIST"],
+  ["illinois", "Illinois Tech"]
 ];
 
 /* Subject areas: the boarding pass on the home page (`job` is the word in its headline), the Courses page and the finder. `match` finds their courses in COURSES by name, `also` holds words people type in the chat */

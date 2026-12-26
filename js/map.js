@@ -20,7 +20,7 @@ $$("canvas.world").forEach(cv => {
   /* the land. On arrival the dots appear in a ring that spreads from Sri Lanka */
   const land = t => {
     const age = calm ? 9 : (t - born) / 1000, s = k(), r = Math.min(s * 1.25, 13), [hx, hy] = put(HOME);
-    p.setTransform(dpr, 0, 0, dpr, 0, 0); p.clearRect(0, 0, W, H); p.fillStyle = "#8fb4c4"; p.beginPath();
+    p.setTransform(dpr, 0, 0, dpr, 0, 0); p.clearRect(0, 0, W, H); p.fillStyle = "#8fc2b0"; p.beginPath();
     for (let i = 0; i < LAND.length; i += 2) {
       const x = W / 2 + (LAND[i] / 10 - cam[0]) * s, y = H / 2 - (LAND[i + 1] / 10 - cam[1]) * s;
       if (x < -9 || x > W + 9 || y < -9 || y > H + 9) continue;
@@ -46,19 +46,19 @@ $$("canvas.world").forEach(cv => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(sheet, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const on = pins[now], f = way(HOME, on.at), grow = calm ? 1 : Math.min(1, Math.max(0, (t - since - 100) / 900));
     const small = Math.max(3.5, Math.min(6, W / 200));
-    pins.forEach(l => { if (l === on) return; const [x, y] = put(l.at); g.fillStyle = "#ffe48a"; g.beginPath(); g.arc(x, y, small, 0, 7); g.fill(); });
-    g.strokeStyle = "#ff5a36"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(...f(0)); for (let i = 1; i <= 40 * grow; i++) g.lineTo(...f(i / 40)); g.stroke();
+    pins.forEach(l => { if (l === on) return; const [x, y] = put(l.at); g.fillStyle = "#9fe8c9"; g.beginPath(); g.arc(x, y, small, 0, 7); g.fill(); });
+    g.strokeStyle = "#2f6bff"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.moveTo(...f(0)); for (let i = 1; i <= 40 * grow; i++) g.lineTo(...f(i / 40)); g.stroke();
     const [hx, hy] = put(HOME), [x, y] = put(on.at), beat = calm ? .4 : (t / 1500) % 1;
-    g.fillStyle = "#ff5a36"; g.beginPath(); g.arc(hx, hy, small + 1.5, 0, 7); g.fill();
+    g.fillStyle = "#2f6bff"; g.beginPath(); g.arc(hx, hy, small + 1.5, 0, 7); g.fill();
     if (grow === 1) {
       g.strokeStyle = `rgba(255,228,138,${1 - beat})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, small + 2 + beat * 18, 0, 7); g.stroke();
       if (!calm) { const [ax, ay] = f(((t - since) / 2400) % 1); g.fillStyle = "#fff"; g.beginPath(); g.arc(ax, ay, 4.5, 0, 7); g.fill(); }
     }
-    g.fillStyle = "#ffe48a"; g.beginPath(); g.arc(x, y, small + 2.5, 0, 7); g.fill();
-    if (Math.hypot(x - hx, y - hy) > 60) label(hx, hy + 56, "Sri Lanka", "#ff5a36", "#0b2e3b");
+    g.fillStyle = "#9fe8c9"; g.beginPath(); g.arc(x, y, small + 2.5, 0, 7); g.fill();
+    if (Math.hypot(x - hx, y - hy) > 60) label(hx, hy + 56, "Sri Lanka", "#2f6bff", "#06281f");
     /* closer up there is room for the names of the others too */
     if (view !== "Whole world") {
-      g.font = '600 14px "Funnel Display","Segoe UI",sans-serif'; g.textBaseline = "middle"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#0a2c39"; g.fillStyle = "#fff";
+      g.font = '600 14px "Funnel Display","Segoe UI",sans-serif'; g.textBaseline = "middle"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#06281f"; g.fillStyle = "#fff";
       const w0 = g.measureText(on.name).width + 34, used = [[x - w0 / 2, y - 46, w0, 58]];
       for (const l of pins) {
         const [a, b] = put(l.at), n = spot(l), w = g.measureText(n).width, q = [a - w / 2 - 3, b + 8, w + 6, 20];
@@ -66,7 +66,7 @@ $$("canvas.world").forEach(cv => {
         used.push(q); g.strokeText(n, a - w / 2, b + 19); g.fillText(n, a - w / 2, b + 19);
       }
     }
-    label(x, y, on.name, "#fff", "#0b2e3b");
+    label(x, y, on.name, "#fff", "#06281f");
     if (!calm || dirty || far > .05) go();
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };

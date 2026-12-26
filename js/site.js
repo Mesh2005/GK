@@ -32,9 +32,7 @@ const saved = {
 };
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5.5 16 3 12.6 3 9.1 3 6.300 5.200 4.200 7.800 4.200c1.700 0 3.300.9 4.200 2.400.9-1.500 2.500-2.400 4.200-2.400 2.600 0 4.800 2.100 4.800 4.900 0 3.500-2.500 6.900-9 11.400z"/></svg>';
 
-/* The menu, shared by every page: small flat icons that float over the page.
-   Pointing at one opens a message bubble with the page itself, small. The longer the pointer rests there, the bigger it slowly gets. Pressing it jumps to the page.
-   Computers have the icons down the left side, phones and tablets along the bottom, always on a gentle curve. */
+/* The menu, shared by every page: flat icons that fly out of the Menu button, each with the name of its page */
 const LINES = {
   phone: "M5 3.500h4l1.700 4.500-2.300 1.700a12 12 0 0 0 5.900 5.900L16 13.300l4.500 1.700v4c0 1-.7 1.500-1.500 1.500C10.500 20.500 3.500 13.500 3.500 5c0-.8.5-1.500 1.500-1.500Z"
 };
@@ -59,16 +57,18 @@ const here = p => p === itemOf(page);
 const solid = (part, slices) => `<span class="part p-${part}">${Array.from({ length: slices }, (_, i) => `<img src="assets/img/logo-${part}-${i && i < slices - 1 ? "side" : "front"}.webp" alt="" style="--z:${i - (slices - 1) / 2}">`).join("")}</span>`;
 const LOGO = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>`;
 $("#header").innerHTML = `${LOGO}
-  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button><a class="call" href="${SITE.phoneLink}">${line("phone")}<span>${SITE.phone}</span></a></div>
-  <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => {
-    return `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}" href="${p.page}" aria-label="${p.name}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i></a>`;
-  }).join("")}</nav>`;
+  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button>
+    <a class="btn go-apply" href="apply.html">Apply</a><button class="menu-btn" aria-expanded="false" aria-label="Open the menu"><b>Menu</b><i></i></button></div>
+  <div class="veil"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>
+    <div class="veil-in"><div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
+    <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours}</p></div></div></div>
+  <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " last" : ""}" style="--i:${i}" href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i><b>${p.name}</b></a>`).join("")}</nav>`;
 saved.show();
 
 /* Light and dark. White is the default; the choice is kept in this browser. The new colours spread from the button in a circle */
 {
   const root = document.documentElement, b = $(".lamp"), isDark = () => root.classList.contains("dark");
-  const label = () => { b.setAttribute("aria-label", isDark() ? "Switch to light colours" : "Switch to dark colours"); $('meta[name="theme-color"]').content = isDark() ? "#071c25" : "#ffffff"; };
+  const label = () => { b.setAttribute("aria-label", isDark() ? "Switch to light colours" : "Switch to dark colours"); $('meta[name="theme-color"]').content = isDark() ? "#051a14" : "#ffffff"; };
   label();
   b.onclick = () => {
     const turn = () => {
@@ -84,29 +84,27 @@ saved.show();
     v.finished.finally(() => root.classList.remove("dimming"));
   };
 }
+/* The menu. At rest only the "Menu" button shows. It drops a sheet over the page, and the floating icons fly out of the button to
+   their places, each with its name. Pointing at an icon opens a message bubble beside it that holds the page itself */
 {
-  const root = document.documentElement, dock = $(".dock"), dots = $$(".dot");
-  let busy = false, tuck = 0;
-  const isOut = () => dock.classList.contains("out");
+  const root = document.documentElement, dock = $(".dock"), dots = $$(".dot"), menu = $(".menu-btn"), veil = $(".veil");
+  let busy = false;
+  const isOut = () => root.classList.contains("spread");
 
-  /* The message bubble: one for all icons. It opens beside the icon under the pointer, with its tail on that icon, and holds
-     the page itself, small: first a picture of it, then the live page. When the pointer rests on the icon or moves into the bubble,
-     it grows until it nearly fills the screen, and the mouse wheel scrolls the page inside */
+  /* The message bubble: one for all icons. First a picture of the page, then the live page. When the pointer rests on the icon
+     or moves into the bubble, it grows, and the mouse wheel scrolls the page inside */
   document.body.insertAdjacentHTML("beforeend", `<div class="cloud" aria-hidden="true"><div class="frame"><div class="shots">${ITEMS.map(p => `<img alt="" data-src="assets/pages/${p.page.replace(".html", ".webp")}">`).join("")}</div></div></div>`);
   const cloud = $(".cloud"), frame = $(".frame", cloud), shots = $(".shots", cloud), pics = $$("img", cloud);
-  let told = -1, soon = 0, gone = 0, swell = 0, fit = {}, lives = [];
+  let told = -1, soon = 0, gone = 0, swell = 0, lives = [];
   const live = () => lives.find(x => x.k === told);
   const send = (x, m) => x && x.el.contentWindow?.postMessage(m, "*");
-  const hush = () => { clearTimeout(soon); clearTimeout(gone); clearTimeout(swell); gone = 0; told = -1; cloud.classList.remove("on"); };
-  /* icons move a little under the pointer, so it only counts as gone when it is off the whole row of icons */
-  let at = [0, 0];
-  addEventListener("pointermove", e => { at = [e.clientX, e.clientY]; }, { passive: true, capture: true });
-  const onDock = () => { const r = dock.getBoundingClientRect(); return dock.matches(":hover") || at[0] > r.left - 12 && at[0] < r.right + 12 && at[1] > r.top - 12 && at[1] < r.bottom + 12; };
-  const leave = () => { clearTimeout(soon); if (!gone && !busy) gone = setTimeout(() => { gone = 0; if (told >= 0 && onDock() && !busy) leave(); else hush(); }, 420); };
+  const hush = () => { clearTimeout(soon); clearTimeout(gone); clearTimeout(swell); gone = 0; told = -1; cloud.classList.remove("on"); dots.forEach(x => x.classList.remove("told")); };
+  const leave = () => { clearTimeout(soon); if (!gone && !busy) gone = setTimeout(() => { gone = 0; if (told >= 0 && dock.matches(":hover") && !busy) leave(); else hush(); }, 420); };
   const grow = () => { clearTimeout(swell); if (told >= 0) cloud.classList.add("grow"); };
   const tell = k => {
-    if (busy || k === told) return;
+    if (busy || k === told || !isOut() || getComputedStyle(cloud).display === "none") return;
     told = k; clearTimeout(swell);
+    dots.forEach((x, i) => x.classList.toggle("told", i === k));
     pics.forEach((x, i) => { if (!x.src) x.src = x.dataset.src; x.classList.toggle("on", i === k); });
     /* the live page. The last three stay ready */
     let me = live();
@@ -119,21 +117,18 @@ saved.show();
     while (lives.length > 3) lives.shift().el.remove();
     lives.forEach(x => { x.el.classList.toggle("on", x === me); });
     send(me, { tpk: "top" }); me.y = 0;
-    const d = dots[k], under = getComputedStyle(dock).display === "flex", rem = parseFloat(getComputedStyle(root).fontSize), box = dock.getBoundingClientRect(), W = innerWidth, H = innerHeight, pad = rem * .55;
+    const d = dots[k], rem = parseFloat(getComputedStyle(root).fontSize), box = dock.getBoundingClientRect(), W = innerWidth, H = innerHeight, pad = rem * .55;
     /* the place of the icon at rest: it may still be on its way */
-    const x = box.left + d.offsetLeft + d.offsetWidth / 2, y = box.top + d.offsetTop + d.offsetHeight / 2;
-    const start = under ? 12 : x + d.offsetWidth / 2 + rem * 3.4, floor = under ? y - d.offsetHeight / 2 - rem * 2.6 : H;
+    const y = box.top + d.offsetTop + d.offsetHeight / 2, start = box.right + rem * 3.2, top0 = rem * 5.6;
     /* z: how much smaller than the screen the grown page is. The page inside is laid out exactly as on the screen */
-    const z = Math.min(.86, (W - start - 28 - pad * 2) / W, (floor - 24 - pad * 2) / H), w = W * z + pad * 2, h = H * z + pad * 2, s = Math.min(1, Math.min(rem * 31, W * .5) / w);
-    const left = under ? (W - w) / 2 : start, top = under ? floor - h : (H - h) / 2;
-    const sx = under ? Math.max(12, Math.min(W - w * s - 12, x - w * s / 2)) - left : 0, sy = under ? h - h * s : Math.max(12, Math.min(H - h * s - 12, y - rem * 1.5)) - top;
-    fit = { left, top, pad, z };
+    const z = Math.min(.86, (W - start - 28 - pad * 2) / W, (H - top0 - 24 - pad * 2) / H), w = W * z + pad * 2, h = H * z + pad * 2, s = Math.min(1, Math.min(rem * 31, W * .5) / w);
+    const left = start, top = top0 + (H - top0 - 24 - h) / 2, sy = Math.max(top0 - top, Math.min(H - h * s - 12 - top, y - rem * 1.5 - top));
     cloud.classList.remove("grow");
-    cloud.classList.toggle("under", under); cloud.classList.toggle("low", !under && y - top - sy > rem * 1.6);
+    cloud.classList.toggle("low", y - top - sy > rem * 1.6);
     for (const [n, v] of Object.entries({ left, top, width: w, height: h })) cloud.style[n] = `${v}px`;
-    for (const [n, v] of Object.entries({ tip: `${under ? x - left : y - top}px`, sx: `${sx}px`, sy: `${sy}px`, s, pad: `${pad}px`, z, pw: `${W}px`, ph: `${H}px`, round: `${1.7 / s}rem` })) cloud.style.setProperty(`--${n}`, v);
+    for (const [n, v] of Object.entries({ tip: `${y - top}px`, sx: "0px", sy: `${sy}px`, s, pad: `${pad}px`, z, pw: `${W}px`, ph: `${H}px`, round: `${1.7 / s}rem` })) cloud.style.setProperty(`--${n}`, v);
     cloud.classList.add("on");
-    if (!calm) frame.animate([{ transform: under ? `translate(${x - left}px,${h}px) scale(.03)` : `translate(${-rem * 3}px,${y - top}px) scale(.03)`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: `translate(${sx}px,${sy}px) scale(${s})` }], { duration: 360, easing: "cubic-bezier(.3,1.25,.5,1)" });
+    if (!calm) frame.animate([{ transform: `translate(${-rem * 3}px,${y - top}px) scale(.03)`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: `translate(0,${sy}px) scale(${s})` }], { duration: 360, easing: "cubic-bezier(.3,1.25,.5,1)" });
     swell = setTimeout(grow, 750);
   };
   dots.forEach((d, k) => {
@@ -144,9 +139,8 @@ saved.show();
   });
   cloud.addEventListener("pointerenter", () => { clearTimeout(gone); gone = 0; clearTimeout(soon); grow(); });
   cloud.addEventListener("pointerleave", leave);
-  addEventListener("keydown", e => { if (e.key === "Escape") hush(); });
-  /* the wheel belongs to the page in the bubble, also while the pointer is still on the icon */
-  for (const el of [dock, cloud]) el.addEventListener("wheel", e => { if (told < 0) return; e.preventDefault(); grow(); send(live(), { tpk: "by", y: e.deltaY * (e.deltaMode === 1 ? 32 : 1) }); }, { passive: false });
+  /* the wheel belongs to the page in the bubble, also while the pointer is still on the icon. The page behind the menu stays still */
+  for (const el of [dock, cloud, veil]) el.addEventListener("wheel", e => { if (told < 0 && el.scrollHeight > el.clientHeight + 2) return; e.preventDefault(); if (told < 0) return; grow(); send(live(), { tpk: "by", y: e.deltaY * (e.deltaMode === 1 ? 32 : 1) }); }, { passive: false });
   /* what the live page tells: it is ready, how far it is scrolled, or that it was pressed */
   addEventListener("message", e => {
     const x = lives.find(x => x.el.contentWindow === e.source), m = e.data;
@@ -155,122 +149,78 @@ saved.show();
     if (m.tpk === "at") x.y = +m.y || 0;
     if (m.tpk !== "press" || x.k !== told) return;
     x.y = +m.y || 0;
-    const file = /^([\w-]+\.html)(?:\?[\w=&%+.-]*)?$/.exec(m.href || ""), p = file && itemOf(file[1]);
-    if (p && file[1] !== ITEMS[told].page) { const b = x.el.getBoundingClientRect(); jump(m.href, p, b.left + m.x * b.width, b.top + m.up * b.height); } else press();
+    const file = /^([\w-]+\.html)(?:\?[\w=&%+.-]*)?$/.exec(m.href || "");
+    if (file && file[1] !== ITEMS[told].page && itemOf(file[1])) leap(m.href); else press();
   });
 
-  /* Home stands alone. Pointing at it (or tapping it, or reaching it with the Tab key) makes the other icons jump out;
-     they go back behind it when the pointer leaves or the page is tapped */
-  const spread = on => { clearTimeout(tuck); tuck = 0; dock.classList.toggle("out", on); root.classList.toggle("spread", on); if (!on) hush(); };
-  const later = ms => { if (!tuck) tuck = setTimeout(() => { tuck = 0; if (!busy && !$(".dot:focus-visible", dock)) spread(false); }, ms); };
-  dots[0].addEventListener("pointerenter", e => { if (e.pointerType === "touch") return; spread(true); pics.forEach(x => { if (!x.src) x.src = x.dataset.src; }); });
-  dock.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) spread(true); });
-  dock.addEventListener("focusout", () => later(200));
-  addEventListener("pointermove", e => {
-    if (e.pointerType === "touch" || !isOut()) return;
-    const r = dock.getBoundingClientRect(), near = e.target.closest?.(".dot, .cloud") || e.clientX > r.left - 40 && e.clientX < r.right + 70 && e.clientY > r.top - 40 && e.clientY < r.bottom + 40;
-    if (near) { clearTimeout(tuck); tuck = 0; } else later(450);
-  }, { passive: true });
-  addEventListener("pointerdown", e => { if (isOut() && !dock.contains(e.target) && !cloud.contains(e.target)) later(60); }, { passive: true });
-  /* the first page of a visit shows once what is behind Home */
-  try { if (!sessionStorage.getItem("tpk-dock")) { sessionStorage.setItem("tpk-dock", 1); setTimeout(() => { if (!isOut()) { spread(true); later(2600); } }, 1300); } } catch {}
+  /* open and close the menu */
+  const spread = on => {
+    if (on === isOut()) return;
+    root.classList.toggle("spread", on);
+    menu.setAttribute("aria-expanded", on); menu.setAttribute("aria-label", on ? "Close the menu" : "Open the menu"); $("b", menu).textContent = on ? "Close" : "Menu";
+    dock.inert = veil.inert = !on;
+    if (!on) return hush();
+    const r = menu.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    dots.forEach(d => { const i = $("i", d), b = dock.getBoundingClientRect(); d.style.setProperty("--fx", `${x - b.left - d.offsetLeft - i.offsetWidth / 2}px`); d.style.setProperty("--fy", `${y - b.top - d.offsetTop - d.offsetHeight / 2}px`); });
+    pics.forEach(x => { if (!x.src) x.src = x.dataset.src; });
+  };
+  dock.inert = veil.inert = true;
+  menu.onclick = () => { if (!busy) spread(!isOut()); };
+  veil.addEventListener("click", e => { if (!e.target.closest("a")) spread(false); });
+  addEventListener("keydown", e => { if (e.key !== "Escape" || !isOut()) return; if (told >= 0) return hush(); spread(false); menu.focus(); });
 
-  /* The jump: the icon leaps to the middle of the screen while its colour spreads over the page. The next page starts
-     under that colour, and the icon drops back to its place as the colour closes up */
-  const sheet = p => { const x = document.createElement("div"); x.className = `hop${p.name === "Apply" ? " apply" : ""}`; x.innerHTML = `<div class="ink"></div><i>${icon(p.name)}</i>`; document.body.append(x); return x; };
-  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  const jump = (url, p, x, y) => {
+  /* The page change: a blue sheet and then a dark green one fall over the page, each with a round lower edge. The next page starts
+     under the green sheet, and both lift again */
+  const drop = () => { const x = document.createElement("div"); x.className = "fall"; x.innerHTML = ["blue", "green"].map(c => `<div class="${c}"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg></div>`).join(""); document.body.append(x); return x; };
+  const UP = "translateY(calc(-100% - 11.5rem))", bulge = (x, up, o) => $("svg", x).animate(up ? [{ transform: "scaleY(0)" }, { transform: "scaleY(1)", offset: .45 }, { transform: "scaleY(.7)" }] : [{ transform: "scaleY(1)" }, { transform: "scaleY(1)", offset: .55 }, { transform: "scaleY(0)" }], o);
+  const leap = (url, y = 0) => {
     if (busy) return;
+    try { if (y) sessionStorage.setItem("tpk-y", y); } catch {}
     if (calm) { location.href = url; return; }
     busy = true;
-    hush();
-    const s = sheet(p), i = $("i", s), dx = x - innerWidth / 2, dy = y - innerHeight / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    try { sessionStorage.setItem("tpk-jump", p.name); } catch {}
-    const ink = $(".ink", s).animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${far}px at ${x}px ${y}px)` }], { duration: 430, delay: 70, easing: "cubic-bezier(.5,0,.3,1)", fill: "both" });
-    i.animate([
-      { transform: `translate(${dx}px,${dy}px) scale(.45,.38)`, easing: "cubic-bezier(.2,.7,.4,1)" },
-      { transform: `translate(${dx * .4}px,${dy * .5 - innerHeight * .16}px) scale(.95) rotate(${dx < 0 ? 14 : -14}deg)`, offset: .55, easing: "cubic-bezier(.5,0,.7,1)" },
-      { transform: "none" }], { duration: 500, fill: "both" });
-    ink.finished.then(() => { location.href = url; setTimeout(() => { s.remove(); busy = false; try { sessionStorage.removeItem("tpk-jump"); } catch {} }, 6000); });
+    const s = drop();
+    try { sessionStorage.setItem("tpk-jump", 1); } catch {}
+    const runs = [...s.children].map((x, i) => { const o = { duration: 620, delay: i * 130, easing: "cubic-bezier(.7,0,.2,1)", fill: "both" }; bulge(x, false, o); return x.animate([{ transform: UP }, { transform: "none" }], o).finished; });
+    runs[1].then(() => { location.href = url; setTimeout(reset, 6000); }, () => {});
   };
-  /* A click while the bubble is open: the bubble jumps, then opens out until the page in it fills the screen. The real page
-     then takes its place at the same height, so nothing seems to change (`tpk-open` holds a picture only if the live page was not ready) */
-  const openUp = k => {
-    if (busy) return;
-    const p = ITEMS[k], x = live(), y = x?.ready ? x.y : 0;
-    const go = () => { if (p.page === page && !location.search) { reset(); spread(false); scrollTo({ top: y, behavior: "instant" }); } else { location.href = p.page; setTimeout(reset, 6000); } };
-    if (p.page !== page || location.search) try { sessionStorage.setItem("tpk-open", x?.ready ? "" : pics[k].dataset.src); sessionStorage.setItem("tpk-y", y); } catch {}
-    if (calm) return go();
-    busy = true; clearTimeout(soon); clearTimeout(gone); clearTimeout(swell); clearTimeout(tuck);
-    const now = getComputedStyle(frame).transform, from = now === "none" ? "matrix(1, 0, 0, 1, 0, 0)" : now, up = parseFloat(getComputedStyle(root).fontSize) * 2.4, S = 1 / fit.z;
-    cloud.classList.add("going");
-    frame.animate([{ transform: from, easing: "cubic-bezier(.2,.7,.4,1)" }, { transform: `translateY(${-up}px) rotate(-1.4deg) ${from}`, offset: .5, easing: "cubic-bezier(.6,0,.8,.5)" }, { transform: from }], { duration: 340, fill: "forwards" }).finished.then(() => {
-      shots.animate([{ borderRadius: getComputedStyle(shots).borderRadius }, { borderRadius: "0px" }], { duration: 480, fill: "forwards" });
-      return frame.animate([{ transform: from }, { transform: `matrix(${S}, 0, 0, ${S}, ${-fit.left - fit.pad * S}, ${-fit.top - fit.pad * S})` }], { duration: 520, easing: "cubic-bezier(.55,0,.15,1)", fill: "forwards" }).finished;
-    }).then(go, () => {});
-  };
-  const press = () => { if (told >= 0) openUp(told); };
-  const reset = () => { $$(".hop").forEach(x => x.remove()); [frame, shots].forEach(el => el.getAnimations().forEach(x => x.cancel())); cloud.classList.remove("going"); busy = false; hush(); try { sessionStorage.removeItem("tpk-jump"); sessionStorage.removeItem("tpk-open"); sessionStorage.removeItem("tpk-y"); } catch {} };
+  const press = () => { if (told < 0) return; const p = ITEMS[told], y = live()?.y || 0; if (p.page === page && !location.search) { spread(false); scrollTo({ top: y, behavior: "instant" }); } else leap(p.page, y); };
+  const reset = () => { $$(".fall").forEach(x => x.remove()); busy = false; spread(false); try { sessionStorage.removeItem("tpk-jump"); sessionStorage.removeItem("tpk-y"); } catch {} };
+  /* a page opened from its bubble starts at the height it was scrolled to there */
   try {
     const y = +sessionStorage.getItem("tpk-y"), to = () => scrollTo({ top: y, behavior: "instant" });
-    if (y && root.classList.contains("came")) addEventListener("DOMContentLoaded", () => { to(); requestAnimationFrame(to); });
-    if (!root.classList.contains("look")) { sessionStorage.removeItem("tpk-open"); sessionStorage.removeItem("tpk-y"); }
+    if (y && !root.classList.contains("look")) { sessionStorage.removeItem("tpk-y"); addEventListener("DOMContentLoaded", () => { to(); requestAnimationFrame(to); }); }
   } catch {}
-  if (root.classList.contains("opening")) {
-    const end = () => { root.classList.add("opened"); setTimeout(() => root.classList.remove("opening", "opened"), 480); };
-    Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 500))]).then(() => setTimeout(end, 120));
-  }
-  let from = "";
-  try { from = sessionStorage.getItem("tpk-jump") || ""; sessionStorage.removeItem("tpk-jump"); } catch {}
-  if (from) {
-    const p = ITEMS.find(x => x.name === from) || ITEMS[0], s = sheet(p), ink = $(".ink", s), i = $("i", s);
-    ink.style.clipPath = "none";
-    setTimeout(() => s.remove(), 1800);
-    root.classList.remove("landing");
-    const [x, y] = centre(dots[0]), dx = x - innerWidth / 2, dy = y - innerHeight / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      i.animate([
-        { transform: "none", easing: "cubic-bezier(.4,0,.6,1)" },
-        { transform: "scale(1.16,.82) translateY(8%)", offset: .16, easing: "cubic-bezier(.2,.7,.4,1)" },
-        { transform: `translate(${dx * .4}px,${dy * .5 - innerHeight * .14}px) scale(.8) rotate(-12deg)`, offset: .58, easing: "cubic-bezier(.5,0,.8,.6)" },
-        { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 1, offset: .96 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }], { duration: 640, fill: "both" });
-      ink.animate([{ clipPath: `circle(${far}px at ${x}px ${y}px)` }, { clipPath: `circle(0px at ${x}px ${y}px)` }], { duration: 480, delay: 130, easing: "cubic-bezier(.6,0,.3,1)", fill: "both" }).finished.then(() => setTimeout(() => s.remove(), 60));
-      $("i", dots[0]).animate([{ scale: 1 }, { scale: 1.3 }, { scale: .92 }, { scale: 1 }], { duration: 420, delay: 610 });
-    }));
+  if (root.classList.contains("landing")) {
+    try { sessionStorage.removeItem("tpk-jump"); } catch {}
+    const s = drop();
+    root.classList.remove("landing"); root.classList.add("lifting");
+    const lift = () => { const runs = [...s.children].map((x, i) => { const o = { duration: 720, delay: i ? 40 : 170, easing: "cubic-bezier(.7,0,.2,1)", fill: "both" }; bulge(x, true, o); return x.animate([{ transform: "none" }, { transform: UP }], o).finished; }); Promise.all(runs).then(() => s.remove(), () => {}); setTimeout(() => root.classList.remove("lifting"), 260); };
+    Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 350))]).then(() => requestAnimationFrame(() => requestAnimationFrame(lift)));
+    setTimeout(() => { s.remove(); root.classList.remove("lifting"); }, 2600);
   }
 
-  /* pressing an icon jumps to the page */
+  /* every link to a page of this site changes page that way */
   const plain = e => !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button);
-  dots.forEach((d, k) => {
-    const p = ITEMS[k];
-    d.onclick = e => {
-      if (!plain(e)) return;
-      e.preventDefault();
-      if (!k && !isOut()) return spread(true);
-      if (p.page === page && told !== k) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
-      if (told === k && cloud.classList.contains("on") && getComputedStyle(cloud).display !== "none") openUp(k); else jump(p.page, p, ...centre($("i", d)));
-    };
-  });
+  dots.forEach((d, k) => { d.onclick = e => { if (!plain(e)) return; e.preventDefault(); e.stopPropagation(); if (told === k) return press(); if (ITEMS[k].page === page && !location.search) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); } else leap(ITEMS[k].page); }; });
   cloud.onclick = press;
-  /* every other link to a page of this site jumps too, from the place that was pressed */
   addEventListener("click", e => {
     const a = e.target.closest?.("a[href]");
     if (!a || e.defaultPrevented || !plain(e) || a.target || a.hasAttribute("download")) return;
-    const file = a.getAttribute("href").match(/^([\w-]+\.html)(?:[?].*)?$/), p = file && itemOf(file[1]);
-    if (!p) return;
+    const file = a.getAttribute("href").match(/^([\w-]+\.html)(?:[?#].*)?$/);
+    if (!file || !itemOf(file[1])) return;
+    if (file[1] === page && a.hash) { spread(false); return; }
     e.preventDefault();
-    if (a.getAttribute("href") === page && !location.search) { scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
-    const [x, y] = e.clientX || e.clientY ? [e.clientX, e.clientY] : centre(a);
-    jump(a.href, p, x, y);
+    if (a.getAttribute("href") === page && !location.search) { spread(false); scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); return; }
+    leap(a.href);
   });
   /* coming back with the browser's back button */
-  addEventListener("pageshow", e => { if (!e.persisted) return; reset(); root.classList.remove("landing", "opening", "opened"); spread(false); });
+  addEventListener("pageshow", e => { if (!e.persisted) return; reset(); root.classList.remove("landing", "lifting"); });
 }
 $("#footer").innerHTML = `<div class="foot">${LOGO}
   <div><h2>Academy</h2>${PAGES.filter(p => !["Home", "Study Abroad"].includes(p.name) && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</div>
   <div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
   <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours.replace(/ (am|pm)/g, "&nbsp;$1")}</p></div></div>
-  <p class="legal"><img ${pic("assets/img/crest.png", "4rem")} alt="">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p>`;
+  <p class="legal"><img ${pic("assets/img/crest.png", "4rem")} alt="">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.</p><p class="giant" aria-hidden="true">Pacific Kalvin</p>`;
 /* Chat with Agent: a chat box that answers by keyword, only with what is written in data.js. Anything else goes to WhatsApp */
 {
   document.body.insertAdjacentHTML("beforeend", `<button class="btn wa" aria-expanded="false" aria-controls="agent">Chat with Agent</button>
@@ -402,6 +352,9 @@ if ($("#stairs")) {
   step(0);
 }
 
+const spot = l => l.place || l.name;
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const monthsOf = c => c.intake.map(m => MONTHS[m - 1]).join(" and ");
 /* Countries: names beside the globe on the home page, cards on the country pages */
 const landUrl = c => c.page || `country.html?to=${encodeURIComponent(c.name)}`;
 if ($("#lands")) $("#lands").innerHTML = LANDS.map(c => `<a href="${landUrl(c)}">${flag(c.name)}<span>${c.name}</span></a>`).join("");
@@ -454,6 +407,7 @@ if ($("#areas")) {
   $("#areas").onclick = e => { const b = e.target.closest("button"); if (b) dispatchEvent(new CustomEvent("tpk-area", { detail: +b.dataset.i })); };
 }
 
+const PLANE = new Path2D("M21.5 12c0-.9-.9-1.500-2-1.500h-5L9.200 2.500H7l2.300 8H4.900L3.200 8.200H1.500L2.600 12l-1.100 3.800h1.700l1.700-2.300h4.400l-2.300 8h2.200l5.300-8h5c1.100 0 2-.6 2-1.500Z");
 /* The globe. Routes leave Sri Lanka; the globe turns to one country after another, or to the one you point at */
 if ($("#globe") && typeof LAND !== "undefined") {
   const cv = $("#globe"), g = cv.getContext("2d"), rows = $$("#lands a"), R = Math.PI / 180;
@@ -466,16 +420,18 @@ if ($("#globe") && typeof LAND !== "undefined") {
     return { c, far, lon: Math.atan2(mid[0], mid[2]), lat: Math.max(-.2, Math.min(1.2, Math.asin(mid[1]))), zoom: Math.max(1, Math.min(1.55, .9 / far)), path: Array.from({ length: 41 }, (_, k) => { const lift = 1 + Math.sin(k / 40 * Math.PI) * Math.min(.42, far * .3); return mix(home, to, k / 40).map(v => v * lift); }) };
   });
   let size = 0, dpr = 1, now = 0, lon = trips[0].lon - 2.4, lat = .3, zoom = .9, since = performance.now(), seen = false, drag = null, held = false, raf = 0;
-  const pick = i => { if (i === now) return; now = i; since = performance.now(); rows.forEach((x, k) => x.classList.toggle("on", k === i)); };
+  const box = $("#now");
+  const tellNow = () => { if (!box) return; const c = trips[now].c, n = COURSES.filter(x => x.place === spot(c)).length; box.innerHTML = `<p>${flag(c.name)}<b>${spot(c)}</b></p><p>Usual intake: ${monthsOf(c)}. ${n ? `${n} ${n === 1 ? "course" : "courses"} here.` : "Ask us for courses."}</p>`; };
+  const pick = i => { if (i === now) return; now = i; since = performance.now(); rows.forEach((x, k) => x.classList.toggle("on", k === i)); tellNow(); };
   rows.forEach((x, i) => { x.onpointerenter = x.onfocus = () => { held = true; pick(i); }; x.onpointerleave = x.onblur = () => { held = false; since = performance.now(); }; });
-  rows[0].classList.add("on");
+  rows[0].classList.add("on"); tellNow();
   const sheet = document.createElement("canvas"), p = sheet.getContext("2d");
   const paint = (r, cx, cy, cl, sl, ct, st) => {
     if (sheet.width !== cv.width) sheet.width = sheet.height = cv.width;
     p.setTransform(dpr, 0, 0, dpr, 0, 0);
     p.clearRect(0, 0, size, size);
     const shade = p.createRadialGradient(size * .34, size * .26, size * .05, cx, cy, size * .5);
-    shade.addColorStop(0, "#1d6478"); shade.addColorStop(.55, "#0c3646"); shade.addColorStop(1, "#061f29");
+    shade.addColorStop(0, "#3b6df0"); shade.addColorStop(.55, "#12369c"); shade.addColorStop(1, "#081b57");
     p.fillStyle = shade; p.beginPath(); p.arc(cx, cy, size * .485, 0, 7); p.fill();
     p.save(); p.clip();
     /* land: three strengths, stronger towards the middle */
@@ -510,28 +466,31 @@ if ($("#globe") && typeof LAND !== "undefined") {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(sheet, 0, 0);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.lineCap = "round";
-    const pin = (v, name, main) => {
-      const [x, y, z] = put(v);
-      if (z < .05 || Math.hypot(x - cx, y - cy) > size * .47) return;
-      g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.arc(x, y, size * (main ? .013 : .01), 0, 7); g.fill();
-      if (main) { const p = (t / 1600) % 1; g.strokeStyle = `rgba(255,90,54,${1 - p})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * (.013 + p * .05), 0, 7); g.stroke(); }
-      if (!name) return;
-      const fs = Math.max(14, size * .032); g.font = `700 ${fs}px "Funnel Display","Segoe UI",sans-serif`;
-      const tw = g.measureText(name).width + fs * 1.3, up = y < cy || !main, ty = y + (up ? -fs * 2.2 : fs * .7), tx = Math.max(size * .08, Math.min(size * .92 - tw, x - tw / 2));
-      g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.roundRect(tx, ty, tw, fs * 1.6, fs * .8); g.fill();
-      g.fillStyle = main ? "#0b2e3b" : "#0b2e3b"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);
+    /* a place is marked by a small plane, and its name if it is the start or the end of the trip */
+    const fly = (x, y, turn, s, colour) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(s / 24, s / 24); g.translate(-12, -12); g.fillStyle = colour; g.fill(PLANE); g.restore(); };
+    const sign = (x, y, name, main) => {
+      const fs = Math.max(13, size * .042); g.font = `600 ${fs}px "Funnel Display","Segoe UI",sans-serif`;
+      const tw = g.measureText(name).width + fs * 1.3, up = main ? y < cy : y >= cy, ty = y + (main ? up ? -fs * 2.4 : fs * .8 : up ? fs * 1.1 : -fs * 2.7), tx = Math.max(size * .04, Math.min(size * .96 - tw, x - tw / 2));
+      g.fillStyle = main ? "#9fe8c9" : "#fff"; g.beginPath(); g.roundRect(tx, ty, tw, fs * 1.6, fs * .8); g.fill();
+      g.fillStyle = "#06281f"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);
     };
+    const seenAt = v => { const q = put(v); return q[2] > .05 && Math.hypot(q[0] - cx, q[1] - cy) < size * .47 && q; };
+    let top = null;
     trips.forEach((tr, i) => {
       const on = i === now, grow = on ? Math.min(1, Math.max(0, (t - since - 350) / 1100)) : 1, n = Math.round(40 * grow);
-      if (!on && zoom > 1.4) return;
-      g.strokeStyle = on ? "#ff5a36" : "rgba(255,255,255,.35)"; g.lineWidth = on ? Math.max(2.5, size * .007) : 1.5;
+      g.strokeStyle = on ? "#9fe8c9" : "rgba(255,255,255,.22)"; g.lineWidth = on ? Math.max(2, size * .007) : 1; g.setLineDash(on ? [] : [3, 5]);
       g.beginPath(); let pen = false;
       for (let k = 0; k <= n; k++) { const [x, y, z] = put(tr.path[k]); if (z < 0) { pen = false; continue; } if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true; }
-      g.stroke();
-      if (on && grow === 1) { const q = ((t - since) / 2200) % 1 * 40, k = Math.floor(q), a = tr.path[k], b = tr.path[k + 1] || a, [x, y, z] = put(a.map((v, j) => v + (b[j] - v) * (q - k))); if (z > 0) { g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, size * .013, 0, 7); g.fill(); } }
-      if (on) pin(vec(...tr.c.at), tr.c.name, false);
+      g.stroke(); g.setLineDash([]);
+      const end = seenAt(vec(...tr.c.at)), before = put(tr.path[36]);
+      if (!on) { if (end) fly(end[0], end[1], Math.atan2(end[1] - before[1], end[0] - before[0]), Math.max(9, size * .034), "rgba(255,255,255,.75)"); return; }
+      const q = calm ? 40 : grow < 1 ? 40 * grow : (1 - Math.cos(Math.min(1, ((t - since - 1450) / 2600) % 1.25) * Math.PI)) * 20, k = Math.min(39, Math.floor(q)), a = put(tr.path[k]), b = put(tr.path[k + 1]), f = q - k;
+      top = { end, at: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], turn: Math.atan2(b[1] - a[1], b[0] - a[0]), front: a[2] > 0, name: spot(tr.c) };
     });
-    pin(home, "Sri Lanka", true);
+    const h0 = seenAt(home);
+    if (h0) sign(h0[0], h0[1], "Sri Lanka", true);
+    if (top?.end) sign(top.end[0], top.end[1], top.name, false);
+    if (top?.front) fly(top.at[0], top.at[1], top.turn, Math.max(22, size * .1), "#fff");
     if (!calm || Math.abs(zoom - trip.zoom) > .01) raf = requestAnimationFrame(draw);
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -542,6 +501,83 @@ if ($("#globe") && typeof LAND !== "undefined") {
   cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, lon, lat }; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = e => { if (!drag) return; const k = 2.2 / size / zoom; lon = drag.lon - (e.clientX - drag.x) * k; lat = Math.max(-1, Math.min(1, drag.lat + (e.clientY - drag.y) * k)); };
   cv.onpointerup = cv.onpointercancel = () => { drag = null; since = performance.now(); };
+}
+
+/* The opening: a ribbon of light made of many thin lines, slowly turning. Drawn only while it can be seen */
+if ($("#ribbon")) {
+  const cv = $("#ribbon"), g = cv.getContext("2d");
+  let W = 0, H = 0, seen = false, raf = 0, last = 0, t = 40;
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); go(); };
+  const draw = now => {
+    raf = 0;
+    const dt = Math.min(50, now - last); last = now; t += dt * .00042;
+    g.clearRect(0, 0, W, H);
+    const dark = document.documentElement.classList.contains("dark"), small = W < 900, n = small ? 30 : 52, steps = small ? 34 : 60;
+    const wash = g.createLinearGradient(0, H * .7, W, 0);
+    [[0, "23,166,115"], [.3, "13,90,65"], [.55, "47,107,255"], [.8, "23,71,209"], [1, "90,140,255"]].forEach(([k, c]) => wash.addColorStop(k, `rgb(${c})`));
+    g.strokeStyle = wash;
+    for (let i = 0; i < n; i++) {
+      const k = i / (n - 1), u = k - .5;
+      g.globalAlpha = (dark ? .75 : .62) * (.18 + .82 * Math.sin(k * Math.PI) ** 2); g.lineWidth = 1 + 1.7 * Math.abs(Math.sin(k * 5 + t * 1.5));
+      g.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const x = s / steps, wide = .5 * Math.sin(x * 3.6 + t * 1.3) + .16;
+        const y = H * ((small ? .3 : .36) + .17 * Math.sin(x * 4.2 - t * 1.1) - .1 * x + u * wide * .95 + .035 * Math.sin(x * 9 + k * 4 + t * 2));
+        if (s) g.lineTo(x * (W + 60) - 30, y); else g.moveTo(-30, y);
+      }
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    if (seen && !calm) go();
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  new ResizeObserver(size).observe(cv);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) go(); }).observe(cv);
+  /* the time in Sri Lanka */
+  const c = $("#clock"), f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit", second: "2-digit" }), tick = () => { c.textContent = f.format(new Date()); };
+  tick(); setInterval(tick, 1000);
+}
+
+/* University logos: three rows that slide in turns to the left and to the right */
+if ($("#uni-rows")) {
+  const rows = [[], [], []];
+  UNIS.forEach((u, i) => rows[i % 3].push(u));
+  $("#uni-rows").innerHTML = rows.map((r, i) => { const one = r.map(([file, name], k) => `<img src="assets/unis/${file}.webp" alt="${name}" decoding="async">`).join(""); return `<div style="--i:${i}"><p>${one}</p><p aria-hidden="true">${one.replace(/alt="[^"]*"/g, 'alt=""')}</p></div>`; }).join("");
+}
+
+/* Intakes: a row of cards over a ruler of months. The card in the middle grows, and the ruler shows its month.
+   It moves by itself, by dragging, with the arrow keys or by pressing a month */
+if ($("#reel")) {
+  const reel = $("#reel"), all = LANDS.flatMap(c => c.intake.map((m, k) => ({ c, m, main: !k }))).sort((a, b) => a.m - b.m || b.main - a.main);
+  reel.innerHTML = all.map(({ c, m, main }, i) => `<a class="slot${i % 2 ? " g" : ""}" href="${landUrl(c)}" draggable="false"><span class="leaf"><span class="month">${MONTHS[m - 1].slice(0, 3)}</span>${flag(c.name)}</span><b>${c.name}</b><small>${main ? `Main intake${c.intake[1] ? `, also ${MONTHS[c.intake[1] - 1]}` : ""}` : `Second intake, main one in ${MONTHS[c.intake[0] - 1]}`}</small></a>`).join("");
+  const slots = $$(".slot", reel), ticks = $("#ticks"), names = $("#months"), PER = 6;
+  ticks.innerHTML = "<i></i>".repeat(12 * PER); const bars = [...ticks.children];
+  names.innerHTML = MONTHS.map((m, i) => `<button ${all.some(x => x.m === i + 1) ? "" : "disabled"}><span>${m}</span><span aria-hidden="true">${m.slice(0, 3)}</span></button>`).join("");
+  let at = all.findIndex(x => x.m === 9) - 3, goal = at, w = 0, raf = 0, drag = null, moved = false, rest = 0, seen = false;
+  const gap = () => w * .1;
+  const put = () => {
+    raf = 0; at += (goal - at) * (drag ? .35 : .085); if (Math.abs(goal - at) < .002) at = goal;
+    slots.forEach((x, i) => {
+      const d = i - at, far = Math.abs(d), big = 1 + .5 * Math.max(0, 1 - far);
+      x.style.visibility = far > 6 ? "hidden" : ""; if (far > 6) return;
+      x.style.transform = `translate(${(d * (w + gap()) + Math.max(-1, Math.min(1, d)) * w * .25).toFixed(1)}px) scale(${big.toFixed(3)})`; x.classList.toggle("on", far < .5);
+    });
+    const lo = Math.max(0, Math.min(all.length - 1, Math.floor(at))), hi = Math.min(all.length - 1, lo + 1), m = all[lo].m + (all[hi].m - all[lo].m) * Math.max(0, Math.min(1, at - lo)), y = (m - .5) * PER - .5;
+    bars.forEach((x, i) => { x.style.transform = `scaleY(${(1 + 2.6 * Math.exp(-((i - y) ** 2) / 5)).toFixed(3)})`; });
+    [...names.children].forEach((x, i) => { const on = Math.round(m) === i + 1; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+    if (at !== goal) go();
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(put); }, to = i => { goal = Math.max(0, Math.min(all.length - 1, i)); rest = 0; go(); };
+  [...names.children].forEach((x, i) => { x.onclick = () => { const k = all.findIndex(v => v.m === i + 1); rest = -9000; goal = k; go(); }; });
+  slots.forEach((x, i) => { x.addEventListener("focus", () => { if (x.matches(":focus-visible")) to(i); }); x.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); } else if (Math.round(goal) !== i) { e.preventDefault(); e.stopPropagation(); to(i); } }); });
+  reel.addEventListener("scroll", () => { reel.scrollLeft = 0; });
+  reel.addEventListener("pointerdown", e => { if (e.button) return; drag = { x: e.clientX, from: goal, id: e.pointerId }; moved = false; });
+  addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true; if (moved) { goal = Math.max(-.4, Math.min(all.length - .6, drag.from - dx / (w + gap()))); go(); } });
+  const drop = () => { if (!drag) return; drag = null; if (moved) to(Math.round(goal)); };
+  addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+  new ResizeObserver(() => { w = slots[0].offsetWidth; put(); }).observe(reel);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .3 }).observe(reel);
+  if (!calm) setInterval(() => { if (!seen || drag || document.hidden || reel.matches(":hover, :has(:focus-visible)")) return; if ((rest += 250) >= 2500) { rest = 0; goal = goal >= all.length - 1 ? 0 : Math.round(goal) + 1; go(); } }, 250);
 }
 
 /* The story from applying to graduating: a line that draws itself through the stops while the page is scrolled */
@@ -687,7 +723,6 @@ const levelOf = c => {
   return /^(M\.|MSc|MBA|MD$|MS$|MA\b|Master|General MBA)/.test(n) ? LEVELS[4] : LEVELS[3];
 };
 const whereOf = c => c.place === "Online" ? "TPK Physical Academy" : c.place;
-const spot = l => l.place || l.name;
 /* what is chosen in the finder: { subject: number in AREAS, country, level }, each may be empty */
 const fits = (c, f) => (f.subject === "" || AREAS[f.subject].match.test(c.name)) && (!f.country || c.place === f.country) && (!f.level || levelOf(c) === f.level);
 const blank = () => ({ subject: "", country: "", level: "" });
@@ -781,7 +816,7 @@ const nothing = (box, f, clear) => {
    board at an airport, and the headline follows the subject. Pressing the pass opens the finder with that choice */
 if ($("#pass")) {
   const box = $("#pass"), role = $("#role"), be = $("#be"), head = $(".become"), flaps = $$(".flap", box), hold = $(".hold", box), link = $(".whole", box), plane = $(".plane", box);
-  const TINT = ["#cfddff", "#bdeeda", "#ffd3bf", "#ffe48a"], order = [3, 0, 5, 1, 2, 8, 4, 6, 7, 9];
+  const TINT = ["#cfddff", "#bdeeda", "#dbe6f7", "#c9efe6"], order = [3, 0, 5, 1, 2, 8, 4, 6, 7, 9];
   /* the order of the countries takes turns between those with courses here and the others */
   const ready = LANDS.filter(l => COURSES.some(c => c.place === spot(l))), rest = LANDS.filter(l => !ready.includes(l)), lands = rest.flatMap((l, i) => i % 3 ? [l] : [ready[i / 3 % ready.length], l]);
   const an = w => /^[aeiou]/.test(w) ? "Become an" : "Become a";
@@ -818,7 +853,7 @@ if ($("#pass")) {
   measure(); show(0); label();
   document.fonts.ready.then(measure); document.fonts.addEventListener?.("loadingdone", measure); addEventListener("resize", measure);
   /* it waits while the pointer rests on it, so that what is read is what opens */
-  setInterval(() => { const r = box.getBoundingClientRect(); if (play && !document.hidden && r.bottom > 80 && r.top < innerHeight && !box.matches(":hover, :has(:focus-visible)") && (spent += 250) >= 4200) show(now + 1); }, 250);
+  setInterval(() => { const r = box.getBoundingClientRect(); if (play && !document.hidden && (r.bottom > 80 && r.top < innerHeight || head.getBoundingClientRect().bottom > 80) && !box.matches(":hover, :has(:focus-visible)") && (spent += 250) >= 4200) show(now + 1); }, 250);
 }
 
 /* The finder on the home page: the answer is a few cards and a button to the full list */

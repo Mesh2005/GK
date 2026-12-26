@@ -14,7 +14,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "EducationalOrganization", "name": "The Pacific Kalvin Academy", "alternateName": "TPK Academy", "telephone": "+94718830555", "areaServed": {"@type": "Country", "name": "Sri Lanka"}, "parentOrganization": {"@type": "Organization", "name": "GK Vector Prime Enterprises Pvt Ltd", "url": "https://gk-vector.com/"}, "description": "Online courses and degree placement for students in Sri Lanka."}</script>
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
-<script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("tpk-dark")) document.documentElement.classList.add("dark"); } catch {} if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { const j = sessionStorage.getItem("tpk-jump"); if (j) document.documentElement.classList.add("landing", j === "Apply" ? "red" : "ink"); const o = sessionStorage.getItem("tpk-open"); if (o !== null) document.documentElement.classList.add("came"); if (o) { document.documentElement.classList.add("opening"); document.documentElement.style.setProperty("--shot", `url("${new URL(o, location.href)}")`); } } catch {}</script>
+<script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("tpk-dark")) document.documentElement.classList.add("dark"); } catch {} if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap">
@@ -24,34 +24,50 @@
 <a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<section class="open"><h1><span class="sr">Study online or abroad with The Pacific Kalvin Academy, Sri Lanka</span><span class="become" aria-hidden="true"><span class="fit" id="be">Become a</span> <span class="fit" id="role"></span></span></h1>
+<section class="open"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas>
+  <h1><span class="sr">Study online or abroad with The Pacific Kalvin Academy, Sri Lanka</span><span class="become" aria-hidden="true"><span class="fit" id="be">Become a</span> <span class="fit" id="role"></span></span></h1>
   <div class="offer"><p class="lead">Study online from Sri Lanka or at a university abroad. We help you choose a course, apply and finish it.</p><a class="btn" href="#find">Find a course</a><a class="btn line" href="study-abroad.html">Study abroad</a></div>
+  <div class="sill"><a href="#places">Scroll</a><span>Open Monday to Friday, 9 am to 5 pm</span><span class="clock">Sri Lanka <time id="clock"></time></span></div></section>
+
+<section class="unis" id="unis"><h2>Top universities around the world</h2><div class="rows" id="uni-rows"></div></section>
+
+<section class="sec places" id="places"><div class="split"><h2>Four places to study with us</h2><div><p class="lead">Learn online with our own academy, or study in India, in Dubai or with an institute in the USA.</p><a class="btn" href="courses.html">See all courses</a></div></div>
+  <div class="deck">
+    <article class="panel" style="--n:0"><div class="art green"><svg viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="300" cy="280" r="210" fill="#0d5a41"/><circle cx="300" cy="280" r="150" fill="#17795a"/><g class="bob"><path fill="#fff" d="M300 372c-42-26-92-36-150-36V214c58 0 108 10 150 36Z"/><path fill="#cfddff" d="M300 372c42-26 92-36 150-36V214c-58 0-108 10-150 36Z"/><path stroke="#17a673" stroke-width="7" stroke-linecap="round" fill="none" d="M176 246c36 2 70 8 100 20M176 274c36 2 70 8 100 20M176 302c36 2 70 8 100 20"/><path stroke="#2f6bff" stroke-width="7" stroke-linecap="round" fill="none" d="M424 246c-36 2-70 8-100 20M424 274c-36 2-70 8-100 20M424 302c-36 2-70 8-100 20"/></g><g class="cap-up"><path fill="#06281f" d="m300 92 120 46-120 46-120-46Z"/><path fill="#2f6bff" d="M236 166v40c0 14 28 26 64 26s64-12 64-26v-40l-64 24Z"/><path class="tassel" stroke="#9fe8c9" stroke-width="6" stroke-linecap="round" fill="none" d="M300 138l84 16v50"/></g></svg></div>
+      <div class="says"><p class="tags"><span>Online</span><span>Certificate to doctorate</span></p><h3>TPK Physical Academy</h3><p>Our own courses in nursing, IT, business and early childhood education, taken around your job and family.</p><a class="btn line" href="tpk-academy.html">See the academy</a></div></article>
+    <article class="panel blue" style="--n:1"><div class="art"><div class="wall" aria-hidden="true"><div id="wall"></div></div></div>
+      <div class="says"><p class="tags"><span data-flag="India"></span><span>India</span><span>Seven universities</span></p><h3>Take your degree in India</h3><p>Study at Adichunchanagiri University, or take a British, American or Australian degree at a campus in Mumbai, Bengaluru or Delhi.</p><a class="btn line" href="study-in-india.html">See the universities</a></div></article>
+    <article class="panel teal" style="--n:2"><div class="art sand"><svg viewBox="0 0 600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle class="sun" cx="430" cy="150" r="70" fill="#fff"/><g fill="#8fb0f5"><path class="rise" style="--k:0" d="M20 560V330h70v230ZM500 560V300h80v260Z"/></g><g fill="#2f6bff"><path class="rise" style="--k:1" d="M110 560V260l45-34 45 34v300ZM410 560V240h70v320Z"/></g><g fill="#0d5a41"><path class="rise" style="--k:2" d="m300 40 10 120 16 10v90l16 12v100l18 14v174H240V386l18-14V272l16-12v-90l16-10Z"/></g><g fill="#06281f"><path class="rise" style="--k:3" d="M200 560V420c0-60 20-100 60-130-6 50-4 90 4 130v140ZM0 560v-60h600v60Z"/></g></svg></div>
+      <div class="says"><p class="tags"><span data-flag="United Arab Emirates (Dubai)"></span><span>Dubai</span><span>UK Level 4 and Level 5</span></p><h3>A UK diploma in Dubai</h3><p>Take both levels at Vibe Education in one year or two, then apply to a UK university for the final year of a degree.</p><a class="btn line" href="study-in-dubai.html">See the diplomas</a></div></article>
+    <article class="panel navy" style="--n:3"><div class="art dusk"><svg viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle class="sun" cx="300" cy="300" r="120" fill="#cfddff"/><path fill="#17a673" d="M0 400c120-70 220-70 330-20s190 30 270-10v190H0Z"/><g stroke="#fff" stroke-width="9" fill="none"><path d="M-20 330Q70 330 150 170 300 420 450 170 530 330 620 330"/><path stroke-width="4" d="M190 238v146M230 288v96M270 312v72M310 316v68M350 302v82M390 268v116M110 240v144M70 296v88M490 240v144M530 296v88"/></g><path fill="#fff" d="M140 150h20v300h-20ZM440 150h20v300h-20ZM-10 380h620v16H-10Z"/><path fill="#0d5a41" d="M0 450c150-40 300 30 600-10v120H0Z"/><g class="drive"><rect x="-70" y="358" width="64" height="24" rx="8" fill="#2f6bff"/><circle cx="-54" cy="384" r="7" fill="#06281f"/><circle cx="-22" cy="384" r="7" fill="#06281f"/></g></svg></div>
+      <div class="says"><p class="tags"><span data-flag="United States"></span><span>USA</span><span>Online study</span></p><h3>American Institute of Extended Studies</h3><p>Short certificates, professional diplomas and mini master's from an institute in the USA, studied from Sri Lanka.</p><a class="btn line" href="study-in-usa.html">See the courses</a></div></article>
+  </div>
+</section>
+
+<section class="finder" id="find"><div class="split"><h2>Find a course</h2><p class="lead">Pick a subject, a country or a level. The boarding pass shows ideas while you think.</p></div>
   <div class="pass" id="pass"><a class="whole" href="courses.html"><div class="p-main">
     <p class="p-top"><img src="assets/img/crest-240.webp" alt=""><b>The Pacific Kalvin Academy</b></p>
     <div class="p-way"><div><small>From</small><strong>Sri Lanka</strong></div>
       <div class="p-line" aria-hidden="true"><span class="plane"><svg viewBox="0 0 24 24"><path d="M21.500 12c0-.9-.9-1.500-2-1.500h-5L9.200 2.500H7l2.300 8H4.900L3.200 8.200H1.500L2.600 12l-1.100 3.800h1.700l1.700-2.300h4.400l-2.300 8h2.200l5.300-8h5c1.100 0 2-.6 2-1.500Z"/></svg></span></div>
       <div class="p-to"><small>To</small><div class="flap"></div></div></div>
     <div class="p-sub"><small>To study</small><div class="flap"></div></div></div>
-    <div class="p-stub"><div class="flap"></div><span class="btn">Open this choice</span></div></a><button class="hold"></button></div></section>
-
-<section class="finder stand" id="find"><h2>Find a course</h2>
+    <div class="p-stub"><div class="flap"></div><span class="btn">Open this choice</span></div></a><button class="hold"></button></div>
   <div id="find-home"><div class="seeker"></div><div class="hits"></div><div class="none" hidden></div><a class="btn all" href="courses.html">See all courses</a></div>
 </section>
 
-<section class="sec climb"><h2>Climb one level at a time</h2>
+<section class="band abroad"><h2>Study abroad from Sri Lanka</h2>
+  <div class="abroad-in"><div class="globe"><canvas id="globe" aria-hidden="true"></canvas><div class="now" id="now"></div></div><div class="lands" id="lands"></div></div>
+  <div class="totals slim"></div>
+</section>
+
+<section class="sec climb"><div class="split"><h2>Climb one level at a time</h2><p class="lead">Each level leads to the next. Press a step to see what it is for.</p></div>
   <div class="climb-in"><div class="climb-side"><div class="step-text" id="step-text" aria-live="polite"></div></div>
   <div class="stairs" id="stairs"></div></div>
 </section>
 
-<section class="sec abroad"><div class="abroad-in"><div><h2>Study abroad from Sri Lanka</h2>
-  <p class="lead">Choose from seven universities in India, a UK diploma in Dubai or online study with an institute in the USA. For 18 more countries, a student counsellor will go through your options.</p><div class="lands" id="lands"></div></div>
-  <div class="globe"><canvas id="globe" aria-hidden="true"></canvas></div></div>
-  <div class="totals slim"></div>
-</section>
-
-<section class="india"><div class="in-text"><h2>Take your degree in India</h2>
-  <div><p class="lead">Study at Adichunchanagiri University, or take a British, American or Australian degree at a campus in Mumbai, Bengaluru or Delhi.</p><a class="btn white" href="study-in-india.html">See the universities</a></div></div>
-  <div class="wall" aria-hidden="true"><div id="wall"></div></div>
+<section class="band intake" id="intake"><div class="split"><h2>When university intakes open</h2><p class="lead">These are the usual intake months. They vary by university and course, so ask a counsellor before you plan.</p></div>
+  <div class="reel" id="reel" role="group" aria-label="Intakes by month"></div>
+  <div class="ruler"><div class="ticks" id="ticks" aria-hidden="true"></div><div class="months" id="months"></div></div>
 </section>
 
 <section class="sec" id="recognition"><h2>Accreditations and recognitions</h2>
@@ -89,13 +105,12 @@
   </ol></div>
 </section>
 
-<section class="sec two"><div><h2>Good to know</h2></div><div class="faq">
+<section class="sec two know"><div><h2>Good to know</h2><a class="ask" href="https://wa.me/94718830555"><strong>Ask us anything</strong><span>Message a student counsellor on WhatsApp, or call 071 8830 555.</span></a></div><div class="faq">
     <details open><summary>Can I study while I work?</summary><p>Yes. Teaching is online and you learn at your own pace, around your job and family.</p></details>
     <details><summary>What results do I need for a degree in India?</summary><p>At least three S passes at A/L, in any subjects. A counsellor will confirm what your chosen programme asks for.</p></details>
     <details><summary>Can I get a scholarship?</summary><p>Scholarships cover up to 100% of tuition for students who qualify. Send your NIC or passport and your A/L or O/L results to check.</p></details>
     <details><summary>Do you help with careers?</summary><p>Yes. Support includes career counselling, internships, job placement help and networking events.</p></details>
 </div></section>
-<a class="ask stand" href="https://wa.me/94718830555"><strong>Ask us anything</strong><span>Message a student counsellor on WhatsApp, or call 071 8830 555.</span></a>
 </main>
 <footer id="footer"></footer>
 <script src="js/flags.js"></script>
