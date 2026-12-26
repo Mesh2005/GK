@@ -650,3 +650,4 @@ html:not(.calm) .grand .sway { animation: sway-soft 8s ease-in-out infinite; } @
 .girl.show .girl-sound { opacity: 0 !important; }
 @media (max-width: 760px) { .girl-says { max-width: 13rem; } }
 .girl.faint:has(.girl-says.on) { opacity: 1; } .girl canvas { transition: opacity .35s; } .girl.faint:has(.girl-says.on) canvas { opacity: .62; }
+@media (hover: none) { .girl.faint .girl-sound { display: none; } }
