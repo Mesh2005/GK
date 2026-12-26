@@ -11,6 +11,8 @@ const SITE = {
   /* Address that receives application forms. Empty: the form is a preview and sends nothing.
      Add it at hosting, once the academy's email and document storage are connected. */
   applyUrl: "",
+  /* what the site says about how the academy's own courses are taught. Change it here only */
+  ownCourses: "Taught in person at our academy in Sri Lanka.",
   phone: "071 8830 555",
   phoneLink: "tel:+94718830555",
   whatsapp: "94718830555",
@@ -19,9 +21,9 @@ const SITE = {
 
 /* Questions on the home page (chat) and the contact page */
 const QUESTIONS = [
-  { q: "Can I study while I work?", a: "Yes. Teaching is online and you learn at your own pace, around your job and family." },
+  { q: "What do I need for a degree abroad?", a: "GCE A/L with 3 passes. No A/L? You can do a bridge course first and then start your degree." },
   { q: "Which level should I start at?", a: "It depends on what you have finished. Tell us your last exam and what you want to study, and a counsellor will suggest a level." },
-  { q: "Can I get a scholarship?", a: "Scholarships cover up to 100% of tuition for students who qualify. Send your NIC or passport and your results to check." },
+  { q: "Can I get a scholarship?", a: "Yes, up to 100% tuition fee scholarship. Ask us about conditions." },
   { q: "What do I need to apply?", a: "Your passport or National Identity Card, and your A/L results sheet." }
 ];
 
@@ -153,7 +155,7 @@ const AREAS = [
 /* A book with `brochure: [folder, pages]` opens the real brochure: the pictures 01.webp, 02.webp ... in assets/brochures/<folder>.
    `start` is the page it opens at. A book without a brochure shows its text and its courses. */
 /* The bookshelves. One line is one book: `place` says which page's shelf it stands on, and the courses inside are the ones
-   whose `university` or `level` has the same name (for "Online", the subject with that name). */
+   whose `university` or `level` has the same name (for "TPK", the subject with that name). */
 const BOOKS = [
   { place: "India", name: "Adichunchanagiri University", short: "Adichunchanagiri", brochure: ["adichunchanagiri", 4], where: "B.G. Nagara, Karnataka", about: "A 67-acre campus with eight colleges, from medicine and nursing to engineering. It holds an A+ grade from India's NAAC." },
   { place: "India", name: "University of Bristol, Mumbai", short: "Bristol", brochure: ["bristol", 18], where: "Powai, Mumbai", about: "A British university founded in 1876. You earn a UK degree at its Mumbai Enterprise Campus." },
@@ -163,47 +165,44 @@ const BOOKS = [
   { place: "India", name: "Illinois Tech, Mumbai", short: "Illinois Tech", brochure: ["illinois-tech", 28], where: "Vikhroli, Mumbai", about: "An American university founded in Chicago in 1890. You can apply to spend a term or two on the Chicago campus." },
   { place: "India", name: "Victoria University, Delhi", short: "Victoria", brochure: ["victoria", 15], where: "Sector 21, Gurugram, near Delhi", about: "An Australian university from Melbourne. Its campus near Delhi opened in 2026." },
   { place: "Dubai", name: "Vibe Education", short: "Vibe Education", where: "Dubai", about: "UK Level 4 and Level 5 diplomas, which match the first two years of a bachelor's degree. Take one or two years." },
-  { place: "USA", name: "Short certificate", title: "Short certificates", short: "Certificates", brochure: ["aies", 6], start: 4, where: "About 2 weeks each", about: "One course on one skill. You don't need earlier qualifications to apply." },
-  { place: "USA", name: "Professional Diploma", title: "Professional Diplomas", short: "Diplomas", brochure: ["aies", 6], start: 3, where: "4 levels, 20 courses", about: "Foundation, Diploma, Advanced and Professional, with five courses in each. You pay level by level." },
-  { place: "USA", name: "Mini Master's", title: "Mini Master's", short: "Mini Master's", brochure: ["aies", 6], start: 4, where: "5 advanced courses", about: "For people with at least one year of work experience in the field." },
-  { place: "Online", name: "Nursing", short: "Nursing", where: "Certificate to Ph.D.", about: "From healthcare assistant to registered nurse, specialist and researcher." },
-  { place: "Online", name: "IT", title: "Information technology", short: "IT", where: "Certificate to Ph.D.", about: "Start with computer basics and build towards software, networks, data or security." },
-  { place: "Online", name: "Business", title: "Business management", short: "Business", where: "Certificate to doctorate", about: "Office skills first, then marketing, finance, people and strategy." },
-  { place: "Online", name: "Early Childhood", title: "Early childhood education", short: "Childhood", where: "Certificate to doctorate", about: "Learn to care for, teach and support children from birth to age 8." }
+  { place: "TPK", name: "Nursing", short: "Nursing", where: "Certificate to Ph.D.", about: "From healthcare assistant to registered nurse, specialist and researcher." },
+  { place: "TPK", name: "IT", title: "Information technology", short: "IT", where: "Certificate to Ph.D.", about: "Start with computer basics and build towards software, networks, data or security." },
+  { place: "TPK", name: "Business", title: "Business management", short: "Business", where: "Certificate to doctorate", about: "Office skills first, then marketing, finance, people and strategy." },
+  { place: "TPK", name: "Early Childhood", title: "Early childhood education", short: "Childhood", where: "Certificate to doctorate", about: "Learn to care for, teach and support children from birth to age 8." }
 ];
 
 /* Every course, one line each.
      name, time        shown in the list
-     place             "Online", or a country name from COUNTRIES
+     place             "TPK", or a country name from COUNTRIES
      university, level optional
      about             optional text shown when the course is opened
-   The buttons above the list (TPK Physical Academy, India, Dubai, USA) and the university menu come from these lines by themselves. */
+   The buttons above the list (TPK Physical Academy, India, Dubai) and the university menu come from these lines by themselves. */
 const COURSES = [
-  { name: "NVQ Level 2 Certificate in Nursing", place: "Online", about: "Entry-level training for healthcare assistants and support workers." },
-  { name: "NVQ Level 3 / 4 Diploma in Nursing", place: "Online", about: "Practical care skills and clinical support for senior care workers, auxiliary nurses and assistant practitioners." },
-  { name: "General Nursing and Midwifery (GNM)", time: "3.5 years", place: "Online", about: "Bedside nursing, midwifery and community health. Includes an internship." },
-  { name: "B.Sc. Nursing", time: "4 years", place: "Online", about: "Advanced clinical practice, research, administration and public health." },
-  { name: "Post Basic B.Sc. Nursing", time: "2 years", place: "Online", about: "For diploma holders, such as GNM graduates, who want a full bachelor's degree." },
-  { name: "M.Sc. Nursing", time: "2 years", place: "Online", about: "Specialise in medical-surgical, psychiatric, pediatric, maternity or community health nursing. You need a nursing bachelor's degree and usually clinical experience." },
-  { name: "Ph.D. in Nursing", time: "3 to 5 years", place: "Online", about: "Research, evidence-based practice and health policy." },
-  { name: "NVQ Level 2 Certificate in IT", place: "Online", about: "Computer literacy, hardware assembly, data entry and basic troubleshooting." },
-  { name: "NVQ Level 3 / 4 Diploma in IT", place: "Online", about: "Networking, helpdesk support, web design and technician-level programming." },
-  { name: "Higher National Diploma in IT / Computing", time: "2 years", place: "Online", about: "Programming, databases and system administration. Many students use it to enter the final year of a bachelor's degree." },
-  { name: "Bachelor's degree in IT (B.Sc. / B.IT / B.E. / B.Tech)", time: "3 to 4 years", place: "Online", about: "Software engineering, algorithms, networks, cybersecurity and system analysis." },
-  { name: "Master's degree in IT (M.Sc. / M.Tech / MCA)", time: "1 to 2 years", place: "Online", about: "Specialise in AI, data science, cybersecurity, cloud computing or software project management." },
-  { name: "Ph.D. in IT / Computer Science", time: "3 to 5 years", place: "Online", about: "Advanced research for academic or industrial careers." },
-  { name: "NVQ Level 2 Certificate in Business Management", place: "Online", about: "Business support, office administration and customer service." },
-  { name: "NVQ Level 3 / 4 Diploma in Business Management", place: "Online", about: "Supervision, bookkeeping, basic marketing and team coordination." },
-  { name: "Higher National Diploma in Business", time: "2 years", place: "Online", about: "Marketing, finance, human resources and organisational behaviour. Many students use it to enter the final year of a bachelor's degree." },
-  { name: "Bachelor's degree in Business (B.Sc. / BBA / B.Com)", time: "3 to 4 years", place: "Online", about: "Strategic management, corporate finance, supply chains, entrepreneurship and business law." },
-  { name: "Master's degree in Business (M.Sc. / MBA)", time: "1 to 2 years", place: "Online", about: "Leadership, global strategy, financial management and innovation. Usually needs a bachelor's degree and work experience." },
-  { name: "Doctorate in Business (DBA / Ph.D.)", time: "3 to 5 years", place: "Online", about: "Research in strategy, organisations, economic policy or leadership." },
-  { name: "NVQ Level 2 Certificate in Early Childhood Education", place: "Online", about: "Childcare assistance, safety, hygiene, nutrition and play activities." },
-  { name: "NVQ Level 3 / 4 Diploma in Early Childhood Education", place: "Online", about: "Child development, play-based learning, classroom safety and behaviour." },
-  { name: "Higher National Diploma in Early Childhood Education", time: "2 years", place: "Online", about: "Childhood psychology, curriculum planning, inclusive education and observation." },
-  { name: "Bachelor's degree in Early Childhood Education (B.Ed. / B.A. / B.Sc.)", time: "3 to 4 years", place: "Online", about: "Teaching methods, special educational needs, curriculum design and supervised teaching practice." },
-  { name: "Master's degree in Early Childhood Education (M.Ed. / M.A. / M.Sc.)", time: "1 to 2 years", place: "Online", about: "Educational leadership, early childhood policy and curriculum innovation." },
-  { name: "Doctorate in Early Childhood Education (Ed.D. / Ph.D.)", time: "3 to 5 years", place: "Online", about: "Research, national policy and the training of educators." },
+  { name: "NVQ Level 2 Certificate in Nursing", place: "TPK", about: "Entry-level training for healthcare assistants and support workers." },
+  { name: "NVQ Level 3 / 4 Diploma in Nursing", place: "TPK", about: "Practical care skills and clinical support for senior care workers, auxiliary nurses and assistant practitioners." },
+  { name: "General Nursing and Midwifery (GNM)", time: "3.5 years", place: "TPK", about: "Bedside nursing, midwifery and community health. Includes an internship." },
+  { name: "B.Sc. Nursing", time: "4 years", place: "TPK", about: "Advanced clinical practice, research, administration and public health." },
+  { name: "Post Basic B.Sc. Nursing", time: "2 years", place: "TPK", about: "For diploma holders, such as GNM graduates, who want a full bachelor's degree." },
+  { name: "M.Sc. Nursing", time: "2 years", place: "TPK", about: "Specialise in medical-surgical, psychiatric, pediatric, maternity or community health nursing. You need a nursing bachelor's degree and usually clinical experience." },
+  { name: "Ph.D. in Nursing", time: "3 to 5 years", place: "TPK", about: "Research, evidence-based practice and health policy." },
+  { name: "NVQ Level 2 Certificate in IT", place: "TPK", about: "Computer literacy, hardware assembly, data entry and basic troubleshooting." },
+  { name: "NVQ Level 3 / 4 Diploma in IT", place: "TPK", about: "Networking, helpdesk support, web design and technician-level programming." },
+  { name: "Higher National Diploma in IT / Computing", time: "2 years", place: "TPK", about: "Programming, databases and system administration. Many students use it to enter the final year of a bachelor's degree." },
+  { name: "Bachelor's degree in IT (B.Sc. / B.IT / B.E. / B.Tech)", time: "3 to 4 years", place: "TPK", about: "Software engineering, algorithms, networks, cybersecurity and system analysis." },
+  { name: "Master's degree in IT (M.Sc. / M.Tech / MCA)", time: "1 to 2 years", place: "TPK", about: "Specialise in AI, data science, cybersecurity, cloud computing or software project management." },
+  { name: "Ph.D. in IT / Computer Science", time: "3 to 5 years", place: "TPK", about: "Advanced research for academic or industrial careers." },
+  { name: "NVQ Level 2 Certificate in Business Management", place: "TPK", about: "Business support, office administration and customer service." },
+  { name: "NVQ Level 3 / 4 Diploma in Business Management", place: "TPK", about: "Supervision, bookkeeping, basic marketing and team coordination." },
+  { name: "Higher National Diploma in Business", time: "2 years", place: "TPK", about: "Marketing, finance, human resources and organisational behaviour. Many students use it to enter the final year of a bachelor's degree." },
+  { name: "Bachelor's degree in Business (B.Sc. / BBA / B.Com)", time: "3 to 4 years", place: "TPK", about: "Strategic management, corporate finance, supply chains, entrepreneurship and business law." },
+  { name: "Master's degree in Business (M.Sc. / MBA)", time: "1 to 2 years", place: "TPK", about: "Leadership, global strategy, financial management and innovation. Usually needs a bachelor's degree and work experience." },
+  { name: "Doctorate in Business (DBA / Ph.D.)", time: "3 to 5 years", place: "TPK", about: "Research in strategy, organisations, economic policy or leadership." },
+  { name: "NVQ Level 2 Certificate in Early Childhood Education", place: "TPK", about: "Childcare assistance, safety, hygiene, nutrition and play activities." },
+  { name: "NVQ Level 3 / 4 Diploma in Early Childhood Education", place: "TPK", about: "Child development, play-based learning, classroom safety and behaviour." },
+  { name: "Higher National Diploma in Early Childhood Education", time: "2 years", place: "TPK", about: "Childhood psychology, curriculum planning, inclusive education and observation." },
+  { name: "Bachelor's degree in Early Childhood Education (B.Ed. / B.A. / B.Sc.)", time: "3 to 4 years", place: "TPK", about: "Teaching methods, special educational needs, curriculum design and supervised teaching practice." },
+  { name: "Master's degree in Early Childhood Education (M.Ed. / M.A. / M.Sc.)", time: "1 to 2 years", place: "TPK", about: "Educational leadership, early childhood policy and curriculum innovation." },
+  { name: "Doctorate in Early Childhood Education (Ed.D. / Ph.D.)", time: "3 to 5 years", place: "TPK", about: "Research, national policy and the training of educators." },
   { name: "B.E. Computer Science Engineering", time: "3 or 4 years", place: "India", university: "Adichunchanagiri University" },
   { name: "B.E. Electronics & Communication Engineering", time: "3 or 4 years", place: "India", university: "Adichunchanagiri University" },
   { name: "B.E. Information Science Engineering", time: "3 or 4 years", place: "India", university: "Adichunchanagiri University" },
@@ -316,59 +315,4 @@ const COURSES = [
   { name: "UK Diploma in Health and Social Care Management", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
   { name: "UK Diploma in Education and Training", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
   { name: "UK Diploma in Psychology", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
-  { name: "Cybersecurity Basics", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Data Analytics for Beginners", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Digital Marketing Fundamentals", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Emotional Intelligence in the Workplace", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Financial Literacy and Budgeting", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Introduction to Artificial Intelligence", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Introduction to User Experience (UX)", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Professional Communication and AI", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Project Management Essentials", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Remote Work and Team Collaboration Tools", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Sustainable Business Practices", time: "About 2 weeks", place: "USA", university: "American Institute of Extended Studies", level: "Short certificate" },
-  { name: "Professional Diploma in AI Application Development", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Accounting", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Agribusiness Management", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Business Administration", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Community Development", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Computer Information Systems", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Computer Science", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Early Childhood Education", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Education", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Environmental Science", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in HIV and AIDS Management", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Healthcare Administration", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Hotel Management", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Human Resource Management", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Information and Communication Technology", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Nutrition and Food Science", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Project Management", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Psychosocial Support", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Public Health", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Public Health Management", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Strategic Marketing", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Professional Diploma in Tourism and Hospitality Management", time: "4 levels", place: "USA", university: "American Institute of Extended Studies", level: "Professional Diploma" },
-  { name: "Mini Master's in AI Application Development", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Accounting", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Agribusiness Management", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Business Administration", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Community Development", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Computer Information Systems", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Computer Science", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Early Childhood Education", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Education", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Environmental Science", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in HIV and AIDS Management", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Healthcare Administration", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Hotel Management", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Human Resource Management", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Information and Communication Technology", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Nutrition and Food Science", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Project Management", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Psychosocial Support", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Public Health", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Public Health Management", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Strategic Marketing", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" },
-  { name: "Mini Master's in Tourism and Hospitality Management", time: "5 courses", place: "USA", university: "American Institute of Extended Studies", level: "Mini Master's" }
 ];

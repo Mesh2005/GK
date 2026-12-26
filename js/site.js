@@ -254,36 +254,83 @@ if (document.documentElement.classList.contains("loading")) {
   /* coming back with the browser's back button */
   addEventListener("pageshow", e => { if (!e.persisted) return; reset(); root.classList.remove("landing", "lifting"); });
 }
-$("#footer").innerHTML = `<nav class="foot" aria-label="Footer">${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</nav><p class="legal">The Pacific Kalvin Academy is part of GK Vector Prime Enterprises Pvt Ltd.<span>3D counsellor: <a href="https://studio.blender.org/characters/rain/" target="_blank" rel="noopener">Rain Rig</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY</a>) Blender Foundation | studio.blender.org, clothes changed</span></p>`;
+/* the footer: one line, one row of links, the name of the academy across the page melting away, and a thin bar */
+$("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global opportunities. Limitless future.</p><nav class="foot" aria-label="Footer">${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</nav></div>
+  <div class="melt" aria-hidden="true"><svg viewBox="0 0 1000 176" preserveAspectRatio="none"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#1b3fd0"/><stop offset=".34" stop-color="#2f7bff"/><stop offset=".62" stop-color="#17a08a"/><stop offset="1" stop-color="#0c6b49"/></linearGradient></defs><text x="-11" y="146" textLength="1013" lengthAdjust="spacingAndGlyphs" fill="url(#fg)">Pacific Kalvin</text></svg><i></i><i></i><i></i><i></i></div>
+  <div class="legal"><span>© 2026 The Pacific Kalvin Academy, part of GK Vector Prime Enterprises Pvt Ltd.</span><a href="credits.html">Credits</a></div>`;
 /* Chat with Agent: a chat box that answers by keyword, only with what is written in data.js. Anything else goes to WhatsApp */
 {
   document.body.insertAdjacentHTML("beforeend", `<button class="btn wa" aria-expanded="false" aria-controls="agent">Chat with Agent</button>
     <section class="agent" id="agent" role="dialog" aria-label="Chat with Agent" hidden>
-      <header><div><h2>Chat with Agent</h2><p>Automatic answers. For a person, use WhatsApp.</p></div><button class="shut" aria-label="Close the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+      <header><img src="assets/girl/face.webp" alt="" width="96" height="96"><div><h2>Chat with Agent</h2><p>Automatic answers, any time</p></div><button class="shut" aria-label="Close the chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
       <div class="talk" role="log" tabindex="0" aria-label="Messages"></div>
-      <form><label class="sr" for="agent-q">Your question</label><input id="agent-q" autocomplete="off" maxlength="160" placeholder="Try nursing or Dubai"><button class="btn">Ask</button></form>
-      <a class="btn to-wa" target="_blank" rel="noopener">Continue on WhatsApp</a>
+      <form><label class="sr" for="agent-q">Your question</label><input id="agent-q" autocomplete="off" maxlength="160" placeholder="Type a message"><button class="btn send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.500 19.500 12 13 18.500"/></svg></button></form>
+      <a class="btn to-wa" target="_blank" rel="noopener">Talk to a person on WhatsApp</a>
     </section>`);
   const open = $(".wa"), box = $("#agent"), talk = $(".talk", box), form = $("form", box), q = $("#agent-q"), person = $(".to-wa", box);
   const NOT = new Set("a an the i im am is are was be do does did can could would will want wants need like to for of in on at and or with about me my you your u we our us it's its what whats which who how when where why there have has get take study studying learn course courses class classes program programs programme programmes degree degrees tell show find give please pls any some all more information info details university universities college from this that offer available after".split(" "));
   const SAME = { it: "computing", ict: "computing", computer: "computing", computers: "computing", computing: "computing", nurse: "nursing", nurses: "nursing", manager: "management", teacher: "childhood", teaching: "childhood", kids: "childhood", children: "childhood", preschool: "childhood", montessori: "childhood", ai: "artificial intelligence", doctor: "mbbs", medicine: "mbbs", medical: "medic", phd: "ph.d", bsc: "b.sc", msc: "m.sc", masters: "master", bachelors: "bachelor", doctorate: "doctorate", hacking: "security", cybersecurity: "cyber", marketing: "marketing", bba: "bba", engineer: "engineering", pharmacist: "pharm", pharmacy: "pharm", accountant: "account", accounting: "account", certificates: "certificate", diplomas: "diploma" };
   const link = (text, url) => ({ text, url }), human = "Use the WhatsApp button below and a counsellor will answer you.";
   const hay = c => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "computing" : ""} ${c.level || ""} ${c.about || ""}`.toLowerCase();
+  /* small talk. Every kind has a few wordings, used one after the other */
+  const START = ["Nursing", "Business", "Computing", "Study abroad", "How to apply"], PLACES = ["India", "Dubai", "Malaysia", "Canada", "USA"], turns = {};
+  const say = (k, list) => list[(turns[k] = (turns[k] ?? -1) + 1) % list.length];
+  const nowIn = () => { const h = +new Date().toLocaleString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hourCycle: "h23" }); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
+  const HI = /^(?:(?:h+i+|hi+y+a+|he+l+o+w*|he+y+|hai|hola|yo|dear|sir|madam|miss|there|machan|bro|friend|greetings|ayu ?bo+w?an|a+yubowan|vana?kk?h?am|assalamu? ?alaikum|salam|good ?(?:morning|afternoon|evening|day|night)|gm|morning|evening) )+/;
+  const chat = t => {
+    const w = t.trim(), is = r => r.test(w);
+    if (is(/^(how (are|r) (you|u|things)( doing| today)?|how do you do|hows it going|whats up|wassup|sup|kohomada|kohomadha|oyata kohomada|eppadi irukkinga|epdi irukinga)\b/)) return { say: say("how", ["All good here, thanks for asking! What can I help you find today?", "Doing well, thank you! Are you thinking about a course here, or going abroad?", "Very well, thanks! Tell me what you'd like to study."]), tips: START };
+    if (is(/^(thanks?|thank ?(you|u)|thx|tnx|ty|many thanks|istuti|sthuthi|isthuthi|nandri|appreciate)\b/)) return { say: say("ty", ["You're welcome! Is there anything else you'd like to know?", "Happy to help! Ask me anything else you like.", "Any time! Good luck with your plans."]), tips: ["How to apply", "Opening hours", "That's all"] };
+    if (is(/^(bye+|good ?bye|see (you|ya|u)|good night|gn|cya|thats all|no thanks|no thank you|nothing( else)?)\b/)) return { say: say("bye", ["Goodbye, and good luck! Come back any time you have a question.", "Take care! We're here whenever you need us.", "Bye for now! I hope to help you again soon."]), wave: true };
+    if (is(/^(who are you|who r u|whats your name|what is your name|your name|are you (a |an )?(real|human|person|robot|bot|ai|agent)|is this (a )?(bot|robot|real|ai)|what can you do|help|help me|can you help( me)?|i need help)\b/)) return { say: say("who", ["I'm the academy's chat helper. I answer automatically from what's on this site: courses, countries, intakes and how to apply. For a person, use WhatsApp below.", "I'm an automatic helper, not a person, but I know this site well. Ask me about a subject, a country or how to apply."]), tips: START };
+    if (is(/^(ok|okay|okey|k|kk|yes|yeah|yep|ya|sure|great|good|nice|cool|super|perfect|awesome|wow|hari|fine|alright|i see)$/)) return { say: say("ok", ["Great! What would you like to look at next?", "Good! Do you have a subject or a country in mind?", "Lovely. I can show you courses, countries or how to apply."]), tips: START };
+    if (is(/^(no|nope|nah|not sure|i dont know|dont know|idk|confused|no idea|maybe)$/)) return { say: say("no", ["No problem, many people start that way. Which of these sounds most like you?", "That's fine! Pick one of these and we'll start from there."]), tips: START };
+    if (is(/^(sorry|oops|my bad)\b/)) return { say: "No need to be sorry! What would you like to know?", tips: START };
+    if (is(/^(love you|i love you|marry me|you are (cute|beautiful|nice|great|good|smart|awesome)|good (job|bot|work)|well done)\b/)) return { say: say("kind", ["That's kind, thank you! Now, what would you like to study?", "Thank you! Shall we find you a course?"]), tips: START };
+    if (is(/\b(stupid|idiot|useless|fuck\w*|shit|damn|bad bot|waste|hate)\b/)) return { say: "I'm sorry this isn't helping. A counsellor can help you better on WhatsApp.", links: [link("Contact page", "contact.html")] };
+  };
+  /* spelling: a word nobody knows becomes the known word that is one or two letters away */
+  let words = null;
+  const near2 = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return 9; let p = Array.from({ length: b.length + 1 }, (_, i) => i), pp = null; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let k = 1; k <= b.length; k++) { c[k] = Math.min(p[k] + 1, c[k - 1] + 1, p[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); if (pp && a[i - 1] === b[k - 2] && a[i - 2] === b[k - 1]) c[k] = Math.min(c[k], pp[k - 2] + 1); } pp = p; p = c; } return p[b.length]; };
+  const spell = t => {
+    words ??= new Set([...NOT, ...Object.keys(SAME), ..."fees price cost payment scholarship scholarships visa accommodation hostel loan ielts documents passport apply application register enroll admission level levels requirements qualified eligible phone call number contact whatsapp email hours open opening address location office branch accreditation accredited recognised approved staff team lecturer counsellor founder director intake intakes start month semester abroad overseas country countries working online distance subject subjects business engineering psychology hotel tourism law diploma certificate bachelor master doctorate morning afternoon evening thanks hello today things your name help".split(" "), ...[...COURSES.map(c => c.name), ...LANDS.map(c => c.name), ...AREAS.map(a => a.name)].join(" ").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)]);
+    return t.split(" ").map(w => { if (w.length < 4 || words.has(w) || /\d/.test(w)) return w; const max = w.length > 6 ? 2 : 1; let best = null, d = max + 1; for (const x of words) if (x.length > 3 && x[0] === w[0]) { const n = near2(w, x, max); if (n < d) { d = n; best = x; } } return best || w; }).join(" ");
+  };
+  const clean = raw => ` ${raw.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.\s]/g, " ").replace(/\.(?=\s|$)/g, "").replace(/\s+/g, " ").trim()} `;
   const reply = raw => {
-    const t = ` ${raw.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.\s]/g, " ").replace(/\.(?=\s|$)/g, "").replace(/\s+/g, " ").trim()} `;
+    let t = clean(raw).trimStart(), hello = "";
+    const greeted = t.match(HI);
+    if (greeted) {
+      hello = /ayu/.test(greeted[0]) ? "Ayubowan!" : /vana/.test(greeted[0]) ? "Vanakkam!" : /good|^gm|morning|evening/.test(greeted[0]) ? `${nowIn()}!` : say("hi", ["Hi!", "Hello!", "Hey, nice to see you!", "Hi there!"]);
+      t = t.slice(greeted[0].length);
+      if (!t.trim()) return { say: `${hello} ${say("ask", ["What would you like to study, and where?", "Which subject or country are you interested in?", "Are you looking for a course here in Sri Lanka or abroad?", "How can I help you today?"])}`, tips: START, wave: true };
+    }
+    const fixed = spell(t.trim()), a = chat(` ${t} `) || chat(` ${fixed} `) || facts(fixed);
+    if (!hello) return a;
+    return { ...a, say: `${hello} ${a.say}`, wave: true };
+  };
+  const facts = raw => {
+    const t = clean(raw);
     const says = (...w) => w.some(x => new RegExp(`\\b(?:${x})\\b`).test(t));
     const land = COUNTRIES.find(c => t.includes(` ${c.name.toLowerCase()} `)) || (says("america", "american", "united states") ? COUNTRIES.find(c => c.name === "USA") : says("uae", "emirates") ? COUNTRIES.find(c => c.name === "Dubai") : null);
     const uni = BOOKS.find(b => b.place === "India" && says(b.short.toLowerCase()) );
-    if (says("fees?", "prices?", "pricing", "costs?", "how much", "payments?", "pay", "installments?", "instalments?")) return { say: `Fees depend on the course and the level. ${human}` };
-    if (says("scholarships?", "financial", "discounts?")) return { say: QUESTIONS[2].a };
-    if (says("visas?", "accommodation", "hostels?", "loans?", "ielts")) return { say: `That depends on the country and on you. ${human}` };
+    if (says("fees?", "prices?", "pricing", "costs?", "how much", "payments?", "pay", "installments?", "instalments?")) return { say: `Good question! Fees depend on the course and the level, so a counsellor will give you the right figure. ${human}` };
+    if (says("intakes?", "intake", "semester", "which month", "what month", "when.*(start|begin|open)", "start date", "starting")) {
+      const c = LANDS.find(l => says(l.name.toLowerCase()) || l.also && says(l.also)) || (land && LANDS.find(l => l.page === land.page));
+      return c ? { say: `The usual intake for ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name} is ${monthsOf(c)}. Apply a few months before.`, links: [link(`About ${c.name}`, landUrl(c))], tips: ["How to apply", "Opening hours"] } : { say: "It depends on the country. Which one do you have in mind?", tips: PLACES.map(p => `${p} intake`) };
+    }
+    if (says("scholarships?", "financial", "discounts?")) return { say: QUESTIONS[2].a, links: [link("Ask about a scholarship", "contact.html?course=Scholarship")], tips: ["How to apply", "Opening hours"] };
+    if (says("bridge", "bridging", "no a l", "without a l", "dont have a l", "failed a l", "after o l", "o l only", "only o l", "o l")) return { say: "No A/L? You can do a bridge course first and then start your degree.", links: [link("Ask a counsellor", "contact.html?course=Bridge%20course")], tips: ["Study abroad", "Scholarships"] };
+    if (says("a l", "al", "advanced level", "entry", "qualifications?", "requirements?", "eligible", "eligibility", "passes")) return { say: QUESTIONS[0].a, links: [link("Ask a counsellor", "contact.html")], tips: ["Bridge course", "Study abroad"] };
+    if (says("visas?")) return { say: `Yes, we help you with the visa process, and with admission and scholarships too. ${human}`, tips: ["How to apply", "Scholarships"] };
+    if (says("accommodation", "hostels?", "loans?", "ielts")) return { say: `That depends on the country and on you. ${human}` };
     if (says("documents?", "nic", "passport", "how to apply", "how do i apply", "apply", "application", "register", "enrol", "enroll", "admission")) return { say: `${QUESTIONS[3].a} The form takes three short steps.`, links: [link("Start your application", "apply.html")] };
     if (says("levels?", "a l", "o l", "after al", "after ol", "qualified", "eligible", "eligibility", "requirements?", "start at")) return { say: QUESTIONS[1].a, links: [link("Ask a counsellor", "contact.html")] };
-    if (says("phone", "call", "number", "contact", "whatsapp", "email", "hours", "open", "opening")) return { say: `Call ${SITE.phone}, ${SITE.hours}, or send a message on WhatsApp.`, links: [link("Contact page", "contact.html")] };
-    if (says("address", "location", "located", "office", "branch", "visit")) return { say: `Our counsellors can tell you where to come. ${human}`, links: [link("Contact page", "contact.html")] };
+    if (says("phone", "call", "number", "contact", "whatsapp", "email", "hours", "opening hours", "open", "opening", "timing")) return { say: `Call ${SITE.phone}, ${SITE.hours}, or send a message on WhatsApp.`, links: [link("Contact page", "contact.html")] };
+    if (says("address", "location", "located", "office", "branch", "visit")) return { say: "For more info, message us on WhatsApp with the button below." };
     if (says("accredit\\w*", "recogni\\w*", "ugc", "approved", "genuine", "valid")) return { say: "The About page shows our accreditations and recognitions.", links: [link("Accreditations and recognitions", "about.html#recognition")] };
     if (says("staff", "team", "lecturers?", "ceo", "director", "founder", "counsell?ors?")) return { say: "You can meet the team on the Staff page.", links: [link("Staff", "staff.html")] };
-    if (says("agent", "human", "person", "someone", "real")) return { say: `These answers are automatic. ${human}` };
+    if (says("agent", "human", "person", "someone", "real")) return { say: `My answers are automatic, but our counsellors are real. ${human}` };
 
     /* countries without a page of their own. "UK" alone may also mean a UK diploma, so that is asked about further down */
     const ask4 = c => ({ say: `A counsellor can go through your options in ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name}. ${human}`, links: [link(`About ${c.name}`, landUrl(c)), link("See all countries", "study-abroad.html#countries")] });
@@ -302,7 +349,7 @@ $("#footer").innerHTML = `<nav class="foot" aria-label="Footer">${PAGES.filter(p
     if (hits.length) {
       const named = c => at.every(x => x.test(c.name.toLowerCase())), list = [...hits].sort((a, b) => named(b) - named(a)), few = [];
       list.forEach(c => { if (few.length < 4 && !few.some(x => x.name === c.name)) few.push(c); });
-      const from = c => c.university || (c.place === "Online" ? "TPK Physical Academy" : c.place);
+      const from = c => c.university || (c.place === "TPK" ? "TPK Physical Academy" : c.place);
       const more = land ? link(`Study in ${land.name}`, land.page) : link("Search all courses", "courses.html");
       return { say: `I found ${hits.length} ${hits.length === 1 ? "course" : "courses"}${uni ? ` at ${uni.name}` : land ? ` in ${land.name}` : ""}.${hits.length > few.length ? " Here are some of them." : ""}`, links: [...few.map(c => ({ ...link(c.name, `courses.html?find=${encodeURIComponent(c.name)}`), small: from(c) })), ...(hits.length > few.length ? [more] : [])] };
     }
@@ -318,11 +365,9 @@ $("#footer").innerHTML = `<nav class="foot" aria-label="Footer">${PAGES.filter(p
         : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
     }
     if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#countries")] };
-    if (says("work", "working", "job", "online", "part time", "distance")) return { say: QUESTIONS[0].a, links: [link("TPK Physical Academy", "tpk-academy.html")] };
-    if (says("hi", "hello", "hey", "ayubowan", "vanakkam", "good morning", "good evening", "good afternoon")) return { say: "Hello! Type a subject, a country or a question, such as nursing, Dubai or scholarships." };
-    if (says("thanks", "thank", "thank you", "ok", "okay", "bye")) return { say: "You're welcome. Ask me anything else about our courses." };
-    if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `There are ${COURSES.length} courses on this site. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
-    return { say: `I don't have an answer for that. ${human}`, links: [link("Search all courses", "courses.html")] };
+    if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. Our own courses: ${SITE.ownCourses[0].toLowerCase()}${SITE.ownCourses.slice(1)}`, links: [link("See the countries", "study-abroad.html"), link("TPK Physical Academy", "tpk-academy.html")] };
+    if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `We have 155+ degree programs, from B.Eng and B.Sc to MBA, M.Sc and PhD. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
+    return { say: say("none", [`Sorry, I don't know that one yet. ${human}`, `I'm not sure about that. ${human}`]), tips: START };
   };
   const bubble = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; talk.append(p); return p; };
   const down = () => talk.scrollTo({ top: talk.scrollHeight, behavior: "instant" });
@@ -335,7 +380,11 @@ $("#footer").innerHTML = `<nav class="foot" aria-label="Footer">${PAGES.filter(p
       a.links.forEach(l => { const x = document.createElement("a"); x.href = l.url; x.textContent = l.text; if (l.small) { const m = document.createElement("small"); m.textContent = l.small; x.append(m); } list.append(x); });
       box.after(list);
     }
+    $$(".tips", talk).forEach(x => x.remove());
+    if (a.tips) tipsOf(a.tips);
+    return a;
   };
+  const tipsOf = list => { const tips = document.createElement("div"); tips.className = "tips"; list.forEach(t => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => ask(t); tips.append(b); }); talk.append(tips); };
   const ask = (text, old) => {
     bubble("mine", text);
     person.href = waLink(`Hello, I have a question: ${text}`);
@@ -344,7 +393,7 @@ $("#footer").innerHTML = `<nav class="foot" aria-label="Footer">${PAGES.filter(p
     try { sessionStorage.setItem("tpk-chat", JSON.stringify([...past(), text].slice(-12))); } catch {}
     b.innerHTML = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
     down();
-    setTimeout(() => { answer(b, text); down(); }, 550);
+    setTimeout(() => { if (answer(b, text).wave) window.girl?.greet(); down(); }, 650 + Math.random() * 450);
   };
   let begun = false;
   const show = on => {
@@ -353,10 +402,9 @@ $("#footer").innerHTML = `<nav class="foot" aria-label="Footer">${PAGES.filter(p
     if (!begun) {
       begun = true;
       person.href = waLink("Hello, I would like to ask about a course.");
-      bubble("reply", "Hello! What would you like to study, and where?");
-      const tips = document.createElement("div"); tips.className = "tips";
-      ["Nursing", "Computing in India", "Dubai", "Scholarships", "How to apply"].forEach(t => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => ask(t); tips.append(b); });
-      talk.append(tips);
+      bubble("reply", "Hi there! 👋 Welcome to The Pacific Kalvin Academy.");
+      bubble("reply", "What would you like to study, and where?");
+      tipsOf(START);
       past().forEach(t => ask(t, true));
     }
     down();
@@ -563,7 +611,7 @@ if ($("#ribbon")) {
         lines += (.45 + .4 * sin(k * 14. + t)) * g(y - at, w);
         lines += .16 * g(y - at, w * 5.);
       }
-      lines = clamp(lines * (1. + f * 1.5), 0., 1.) * in1;
+      lines = clamp(lines * (1. + f * .9), 0., 1.) * in1;
       float mid2 = .80 - .115 * cos((x - .66) * 6.6 - .2 * sin(t * .45)) + .012 * sin(x * 6. + t * .6);
       float in2 = smoothstep(.3, .6, x), w2 = .02 + .06 * smoothstep(.6, 1., x);
       float soft = (g(y - mid2, w2 * 1.6) * .75 + g(y - mid2 + w2 * .7, .010) * .5 + g(y - mid2 - w2 * .6, .007) * .45) * in2;
@@ -573,9 +621,9 @@ if ($("#ribbon")) {
       float a = 0.; vec3 c = vec3(0.);
       float q = halo * mix(.42, .5, dark); c = sky * q; a = q;
       q = soft * .8; c = green * q + c * (1. - q); a = q + a * (1. - q);
-      q = clamp(body * (1. + f * .7), 0., 1.) * mix(.62, .92, smoothstep(.6, .95, x)); c = blue * q + c * (1. - q); a = q + a * (1. - q);
+      q = clamp(body * (1. + f * .35), 0., 1.) * mix(.62, .92, smoothstep(.6, .95, x)); c = blue * q + c * (1. - q); a = q + a * (1. - q);
       q = max(lines * .92, flare); c = vec3(.95, .985, 1.) * q + c * (1. - q); a = q + a * (1. - q);
-      float glow = near * .55 * clamp(halo + soft + body, 0., 1.) + f * .10; c += vec3(.55, .85, 1.) * glow; a = min(1., a + glow);
+      float glow = near * .24 * clamp(halo + soft + body, 0., 1.) + f * .10; c += vec3(.55, .85, 1.) * glow; a = min(1., a + glow);
       gl_FragColor = vec4(min(c, vec3(1.)), a);
     }`;
   const make = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return s; };
@@ -621,10 +669,10 @@ if ($("#clock")) {
   const c = $("#clock"), f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit", second: "2-digit" }), tick = () => { c.textContent = f.format(new Date()); };
   tick(); setInterval(tick, 1000);
 }
-$$("[data-courses]").forEach(x => { x.textContent = `${COURSES.length} courses`; });
+$$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
 /* the panels on the home page: rows of real course names, moving slowly */
 $$(".names").forEach(box => {
-  const list = [...new Set(COURSES.filter(c => c.place === box.dataset.place).map(c => c.name))], n = +box.dataset.rows, per = Math.max(4, Math.ceil(list.length / n));
+  const list = box.dataset.place ? [...new Set(COURSES.filter(c => c.place === box.dataset.place).map(c => c.name))] : LANDS.filter(c => !COURSES.some(x => x.place === spot(c))).map(c => c.name), n = +box.dataset.rows, per = Math.max(4, Math.ceil(list.length / n));
   box.innerHTML = Array.from({ length: n }, (_, i) => { const r = Array.from({ length: per }, (_, k) => list[(i * per + k) % list.length]); return `<div style="--i:${i}">${[...r, ...r, ...r, ...r].map(x => `<span>${x}</span>`).join("")}</div>`; }).join("");
 });
 
@@ -781,13 +829,13 @@ const brochure = (box, b) => {
 /* The bookshelf. Every line of BOOKS is a solid book. The open one unfolds into two pages */
 $$(".shelf").forEach(box => {
   const place = box.dataset.place, books = BOOKS.filter(b => b.place === place);
-  const inside = b => COURSES.filter(c => c.place === place && (place === "Online" ? c.name.includes(b.name === "Early Childhood" ? "Early Childhood" : b.name === "Nursing" ? "Nurs" : b.name) && !(b.name === "Business" && c.name.includes("Childhood")) : c.university === b.name || c.level === b.name));
+  const inside = b => COURSES.filter(c => c.place === place && (place === "TPK" ? c.name.includes(b.name === "Early Childhood" ? "Early Childhood" : b.name === "Nursing" ? "Nurs" : b.name) && !(b.name === "Business" && c.name.includes("Childhood")) : c.university === b.name || c.level === b.name));
   const short = (c, b) => place === "USA" ? c.name.replace(/^(Professional Diploma|Mini Master's) in /, "") : place === "Dubai" ? c.name.replace("UK Diploma in ", "") : c.name;
   box.style.setProperty("--n", books.length);
   box.innerHTML = books.map((b, i) => {
     const list = inside(b), times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
     return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${list.length}</span></button>
-      ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "Online" ? " courses at TPK Physical Academy" : ""}.`)}">Ask about this</a></div>
+      ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "TPK" ? " courses at TPK Physical Academy" : ""}.`)}">Ask about this</a></div>
       <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
   }).join("");
   const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; const paper = $(".reader:empty", x); if (on && paper) brochure(paper, books[k]); });
@@ -808,7 +856,7 @@ const levelOf = c => {
   if (/\(Hons\)/.test(n)) return LEVELS[3];
   return /^(M\.|MSc|MBA|MD$|MS$|MA\b|Master|General MBA)/.test(n) ? LEVELS[4] : LEVELS[3];
 };
-const whereOf = c => c.place === "Online" ? "TPK Physical Academy" : c.place;
+const whereOf = c => c.place === "TPK" ? "TPK Physical Academy" : c.place;
 /* what is chosen in the finder: { subject: number in AREAS, country, level }, each may be empty */
 const fits = (c, f) => (f.subject === "" || AREAS[f.subject].match.test(c.name)) && (!f.country || c.place === f.country) && (!f.level || levelOf(c) === f.level);
 const blank = () => ({ subject: "", country: "", level: "" });
@@ -817,7 +865,7 @@ const seeker = (box, f, changed) => {
   const opt = (v, t, now) => `<option value="${v}"${String(now) === String(v) ? " selected" : ""}>${t}</option>`;
   const draw = () => {
     const n = g => COURSES.filter(c => fits(c, { ...f, ...g })).length, tail = k => k ? ` (${k})` : " (ask us)";
-    const lands = [["Online", "TPK Physical Academy"], ...LANDS.map(l => [spot(l), l.name])].map(([v, t]) => [v, t, n({ country: v })]);
+    const lands = [["TPK", "TPK Physical Academy"], ...LANDS.map(l => [spot(l), l.name])].map(([v, t]) => [v, t, n({ country: v })]);
     lands.sort((a, b) => !a[2] - !b[2]);
     box.innerHTML = `<label>Subject<select data-k="subject">${opt("", "Any subject", f.subject)}${AREAS.map((a, i) => opt(i, a.name + tail(n({ subject: i })), f.subject)).join("")}</select></label>
       <label>Where<select data-k="country">${opt("", "Any country", f.country)}${lands.map(([v, t, k]) => opt(v, t + tail(k), f.country)).join("")}</select></label>
@@ -856,7 +904,7 @@ const compare = {
     w.setAttribute("aria-label", list.length > 1 ? "Compare courses" : list[0].name);
     $(".vs", w).style.setProperty("--n", list.length);
     $(".vs", w).innerHTML = list.map((c, i) => `<section style="--i:${i}"><h3>${c.name}</h3>
-      <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "Online" ? "TPK Physical Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
+      <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "TPK" ? "TPK Physical Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
       <div><a class="btn" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`).join("");
     w.showModal();
   }
@@ -1015,7 +1063,7 @@ if ($("#apply")) {
   };
 }
 
-/* Online application: three steps, then a check before sending */
+/* The application: three steps, then a check before sending */
 if ($("#application")) {
   const f = $("#application"), parts = $$("fieldset", f), marks = $$("#steps li"), done = $("#app-done");
   const MAX = 10, TYPES = ["pdf", "jpg", "jpeg", "png"], files = { identity: [], results: [] };
@@ -1153,7 +1201,6 @@ else {
   }, { rootMargin: "0px 0px -9% 0px" });
   [...heads, ...flips, ...$$("#stairs")].forEach(x => show.observe(x));
 
-  document.body.insertAdjacentHTML("beforeend", '<div class="far" aria-hidden="true"></div>');
   /* keyboard users reach things before they scroll to them, and paper needs everything open */
   const openAll = within => $$(".down, .wait").filter(x => !within || x.contains(within)).forEach(x => x.classList.remove("down", "wait"));
   addEventListener("focusin", e => openAll(e.target));
@@ -1211,11 +1258,11 @@ if (document.documentElement.classList.contains("look")) {
   addEventListener("load", () => Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 600))]).then(() => say({ tpk: "ready" })));
 }
 
-/* The mouse. The black cap is the real pointer of the browser, so it never lags. Two things follow it: the tassel, which hangs from the
-   cap and swings with the hand, and a round light, which grows over buttons and says "View" over cards */
+/* The mouse. The black cap with its swinging tassel is drawn here and the browser's own pointer is hidden while it shows. A round light
+   follows, which grows over buttons and says "View" over cards */
 if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.documentElement.classList.contains("look")) {
-  document.body.insertAdjacentHTML("beforeend", `<div class="halo" aria-hidden="true"><i></i><b></b></div><svg class="tassel" viewBox="-6 -2 12 22" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M0 0v7"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z"/></g><path d="M0 0v7" stroke="#000" stroke-width="1.300" stroke-linecap="round"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z" fill="#000"/><path d="M-1.700 8.700h3.400" stroke="#fff" stroke-width=".7"/></svg>`);
-  const halo = $(".halo"), glow = $("i", halo), word = $("b", halo), tas = $(".tassel");
+  document.body.insertAdjacentHTML("beforeend", `<div class="halo" aria-hidden="true"><i></i><b></b></div><div class="cap" aria-hidden="true"><img src="assets/img/cap.svg" alt="" width="40" height="40"><img src="assets/img/cap-link.svg" alt="" width="46" height="46"></div><svg class="tassel" viewBox="-6 -2 12 22" aria-hidden="true"><g fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M0 0v7"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z"/></g><path d="M0 0v7" stroke="#000" stroke-width="1.300" stroke-linecap="round"/><path d="M-1.500 6.500h3l1.700 9.500q-3.200 1.300-6.400 0Z" fill="#000"/><path d="M-1.700 8.700h3.400" stroke="#fff" stroke-width=".7"/></svg>`);
+  const halo = $(".halo"), glow = $("i", halo), word = $("b", halo), tas = $(".tassel"), cap = $(".cap");
   let x = -200, y = -200, hx = x, hy = y, size = 30, goal = 30, off = 0, offTo = 0, a = 0, v = 0, pace = 0, last = 0, run = 0, mode = "", down = false, over = null, stale = false, seen = false;
   const HANG = { rest: [32.57, 22.81, 1], press: [37.12, 25.90, 1.15] };
   const read = el => {
@@ -1232,10 +1279,10 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.docume
     if (m === mode && (!text || text === word.textContent)) return;
     if (m === "press" || m === "card") v += (mode === "press" || mode === "card") ? 0 : 5;
     mode = m; if (text) word.textContent = text;
-    halo.dataset.mode = m; tas.classList.toggle("off", m === "type" || m === "none");
+    halo.dataset.mode = m; tas.classList.toggle("off", m === "type" || m === "none"); cap.dataset.mode = m;
     goal = m === "card" ? 104 : m === "press" ? 64 : 30; offTo = m === "card" ? 1 : 0;
   };
-  const hang = () => { const [tx, ty, k] = mode === "press" || mode === "card" ? HANG.press : HANG.rest; tas.style.transform = `translate(${x + tx}px, ${y + ty}px) scale(${k}) rotate(${a.toFixed(2)}deg)`; };
+  const hang = () => { cap.style.transform = `translate(${x - 2}px, ${y - 2}px)`; const [tx, ty, k] = mode === "press" || mode === "card" ? HANG.press : HANG.rest; tas.style.transform = `translate(${x + tx}px, ${y + ty}px) scale(${k}) rotate(${a.toFixed(2)}deg)`; };
   const frame = now => {
     const dt = Math.min(2.2, (now - last) / 16.7 || 1); last = now;
     if (stale) { stale = false; read(document.elementFromPoint(x, y)); }
@@ -1250,20 +1297,24 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.docume
   const wake = () => { if (!run) { last = performance.now(); run = requestAnimationFrame(frame); } };
   addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse") return;
-    if (!seen) { seen = true; hx = e.clientX; hy = e.clientY; halo.classList.add("on"); tas.classList.add("on"); }
+    if (!seen) { seen = true; hx = e.clientX; hy = e.clientY; halo.classList.add("on"); tas.classList.add("on"); cap.classList.add("on"); document.documentElement.classList.add("capped"); }
     pace += e.clientX - x > 300 || x < 0 ? 0 : e.clientX - x; x = e.clientX; y = e.clientY;
     if (e.target !== over) read(e.target);
-    /* close to the right and lower edge the browser shows its own arrow */
-    tas.classList.toggle("edge", x > innerWidth - 56 || y > innerHeight - 56);
     hang(); wake();
   }, { passive: true });
   addEventListener("scroll", () => { stale = seen; if (seen) wake(); }, { passive: true });
   addEventListener("pointerdown", () => { down = true; wake(); }); addEventListener("pointerup", () => { down = false; wake(); });
-  document.documentElement.addEventListener("pointerleave", () => { seen = false; halo.classList.remove("on"); tas.classList.remove("on"); });
+  document.documentElement.addEventListener("pointerleave", () => { seen = false; halo.classList.remove("on"); tas.classList.remove("on"); cap.classList.remove("on"); document.documentElement.classList.remove("capped"); });
   /* a dialog lies above everything else, so the two move into it while it is open */
-  new MutationObserver(() => { const d = $("dialog[open]") || document.body; if (halo.parentNode !== d) d.append(halo, tas); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+  new MutationObserver(() => { const d = $("dialog[open]") || document.body; if (halo.parentNode !== d) d.append(halo, cap, tas); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
   /* a panel opens its page wherever it is pressed */
   $$(".panel").forEach(p => p.addEventListener("click", e => { if (!e.target.closest("a, button") && !String(getSelection())) $("a[href]", p)?.click(); }));
+}
+
+/* Staff: the counsellors come first. The rest of the team opens when it is asked for */
+if ($("#more-team")) {
+  const b = $("#more-team"), rest = $("#rest");
+  b.onclick = () => { const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", on); b.textContent = on ? "Show counsellors only" : "Meet the rest of the team"; rest.classList.toggle("open", on); rest.inert = !on; };
 }
 
 /* once the page has moved, the logo at the top folds down to TPK. On phones it steps aside while the visitor reads on */
