@@ -691,6 +691,15 @@ if ($("#uni-rows")) {
   $("#uni-rows").innerHTML = rows.map((r, i) => { const one = r.map(([file, name, url]) => `<a href="${url}" target="_blank" rel="noopener" title="${name}"><img src="assets/unis/${file}.webp" alt="${name}, official website" decoding="async"></a>`).join(""); return `<div style="--i:${i}"><p>${one}</p><p aria-hidden="true">${one.replace(/alt="[^"]*"/g, 'alt="" ').replace(/<a /g, '<a tabindex="-1" ')}</p></div>`; }).join("");
 }
 
+/* The counsellor says the name of the university: when the mouse rests on its logo, when the logo is pressed or reached with the keyboard */
+if ($("#uni-rows")) {
+  const box = $("#uni-rows"), of = e => e.target.closest?.("a"), tell = a => window.girl?.meet(UNIS.find(u => u[2] === a.getAttribute("href"))[1], a.getBoundingClientRect().left + a.offsetWidth / 2); let over = null, wait = 0;
+  box.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || !e.movementX && !e.movementY) return; const a = of(e); if (a === over) return; over = a; clearTimeout(wait); if (a) wait = setTimeout(() => tell(a), 380); });
+  box.addEventListener("pointerleave", () => { over = null; clearTimeout(wait); });
+  box.addEventListener("click", e => { const a = of(e); if (a) { clearTimeout(wait); tell(a); } });
+  box.addEventListener("focusin", e => { const a = of(e); if (a?.matches(":focus-visible")) tell(a); });
+}
+
 /* Intakes: a row of cards over a ruler of months. The card in the middle grows, and the ruler shows its month.
    It moves by itself, by dragging, with the arrow keys or by pressing a month */
 if ($("#reel")) {
@@ -845,7 +854,7 @@ $$(".shelf").forEach(box => {
       <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
   }).join("");
   const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; const paper = $(".reader:empty", x); if (on && paper) brochure(paper, books[k]); });
-  all.forEach((x, i) => { $(".spine", x).onclick = () => { open(i); if (innerWidth <= 900 && x.classList.contains("on")) { const y = x.getBoundingClientRect().top; if (y < 10 || y > innerHeight * .5) scrollBy({ top: y - 80, behavior: "smooth" }); } }; $(".pages", x).inert = true; });
+  all.forEach((x, i) => { $(".spine", x).onclick = () => { open(i); if (place !== "TPK" && x.classList.contains("on")) window.girl?.meet(books[i].name); if (innerWidth <= 900 && x.classList.contains("on")) { const y = x.getBoundingClientRect().top; if (y < 10 || y > innerHeight * .5) scrollBy({ top: y - 80, behavior: "smooth" }); } }; $(".pages", x).inert = true; });
   if (innerWidth <= 900) { if (books.length === 1) open(0); }
   else if (calm) open(0);
   else new IntersectionObserver((e, me) => { if (e[0].isIntersecting) { me.disconnect(); if (!$(".book.on", box)) open(0); } }, { rootMargin: "0px 0px -35% 0px" }).observe(box);
@@ -1044,7 +1053,7 @@ $$(".course-list").forEach(box => {
   q.oninput = () => { mine = false; draw(); };
   if (only) only.onclick = () => { mine = !mine; q.value = ""; Object.assign(f, blank()); redo(); draw(); };
   every.onclick = () => { full = true; draw(); $$(".name", hitsBox)[STEP].focus({ preventScroll: true }); };
-  if (uni) uni.onchange = () => { full = false; draw(); };
+  if (uni) uni.onchange = () => { full = false; draw(); if (uni.value) window.girl?.meet(uni.value); };
   const wanted = !place && query.get("find");
   if (wanted) q.value = wanted;
   draw();

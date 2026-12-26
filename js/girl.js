@@ -96,10 +96,18 @@
       return Object.entries(flow).map(([k, v]) => [k, v ** 4 / sum]);
     };
     /* the bubble over her head. With `button` it also offers the chat, and stays a little longer */
-    const talk = (say, button) => { words.textContent = say; says.classList.toggle("offers", !!button);
+    const talk = (say, button, aloud) => { words.textContent = say; says.classList.toggle("offers", !!button);
       /* beside her where there is room, or else over her head */
       const wide = H * VIEW[0], l = x - wide / 2, b = says.offsetWidth, over = show === "in" || l + wide * .64 + b > innerWidth - 8 && l + wide * .34 - b < 8;
-      says.classList.toggle("mid", over); says.classList.toggle("left", !over && l + wide * .64 + b > innerWidth - 8); says.style.setProperty("--to", over ? `${clamp(x, b / 2 + 8, innerWidth - b / 2 - 8) - x}px` : "0px"); says.classList.add("on"); clearTimeout(talk.t); talk.t = setTimeout(() => says.classList.remove("on"), (button ? 4200 : 1800) + say.length * 55); speak(say); wake(); };
+      says.classList.toggle("mid", over); says.classList.toggle("left", !over && l + wide * .64 + b > innerWidth - 8); says.style.setProperty("--to", over ? `${clamp(x, b / 2 + 8, innerWidth - b / 2 - 8) - x}px` : "0px"); says.classList.add("on"); clearTimeout(talk.t); talk.t = setTimeout(() => says.classList.remove("on"), (button ? 4200 : 1800) + say.length * 55); speak(aloud || say); wake(); };
+    /* the name of a university the visitor points at or opens. `SOUND`: how the voice says the names it would get wrong */
+    const SOUND = [["ETH", "E T H"], ["KTH", "K T H"], ["KAIST", "Kyst"], ["McGill", "Muh Gill"], ["Politecnico di Milano", "Polly teck nico dee Milahno"], ["Aalto", "Ahlto"], ["Otago", "Oh tahgo"], ["Adichunchanagiri", "Aadi chunchana giri"], ["Bengaluru", "Bengalooroo"], ["Illinois", "Illinoy"], ["Sorbonne", "Sorbon"]];
+    let met = "", metAt = 0;
+    const meet = (name, from) => {
+      const now = performance.now(); if (!on || box.hidden || show || tired() || agent && !agent.hidden || name === met && now - metAt < 9000) return; met = name; metAt = lastLook = now;
+      const text = `This is ${name.replace(/^The /, "the ").replace(/^(?=University of|Technical University|Massachusetts)/, "the ")}.`;
+      hiUntil = 0; talk(text, false, SOUND.reduce((t, [a, b]) => t.replace(a, b), text)); mood = from === undefined || Math.abs(from - x) < H ? { name: "happy", until: now + 3000 } : { name: from > x ? "curiousr" : "curiousl", until: now + 3600 }; rest = 0;
+    };
     const greet = (then, say = "Hii!", ms = say.length > 9 ? 1500 : 1700) => { hiUntil = performance.now() + ms; talk(say); feel("happy", say.length > 9 ? 4200 : 3000); after = null; if (then) setTimeout(then, 1150); wake(); };
     const chat = () => { const a = document.querySelector("#agent"); if (a && a.hidden) document.querySelector(".wa")?.click(); };
 
@@ -273,7 +281,7 @@
       set(); y = ty = low(); tx = home();
       if (get("tpk-girl") === "off") hide(); else box.hidden = false;
       if (!fresh || calm || box.hidden) x = tx; else if (ready()) enterShow(); else { x = tx; box.classList.add("pops"); after = () => { greet(null, HELLO); invite(); }; }
-      last = performance.now(); wake(); window.girl = { go, greet, come, stay, talk, feel, say: text => { feel("happy", 1500); speak(text); }, tire: () => { ran = 99; lastRest = -1e9; }, line: () => line, box, at: () => [x, y, H], state: () => state };
+      last = performance.now(); wake(); window.girl = { go, greet, come, stay, talk, meet, feel, say: text => { feel("happy", 1500); speak(text); }, tire: () => { ran = 99; lastRest = -1e9; }, line: () => line, box, at: () => [x, y, H], state: () => state };
       setTimeout(async () => { for (const n of ["face", "run_l", "run_r", ...later]) if (sheets.includes(n)) await E.load(n).catch(() => {}); }, calm ? 4000 : 600);
     }, () => box.remove());
   };
