@@ -1286,7 +1286,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.docume
     else if (el.closest("input:not([type=checkbox], [type=file]), textarea, iframe")) m = "type";
     else {
       const hit = el.closest("a, button, summary, select, label, [role=button], .frame"), slide = el.closest(".globe canvas, .reel, .world"), book = el.closest(".leaves"), card = el.closest(".panel");
-      if (hit) { const r = hit.getBoundingClientRect(); m = "press"; if (!hit.matches("button, summary, label, select") && r.height > 90 && r.width > 200 || hit.matches(".frame")) { m = "card"; text = hit.matches(".frame") ? "Open" : "View"; } }
+      if (hit) { const r = hit.getBoundingClientRect(); m = "press"; if (!hit.matches("button, summary, label, select, .rows a") && r.height > 90 && r.width > 200 || hit.matches(".frame")) { m = "card"; text = hit.matches(".frame") ? "Open" : "View"; } }
       else if (book) { m = "card"; text = "Turn"; }
       else if (slide) { m = "card"; text = "Drag"; }
       else if (card) { m = "card"; text = "View"; }
