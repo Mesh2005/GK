@@ -213,14 +213,14 @@
     hit.onclick = e => {
       /* a link under her keeps its press */
       const below = under(e.clientX, e.clientY)?.closest("a, button, input, select, textarea, summary, label");
-      if (e.detail && box.classList.contains("faint") && below) { below.focus({ preventScroll: true }); below.click(); return; }
+      if (e.detail && below) { below.focus({ preventScroll: true }); below.click(); return; }
       along ? stay() : come();
     };
     const pick = list => list[(pick[list[0]] = (pick[list[0]] ?? -1) + 1) % list.length];
     const COMING = phone ? ["Okay! Tap where I should go.", "I'm ready. Tap a free spot!"] : ["Okay, I'm coming!", "Let's go! I'm right behind you.", "Lead the way!"], WAIT = ["I'll wait here.", "Okay, back to my place.", "Call me when you need me."];
     const PHEW = ["Phew, I'm tired! Give me a second.", "Wow, you are fast! Let me catch my breath.", "Phew! That was a long run."], FIT = ["Okay, I'm ready again!", "Much better. Let's go!"];
     /* short lines that help on the page she is on. She says them while she follows and the visitor pauses, two at most on a page */
-    const file = location.pathname.split("/").pop().replace(".html", "") || "index", TIPS = { index: ["Find a course shows you all our courses.", "Want to study abroad? Ask me about a country."], courses: ["Pick a subject or a country to find your course.", "Need help choosing? Ask me in the chat."], "study-abroad": ["Pick a country to see where you can study."], "tpk-academy": ["You take these courses in person, here with us."], staff: ["Our counsellors are happy to help you."], apply: ["Take your time. Ask me if you need help."], contact: ["You can message us on WhatsApp for more info."], about: ["Here you can read about our academy."] }[file] || (file.startsWith("study-in") || file === "country" ? ["Here you see the universities and their courses.", "Ask me about this country in the chat."] : []);
+    const file = location.pathname.split("/").pop().replace(".html", "") || "index", TIPS = { index: ["Find a course shows you all our courses.", "Want to study abroad? Ask me about a country."], courses: ["Pick a subject or a country to find your course.", "Need help choosing? Ask me in the chat."], "study-abroad": ["Pick a country to see where you can study."], "tpk-academy": ["These are the courses at our academy in Sri Lanka."], staff: ["Our counsellors are happy to help you."], apply: ["Take your time. Ask me if you need help."], contact: ["You can message us on WhatsApp for more info."], about: ["Here you can read about our academy."] }[file] || (file.startsWith("study-in") || file === "country" ? ["Here you see the universities and their courses.", "Ask me about this country in the chat."] : []);
     setInterval(() => {
       if (!on || box.hidden || document.hidden || state !== "idle" || line || mood || !ready() || agent && !agent.hidden) { calmFor = 0; return; }
       calmFor++; const now = performance.now();

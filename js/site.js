@@ -69,8 +69,8 @@ const drawLogo = (how = SITE.logo, still = false) => {
 };
 /* `3d`: TPK as a solid object, a stack of thin sharp slices. The name under it stays flat in front, so that its small letters are easy to read */
 const solidLogo = still => {
-  const box = 'viewBox="-10 -10 780 356" aria-hidden="true"', all = TPK.join(""), n = 12;
-  return `<span class="turn"><span class="sway"><span class="obj${still ? " still" : ""}">${Array.from({ length: n }, (_, i) => `<svg ${box} class="slice${i === n - 2 ? " lip" : ""}" style="--z:${i - n / 2}"><path d="${all}"/></svg>`).join("")}<svg ${box} class="tpk draw fore${still ? " still" : ""}" style="--z:${n / 2}"><defs><linearGradient id="tpk3d" x2="1" y2="1"><stop class="t1"/><stop offset=".5" class="t2"/><stop offset="1" class="t3"/></linearGradient><clipPath id="tpk3c"><path d="${all}"/></clipPath></defs><path class="face" fill="url(#tpk3d)" d="${all}"/><g clip-path="url(#tpk3c)"><path class="sweep" d="M-160-10h170L-150 240h-170Z"/></g><g class="pen">${TPK.map((d, i) => `<path style="--i:${i}" pathLength="1" d="${d}"/>`).join("")}</g></svg></span><svg ${box} class="tpk draw words${still ? " still" : ""}"><path class="nm" d="${NAME}"/><path class="ln" d="${LINE}"/></svg></span></span>`;
+  const box = 'viewBox="-10 -10 780 356" aria-hidden="true"', all = TPK.join(""), n = 12, id = `tpk3-${++logos}`;
+  return `<span class="turn"><span class="sway"><span class="obj${still ? " still" : ""}">${Array.from({ length: n }, (_, i) => `<svg ${box} class="slice${i === n - 2 ? " lip" : ""}" style="--z:${i - n / 2}"><path d="${all}"/></svg>`).join("")}<svg ${box} class="tpk draw fore${still ? " still" : ""}" style="--z:${n / 2}"><defs><linearGradient id="${id}d" x2="1" y2="1"><stop class="t1"/><stop offset=".5" class="t2"/><stop offset="1" class="t3"/></linearGradient><clipPath id="${id}c"><path d="${all}"/></clipPath></defs><path class="face" fill="url(#${id}d)" d="${all}"/><g clip-path="url(#${id}c)"><path class="sweep" d="M-160-10h170L-150 240h-170Z"/></g><g class="pen">${TPK.map((d, i) => `<path style="--i:${i}" pathLength="1" d="${d}"/>`).join("")}</g></svg></span><svg ${box} class="tpk draw words${still ? " still" : ""}"><path class="nm" d="${NAME}"/><path class="ln" d="${LINE}"/></svg></span></span>`;
 };
 const LOGO = `<a class="logo${SITE.logo === "3d" ? " three" : ""}" href="index.html" aria-label="The Pacific Kalvin Academy, home">${(SITE.logo === "3d" ? solidLogo : still => drawLogo(SITE.logo, still))(document.documentElement.classList.contains("loading"))}</a>`;
 $("#header").innerHTML = `${LOGO}
@@ -325,6 +325,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
       return c ? { say: `The usual intake for ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name} is ${monthsOf(c)}. Apply a few months before.`, links: [link(`About ${c.name}`, landUrl(c))], tips: ["How to apply", "Opening hours"] } : { say: "It depends on the country. Which one do you have in mind?", tips: PLACES.map(p => `${p} intake`) };
     }
     if (says("scholarships?", "financial", "discounts?")) return { say: QUESTIONS[2].a, links: [link("Ask about a scholarship", "contact.html?course=Scholarship")], tips: ["How to apply", "Opening hours"] };
+    if (says("hybrid", "mini", "mini masters?", "your academy", "physical academy", "tpk")) return { say: SITE.ownCourses, links: [link("TPK Physical Academy", "tpk-academy.html")] };
     if (says("bridge", "bridging", "no a l", "without a l", "dont have a l", "failed a l", "after o l", "o l only", "only o l", "o l")) return { say: "No A/L? You can do a bridge course first and then start your degree.", links: [link("Ask a counsellor", "contact.html?course=Bridge%20course")], tips: ["Study abroad", "Scholarships"] };
     if (says("a l", "al", "advanced level", "entry", "qualifications?", "requirements?", "eligible", "eligibility", "passes")) return { say: QUESTIONS[0].a, links: [link("Ask a counsellor", "contact.html")], tips: ["Bridge course", "Study abroad"] };
     if (says("visas?")) return { say: `Yes, we help you with the visa process, and with admission and scholarships too. ${human}`, tips: ["How to apply", "Scholarships"] };
@@ -370,8 +371,8 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
         : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
     }
     if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#countries")] };
-    if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. Our own courses: ${SITE.ownCourses[0].toLowerCase()}${SITE.ownCourses.slice(1)}`, links: [link("See the countries", "study-abroad.html"), link("TPK Physical Academy", "tpk-academy.html")] };
-    if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `We have 155+ degree programs, from B.Eng and B.Sc to MBA, M.Sc and PhD. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
+    if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. ${SITE.ownCourses}`, links: [link("See the countries", "study-abroad.html"), link("TPK Physical Academy", "tpk-academy.html")] };
+    if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `We have 155+ degree programs: MBBS, B.Eng, B.Sc, MBA, M.Sc and PhD. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
     return { say: say("none", [`Sorry, I don't know that one yet. ${human}`, `I'm not sure about that. ${human}`]), tips: START };
   };
   const bubble = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; talk.append(p); return p; };
@@ -681,13 +682,13 @@ $$(".names").forEach(box => {
   box.innerHTML = Array.from({ length: n }, (_, i) => { const r = Array.from({ length: per }, (_, k) => list[(i * per + k) % list.length]); return `<div style="--i:${i}">${[...r, ...r, ...r, ...r].map(x => `<span>${x}</span>`).join("")}</div>`; }).join("");
 });
 
-$$(".big-logo").forEach(x => { x.innerHTML = drawLogo("glass"); });
+$$(".big-logo").forEach(x => { x.innerHTML = `<span class="three grand">${solidLogo(false)}</span>`; new IntersectionObserver(all => all.forEach(e => x.classList.toggle("off", !e.isIntersecting))).observe(x); });
 
 /* University logos: three rows that slide in turns to the left and to the right */
 if ($("#uni-rows")) {
   const rows = [[], [], []];
   UNIS.forEach((u, i) => rows[i % 3].push(u));
-  $("#uni-rows").innerHTML = rows.map((r, i) => { const one = r.map(([file, name], k) => `<img src="assets/unis/${file}.webp" alt="${name}" decoding="async">`).join(""); return `<div style="--i:${i}"><p>${one}</p><p aria-hidden="true">${one.replace(/alt="[^"]*"/g, 'alt=""')}</p></div>`; }).join("");
+  $("#uni-rows").innerHTML = rows.map((r, i) => { const one = r.map(([file, name, url]) => `<a href="${url}" target="_blank" rel="noopener" title="${name}"><img src="assets/unis/${file}.webp" alt="${name}, official website" decoding="async"></a>`).join(""); return `<div style="--i:${i}"><p>${one}</p><p aria-hidden="true">${one.replace(/alt="[^"]*"/g, 'alt="" ').replace(/<a /g, '<a tabindex="-1" ')}</p></div>`; }).join("");
 }
 
 /* Intakes: a row of cards over a ruler of months. The card in the middle grows, and the ruler shows its month.
