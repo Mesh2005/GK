@@ -13,10 +13,10 @@
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
-<script>document.documentElement.classList.add("js"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { const j = sessionStorage.getItem("tpk-jump"); if (j) document.documentElement.classList.add("landing", j === "Apply" ? "red" : "ink"); const o = sessionStorage.getItem("tpk-open"); if (o !== null) document.documentElement.classList.add("came"); if (o) { document.documentElement.classList.add("opening"); document.documentElement.style.setProperty("--shot", `url("${new URL(o, location.href)}")`); } } catch {}</script>
+<script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("tpk-dark")) document.documentElement.classList.add("dark"); } catch {} if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { const j = sessionStorage.getItem("tpk-jump"); if (j) document.documentElement.classList.add("landing", j === "Apply" ? "red" : "ink"); const o = sessionStorage.getItem("tpk-open"); if (o !== null) document.documentElement.classList.add("came"); if (o) { document.documentElement.classList.add("opening"); document.documentElement.style.setProperty("--shot", `url("${new URL(o, location.href)}")`); } } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700..900&family=Sofia+Sans+Extra+Condensed:wght@800..900&family=Sofia+Sans:wght@400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="study-in-canada.html">
@@ -24,15 +24,17 @@
 <header id="header"></header>
 <main id="main">
 <section class="top"><h1>Study in Canada</h1><div><p class="lead">Thinking about Canada? Tell a student counsellor what you want to study and they will talk you through your options.</p><a class="btn" href="contact.html?course=Study%20in%20Canada">Ask about Canada</a></div></section>
-<div class="place"><div><img src="assets/img/canada-800.webp" srcset="assets/img/canada-500.webp 500w, assets/img/canada-800.webp 800w, assets/img/canada-1200.webp 1200w, assets/img/canada-1600.webp 1600w, assets/img/canada-2200.webp 2200w, assets/img/canada-2800.webp 2800w" sizes="100vw" alt="The Toronto skyline from the lake" style="object-position:78% 50%" decoding="async" fetchpriority="high"></div></div>
+<div class="sec near"><div class="hall one"><canvas class="world" id="route" aria-hidden="true"></canvas></div><dl class="facts" id="facts"></dl></div>
 <section class="sec has-courses" hidden><h2>Courses in Canada</h2><div class="course-list" data-place="Canada"></div></section>
 <section class="sec two"><div class="stack"><h2>What do you want to study?</h2><p class="fine no-courses">Universities and courses in Canada will be listed here once the academy confirms them.</p></div>
   <form class="box seek" id="ask" data-country="Canada"><label for="ask-subject">Subject or course</label><input id="ask-subject" name="subject" list="course-names" autocomplete="off" placeholder="For example, nursing" required><datalist id="course-names"></datalist><button class="btn">Ask on WhatsApp</button></form></section>
-<section class="sec views"><figure class="flip"><img src="assets/img/mountains-900.webp" srcset="assets/img/mountains-500.webp 500w, assets/img/mountains-900.webp 900w, assets/img/mountains-1500.webp 1500w, assets/img/mountains-2200.webp 2200w" sizes="(max-width:900px) 100vw, 50vw" alt="Vancouver and the North Shore mountains" decoding="async" loading="lazy"><figcaption>Vancouver and the North Shore mountains</figcaption></figure><figure class="flip"><img src="assets/img/vancouver-900.webp" srcset="assets/img/vancouver-500.webp 500w, assets/img/vancouver-900.webp 900w, assets/img/vancouver-1500.webp 1500w, assets/img/vancouver-2200.webp 2200w" sizes="(max-width:900px) 100vw, 50vw" alt="Downtown Vancouver" decoding="async" loading="lazy"><figcaption>Downtown Vancouver</figcaption></figure></section>
-<section class="sec"><h2>Other countries</h2><div class="cards" id="others"></div></section>
+<section class="sec"><h2>Other countries</h2><div class="lands wide" id="others"></div></section>
 <a class="ask stand" href="https://wa.me/94718830555"><strong>Ask us anything</strong><span>Message a student counsellor on WhatsApp, or call 071 8830 555.</span></a>
 </main>
 <footer id="footer"></footer>
+<script src="js/flags.js"></script>
+<script src="js/globe.js"></script>
 <script src="js/site.js"></script>
+<script src="js/map.js"></script>
 </body>
 </html>

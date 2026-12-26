@@ -13,10 +13,10 @@
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest.png">
 <script src="js/data.js"></script>
-<script>document.documentElement.classList.add("js"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { const j = sessionStorage.getItem("tpk-jump"); if (j) document.documentElement.classList.add("landing", j === "Apply" ? "red" : "ink"); const o = sessionStorage.getItem("tpk-open"); if (o !== null) document.documentElement.classList.add("came"); if (o) { document.documentElement.classList.add("opening"); document.documentElement.style.setProperty("--shot", `url("${new URL(o, location.href)}")`); } } catch {}</script>
+<script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("tpk-dark")) document.documentElement.classList.add("dark"); } catch {} if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { const j = sessionStorage.getItem("tpk-jump"); if (j) document.documentElement.classList.add("landing", j === "Apply" ? "red" : "ink"); const o = sessionStorage.getItem("tpk-open"); if (o !== null) document.documentElement.classList.add("came"); if (o) { document.documentElement.classList.add("opening"); document.documentElement.style.setProperty("--shot", `url("${new URL(o, location.href)}")`); } } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700..900&family=Sofia+Sans+Extra+Condensed:wght@800..900&family=Sofia+Sans:wght@400..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="study-in-india.html">
@@ -24,12 +24,11 @@
 <header id="header"></header>
 <main id="main">
 <section class="top"><h1>Study in India</h1><div><p class="lead">Seven universities and more than 100 programmes, with help from our team in Sri Lanka.</p><a class="btn" href="apply.html?where=India">Reserve a seat</a></div></section>
-<div class="place"><div><img src="assets/img/india-800.webp" srcset="assets/img/india-500.webp 500w, assets/img/india-800.webp 800w, assets/img/india-1200.webp 1200w, assets/img/india-1600.webp 1600w, assets/img/india-2200.webp 2200w, assets/img/india-2800.webp 2800w" sizes="100vw" alt="Mysuru Palace in Karnataka, India" style="object-position:60% 50%" decoding="async" fetchpriority="high"></div></div>
+<div class="sec near"><div class="hall one"><canvas class="world" id="route" aria-hidden="true"></canvas></div><dl class="facts" id="facts"></dl></div>
 <section class="sec shelf-sec"><div class="row-head"><h2>Seven universities, seven books</h2><p>Press a book to open it.</p></div><div class="shelf" data-place="India"></div></section>
 <section class="sec has-courses" id="all"><h2>Every course in India</h2><div class="course-list" data-place="India"></div></section>
 <section class="sec"><div class="mosaic pair-tiles"><div class="tile wide flip"><span class="huge solid" data-count="100">100%</span><p>Scholarships cover up to 100% of tuition for students who qualify. <a class="link" href="contact.html?course=Scholarship">Check if you qualify</a></p></div>
   <div class="tile sky flip"><h3>What to prepare</h3><p>Your passport or NIC, and an A/L results sheet with at least three S passes. For a scholarship check, O/L results are also accepted.</p></div></div></section>
-<section class="sec views"><figure class="flip"><img src="assets/img/bengaluru-900.webp" srcset="assets/img/bengaluru-500.webp 500w, assets/img/bengaluru-900.webp 900w, assets/img/bengaluru-1500.webp 1500w, assets/img/bengaluru-2200.webp 2200w" sizes="(max-width:900px) 100vw, 50vw" alt="Vidhana Soudha, Bengaluru" decoding="async" loading="lazy"><figcaption>Vidhana Soudha, Bengaluru</figcaption></figure><figure class="flip"><img src="assets/img/palms-900.webp" srcset="assets/img/palms-500.webp 500w, assets/img/palms-900.webp 900w, assets/img/palms-1500.webp 1500w, assets/img/palms-2200.webp 2200w" sizes="(max-width:900px) 100vw, 50vw" alt="Rice fields at Hampi" decoding="async" loading="lazy"><figcaption>Rice fields at Hampi</figcaption></figure></section>
 
 <section class="sec" id="recognition"><h2>Accreditations and recognitions</h2>
   <div class="marks">
@@ -40,10 +39,13 @@
     <a class="mark flip" href="https://whed.net/home.php"><img src="assets/img/whed.png" loading="lazy" decoding="async" alt="World Higher Education Database"><p>The World Higher Education Database lists institutions by country</p></a>
   </div>
 </section>
-<section class="sec"><h2>Other countries</h2><div class="cards" id="others"></div></section>
+<section class="sec"><h2>Other countries</h2><div class="lands wide" id="others"></div></section>
 <a class="ask stand" href="https://wa.me/94718830555"><strong>Ask us anything</strong><span>Message a student counsellor on WhatsApp, or call 071 8830 555.</span></a>
 </main>
 <footer id="footer"></footer>
+<script src="js/flags.js"></script>
+<script src="js/globe.js"></script>
 <script src="js/site.js"></script>
+<script src="js/map.js"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@ const query = new URLSearchParams(location.search);
 
 /* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
    A photo that is not in this list is simply loaded as it is, so give a new photo a new file name. */
-const COPIES = {"crest":[[240,240],[480,480],[900,900]],"abeysinghe":[[300,300],[700,522]],"chandrarajan":[[300,300],[700,700]],"canada":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"kalaielan":[[300,300],[700,700]],"logo":[[360,360],[700,700]],"india":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"mathuja":[[300,300],[700,700]],"dubai":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"sankalpana":[[300,300],[700,700]],"wijesinghe":[[300,300],[700,700]],"student":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"usa":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200]],"malaysia":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-it":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-business":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-childhood":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]],"slide-nursing":[[500,500],[800,800],[1200,1200],[1600,1600],[2200,2200],[2800,2800]]};
+const COPIES = {"crest":[[240,240],[480,480],[900,900]],"logo":[[360,360],[700,700]],"abeysinghe":[[300,300],[700,522]],"chandrarajan":[[300,300],[700,700]],"kalaielan":[[300,300],[700,700]],"mathuja":[[300,300],[700,700]],"sankalpana":[[300,300],[700,700]],"wijesinghe":[[300,300],[700,700]]};
 const pic = (src, sizes, extra = 'loading="lazy"') => {
   const name = src.split("/").pop().split(".")[0], list = COPIES[name];
   return `src="${src}" ${list ? `srcset="${list.map(([w, real]) => `assets/img/${name}-${w}.webp ${real}w`).join(", ")}" sizes="${sizes}"` : ""} decoding="async" ${extra}`;
@@ -59,11 +59,31 @@ const here = p => p === itemOf(page);
 const solid = (part, slices) => `<span class="part p-${part}">${Array.from({ length: slices }, (_, i) => `<img src="assets/img/logo-${part}-${i && i < slices - 1 ? "side" : "front"}.webp" alt="" style="--z:${i - (slices - 1) / 2}">`).join("")}</span>`;
 const LOGO = `<a class="logo" href="index.html" aria-label="The Pacific Kalvin Academy, home"><span class="turn"><span class="sway">${solid("mark", 13)}${solid("name", 4)}${solid("line", 4)}</span></span></a>`;
 $("#header").innerHTML = `${LOGO}
-  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><a class="call" href="${SITE.phoneLink}">${line("phone")}<span>${SITE.phone}</span></a></div>
+  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button><a class="call" href="${SITE.phoneLink}">${line("phone")}<span>${SITE.phone}</span></a></div>
   <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => {
     return `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " apply" : ""}" style="--i:${i};--a:${Math.sin(Math.PI * (i + .5) / ITEMS.length).toFixed(3)}" href="${p.page}" aria-label="${p.name}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i></a>`;
   }).join("")}</nav>`;
 saved.show();
+
+/* Light and dark. White is the default; the choice is kept in this browser. The new colours spread from the button in a circle */
+{
+  const root = document.documentElement, b = $(".lamp"), isDark = () => root.classList.contains("dark");
+  const label = () => { b.setAttribute("aria-label", isDark() ? "Switch to light colours" : "Switch to dark colours"); $('meta[name="theme-color"]').content = isDark() ? "#071c25" : "#ffffff"; };
+  label();
+  b.onclick = () => {
+    const turn = () => {
+      root.classList.toggle("dark"); label();
+      try { localStorage.setItem("tpk-dark", isDark() ? 1 : ""); } catch {}
+      $$(".shots iframe").forEach(x => x.contentWindow.postMessage({ tpk: "dark", on: isDark() }, "*"));
+    };
+    if (calm || !document.startViewTransition) return turn();
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add("dimming");
+    const v = document.startViewTransition(turn);
+    v.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 700, easing: "cubic-bezier(.5,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+    v.finished.finally(() => root.classList.remove("dimming"));
+  };
+}
 {
   const root = document.documentElement, dock = $(".dock"), dots = $$(".dot");
   let busy = false, tuck = 0;
@@ -246,7 +266,6 @@ saved.show();
   /* coming back with the browser's back button */
   addEventListener("pageshow", e => { if (!e.persisted) return; reset(); root.classList.remove("landing", "opening", "opened"); spread(false); });
 }
-if ($("#worlds")) $("#worlds").innerHTML = COUNTRIES.map(c => `<a href="${c.page}">${photo(c.image, "(max-width:900px) 100vw, 60vh")}<b>${c.name}</b><small>${c.note}</small></a>`).join("");
 $("#footer").innerHTML = `<div class="foot">${LOGO}
   <div><h2>Academy</h2>${PAGES.filter(p => !["Home", "Study Abroad"].includes(p.name) && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</div>
   <div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
@@ -283,7 +302,7 @@ $("#footer").innerHTML = `<div class="foot">${LOGO}
     if (says("agent", "human", "person", "someone", "real")) return { say: `These answers are automatic. ${human}` };
 
     /* countries without a page of their own. "UK" alone may also mean a UK diploma, so that is asked about further down */
-    const ask4 = c => ({ say: `A counsellor can go through your options in ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name}. ${human}`, links: [link("See all countries", "study-abroad.html#board")] });
+    const ask4 = c => ({ say: `A counsellor can go through your options in ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name}. ${human}`, links: [link(`About ${c.name}`, landUrl(c)), link("See all countries", "study-abroad.html#countries")] });
     const other = LANDS.find(c => !c.page && says(c.name.toLowerCase()));
     if (other) return ask4(other);
     /* a subject area with no course on this site yet, such as law */
@@ -314,7 +333,7 @@ $("#footer").innerHTML = `<div class="foot">${LOGO}
       return n ? { say: `We have ${n} courses for ${land.name}${unis.length > 1 ? ` at ${unis.length} universities: ${BOOKS.filter(b => b.place === land.name).map(b => b.short).join(", ")}` : ""}.`, links: [link(`See ${land.name}`, land.page)] }
         : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
     }
-    if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#board")] };
+    if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#countries")] };
     if (says("work", "working", "job", "online", "part time", "distance")) return { say: QUESTIONS[0].a, links: [link("TPK Physical Academy", "tpk-academy.html")] };
     if (says("hi", "hello", "hey", "ayubowan", "vanakkam", "good morning", "good evening", "good afternoon")) return { say: "Hello! Type a subject, a country or a question, such as nursing, Dubai or scholarships." };
     if (says("thanks", "thank", "thank you", "ok", "okay", "bye")) return { say: "You're welcome. Ask me anything else about our courses." };
@@ -369,67 +388,6 @@ $("#footer").innerHTML = `<div class="foot">${LOGO}
   place();
 }
 
-/* The folding screen: four photos, one at a time swings open. On the home page the headline follows it */
-const find = s => `courses.html?find=${encodeURIComponent(s.find)}`;
-if ($("#screen")) {
-  const box = $("#screen"), role = $("#role");
-  box.innerHTML = SUBJECTS.map((s, i) => `<div class="leaf" style="--i:${i};--fx:${s.fx};--fy:${s.fy}"><div class="face"><img ${pic(s.image, "(max-width:900px) 130vw, 68vw", i ? 'fetchpriority="low"' : 'fetchpriority="high"')} alt=""></div>
-    <button class="hit">${s.name}</button>
-    <div class="cap"><p>${s.summary}</p><a class="btn white see" href="${find(s)}">See the courses</a></div></div>`).join("") + '<button class="hold"></button>';
-  const leaves = $$(".leaf", box), hold = $(".hold", box);
-  let now = -1, play = !calm, spent = 0, tabbing = false;
-  /* the headline is as large as the longest word allows, so it keeps one size while the words change */
-  const rule = document.createElement("span");
-  rule.className = "rule";
-  const measure = () => {
-    if (!role) return;
-    const h = $(".become"), two = getComputedStyle(h).flexDirection === "column";
-    h.append(rule);
-    const widest = Math.max(...SUBJECTS.map(s => { rule.textContent = two ? s.job : `Become a ${s.job}`; return rule.offsetWidth; }));
-    rule.remove();
-    for (const x of $$(".fit", h)) x.style.fontSize = `${Math.min(1, h.clientWidth * .985 / widest).toFixed(3)}em`;
-  };
-  const show = i => {
-    now = i % leaves.length; spent = 0;
-    leaves.forEach((x, k) => x.classList.toggle("on", k === now));
-    document.documentElement.style.setProperty("--tint", SUBJECTS[now].tint);
-    if (role) { role.innerHTML = [...SUBJECTS[now].job].map((c, k) => `<span class="lt" style="--n:${k}">${c}</span>`).join(""); }
-  };
-  const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause slideshow" : "Play slideshow"); };
-  leaves.forEach((x, i) => {
-    $(".hit", x).onclick = () => { show(i); $(".see", x).focus({ preventScroll: true }); };
-    if (page === "courses.html") $(".see", x).onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const q = $(".course-list .search"); q.value = SUBJECTS[i].find; q.dispatchEvent(new Event("input")); $("#all").scrollIntoView({ block: "start" }); };
-  });
-  hold.onclick = () => { play = !play; label(); };
-  /* it keeps playing under the mouse, and waits for someone moving through it with the Tab key */
-  addEventListener("keydown", e => { if (e.key === "Tab") tabbing = true; });
-  addEventListener("pointerdown", () => { tabbing = false; });
-  measure(); show(0); label();
-  document.fonts.ready.then(measure);
-  document.fonts.addEventListener?.("loadingdone", measure);
-  addEventListener("resize", measure);
-  setInterval(() => {
-    const r = box.getBoundingClientRect();
-    if (play && !document.hidden && r.bottom > 80 && r.top < innerHeight && !(tabbing && document.activeElement?.closest?.(".cap")) && (spent += 250) >= 4500) show(now + 1);
-  }, 250);
-}
-
-
-/* The sentence that finds a level */
-if ($("#f-done")) {
-  const done = ["O/L", "A/L", "a diploma", "a bachelor's degree", "a master's degree"], a = $("#f-done"), b = $("#f-subject"), out = $("#answer");
-  done.forEach((d, i) => a.add(new Option(d, i)));
-  SUBJECTS.forEach((s, i) => b.add(new Option(s.id === "it" ? "IT" : s.name.toLowerCase(), i)));
-  a.value = 1;
-  const draw = () => {
-    const s = SUBJECTS[b.value], l = s.levels[s.startAt[a.value]];
-    out.innerHTML = `<div><p>Start with</p><h3>${l.name}</h3></div><p>${l.time ? `Takes ${l.time}. ` : ""}${l.focus}</p>
-      <a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I have finished ${done[a.value]} and I am interested in ${l.name} (${s.name}). Can you help me apply?`)}">Ask on WhatsApp</a>`;
-  };
-  a.onchange = b.onchange = draw;
-  draw();
-}
-
 /* The staircase: every level is a solid step. The chosen step slides forward */
 if ($("#stairs")) {
   const box = $("#stairs"), text = $("#step-text"), n = STEPS.length;
@@ -445,39 +403,33 @@ if ($("#stairs")) {
 }
 
 /* Countries: names beside the globe on the home page, cards on the country pages */
-const landLink = c => c.page ? `href="${c.page}"` : `target="_blank" rel="noopener" href="${waLink(`Hello, I would like to study in ${c.name}. What are my options?`)}"`;
-if ($("#lands")) $("#lands").innerHTML = LANDS.map(c => `<a ${landLink(c)}>${c.name}</a>`).join(" ");
+const landUrl = c => c.page || `country.html?to=${encodeURIComponent(c.name)}`;
+if ($("#lands")) $("#lands").innerHTML = LANDS.map(c => `<a href="${landUrl(c)}">${flag(c.name)}<span>${c.name}</span></a>`).join("");
 
-/* The departure board on the Study Abroad page: the letters flap round until each country is there, and again when a row is pointed at */
-if ($("#board")) {
-  const board = $("#board"), AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  board.innerHTML = LANDS.map(c => `<a ${landLink(c)} aria-label="${c.name}">${[...c.name.toUpperCase()].map(x => `<i aria-hidden="true">${x === " " ? "&nbsp;" : x}</i>`).join("")}${'<i class="blank"></i>'.repeat(28 - c.name.length)}</a>`).join("");
-  const rows = $$("a", board).map((el, n) => ({ el, cells: $$("i:not(.blank)", el), word: [...LANDS[n].name.toUpperCase()].map(x => x === " " ? "\u00a0" : x), at: Infinity }));
-  let clock = 0;
-  const tick = () => {
-    let busy = false;
-    rows.forEach(r => {
-      if (r.at === Infinity) return;
-      const f = r.at++;
-      if (f < 0) { busy = true; return; }
-      r.cells.forEach((c, i) => { const stop = 5 + i * .7; if (f <= stop + 1) { const t = f >= stop ? r.word[i] : AZ[Math.random() * 26 | 0]; if (c.textContent !== t) c.textContent = t; } });
-      if (f > 7 + r.cells.length * .7) r.at = Infinity; else busy = true;
-    });
-    if (!busy) { clearInterval(clock); clock = 0; }
-  };
-  const flap = (r, wait = 0) => { if (r.at !== Infinity) return; r.at = -wait; clock ||= setInterval(tick, 55); };
-  if (!calm) {
-    rows.forEach(r => { r.cells.forEach(c => { c.textContent = "\u00a0"; }); r.el.onpointerenter = e => { if (e.pointerType === "mouse") flap(r); }; });
-    let queue = 0, last = 0;
-    const io = new IntersectionObserver(all => {
-      if (performance.now() - last > 300) queue = 0;
-      last = performance.now();
-      all.filter(e => e.isIntersecting).forEach(e => { io.unobserve(e.target); flap(rows.find(r => r.el === e.target), queue++ * 2); });
-    });
-    rows.forEach(r => io.observe(r.el));
-    addEventListener("beforeprint", () => rows.forEach(r => { r.at = Infinity; r.cells.forEach((c, i) => { c.textContent = r.word[i]; }); }));
+/* A country page: the way there on the map, some facts and the other countries.
+   A country without universities on this site yet has no page of its own: country.html?to=Germany */
+if (page === "country.html" && !LANDS.some(l => l.name === query.get("to") && !l.page)) location.replace(LANDS.find(l => l.name === query.get("to"))?.page || "study-abroad.html#countries");
+else if ($("#route")) {
+  const c = LANDS.find(l => page === "country.html" ? l.name === query.get("to") : l.page === page);
+  const R = Math.PI / 180, [a, b] = [[79.9, 6.9], c.at], km = 6371 * Math.acos(Math.sin(a[1] * R) * Math.sin(b[1] * R) + Math.cos(a[1] * R) * Math.cos(b[1] * R) * Math.cos((a[0] - b[0]) * R));
+  const clock = new Date().toLocaleString("en-GB", { timeZone: c.zone, weekday: "long", hour: "numeric", minute: "2-digit", hour12: true });
+  const mins = zone => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) / 6e4; };
+  const gap = (mins(c.zone) - mins("Asia/Colombo")) / 60, hours = Math.abs(gap), h = `${Math.floor(hours) || ""}${hours % 1 ? "½" : ""} ${hours === 1 ? "hour" : "hours"}`;
+  $("#route").dataset.to = c.name;
+  $("#facts").innerHTML = [[`Time in ${c.city || (c.place === "Dubai" ? "Dubai" : c.name)}`, clock], ["Compared with Sri Lanka", gap ? `${h} ${gap > 0 ? "ahead" : "behind"}` : "Same time"], ["From Colombo", `About ${(Math.round(km / 100) * 100).toLocaleString("en-US")} km`], ["Language", c.speak], ["Money", c.money]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join("");
+  $("#others").innerHTML = LANDS.filter(l => l !== c).map(l => `<a href="${landUrl(l)}">${flag(l.name)}<span>${l.name}</span></a>`).join("");
+  if (page === "country.html") {
+    const the = c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : "", title = $("#to-name");
+    document.title = `Study in ${the}${c.name} from Sri Lanka | TPK Academy`;
+    title.textContent = `Study in ${the}${c.name}`;
+    title.style.setProperty("--f", `${Math.min(13, 118 / Math.max(...c.name.split(" ").map(w => w.length))).toFixed(1)}vw`);
+    $("#to-lead").textContent = `Thinking about ${the}${c.name}? Tell us what you want to study and a counsellor will go through your options with you.`;
+    $("#ask").dataset.country = the + c.name;
+    $("#to-note").textContent = `Universities and courses in ${the}${c.name} will be listed here once the academy confirms them.`;
   }
 }
+
+$$("[data-flag]").forEach(x => { x.innerHTML = flag(x.dataset.flag); });
 
 /* The totals: every digit is a strip of numbers that rolls to its place */
 $$(".totals").forEach(box => {
@@ -493,29 +445,14 @@ $$(".totals").forEach(box => {
   });
 });
 
-/* Subject areas on the Courses page: a line turns over to show what is in it, and then shows its courses in the list below */
+/* Subject areas on the Courses page. Pressing one fills in the finder below */
 if ($("#areas")) {
-  const box = $("#areas");
-  box.innerHTML = AREAS.map((a, i) => {
+  $("#areas").innerHTML = AREAS.map((a, i) => {
     const n = COURSES.filter(c => a.match.test(c.name)).length;
-    return `<li style="--i:${i}"><div class="bar4"><button class="front" aria-expanded="false">${a.name}</button><div class="under" inert><span>${a.inside || a.name}</span>${n ? `<button class="go" data-i="${i}">See ${n} ${n === 1 ? "course" : "courses"}</button>` : `<a class="go" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to study ${a.name}. What are my options?`)}">Ask a counsellor</a>`}</div></div></li>`;
+    return `<li><button data-i="${i}"><b>${a.name}</b><span>${a.inside || ""}</span><em>${n ? `${n} ${n === 1 ? "course" : "courses"}` : "Ask us"}</em></button></li>`;
   }).join("");
-  const lines = $$("li", box);
-  const turn = (li, on) => { li.classList.toggle("over", on); $(".front", li).setAttribute("aria-expanded", on); $(".under", li).inert = !on; };
-  const only = li => lines.forEach(x => turn(x, x === li));
-  lines.forEach(li => {
-    li.onpointerenter = e => { if (e.pointerType === "mouse") only(li); };
-    li.onpointerleave = e => { if (e.pointerType === "mouse") turn(li, false); };
-    $(".front", li).onclick = e => { only(li); if (!e.detail) $(".go", li).focus({ preventScroll: true }); };
-  });
-  box.onclick = e => { const b = e.target.closest("button.go"); if (b) dispatchEvent(new CustomEvent("tpk-area", { detail: AREAS[b.dataset.i] })); };
-  if (!calm) {
-    box.classList.add("wait-turn");
-    const io = new IntersectionObserver(all => all.filter(e => e.isIntersecting).forEach(e => { io.unobserve(e.target); e.target.classList.add("in"); }), { rootMargin: "0px 0px -8% 0px" });
-    lines.forEach(x => io.observe(x));
-  }
+  $("#areas").onclick = e => { const b = e.target.closest("button"); if (b) dispatchEvent(new CustomEvent("tpk-area", { detail: +b.dataset.i })); };
 }
-if ($("#others")) $("#others").innerHTML = COUNTRIES.filter(c => c.page !== page).map(c => `<a class="card flip" href="${c.page}">${photo(c.image, "(max-width:900px) 100vw, 45vw")}<span><b>${c.title || `Study in ${c.name}`}</b><small>${c.note}</small></span></a>`).join("");
 
 /* The globe. Routes leave Sri Lanka; the globe turns to one country after another, or to the one you point at */
 if ($("#globe") && typeof LAND !== "undefined") {
@@ -579,7 +516,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
       g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.arc(x, y, size * (main ? .013 : .01), 0, 7); g.fill();
       if (main) { const p = (t / 1600) % 1; g.strokeStyle = `rgba(255,90,54,${1 - p})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, size * (.013 + p * .05), 0, 7); g.stroke(); }
       if (!name) return;
-      const fs = Math.max(14, size * .032); g.font = `700 ${fs}px "Sofia Sans","Segoe UI",sans-serif`;
+      const fs = Math.max(14, size * .032); g.font = `700 ${fs}px "Funnel Display","Segoe UI",sans-serif`;
       const tw = g.measureText(name).width + fs * 1.3, up = y < cy || !main, ty = y + (up ? -fs * 2.2 : fs * .7), tx = Math.max(size * .08, Math.min(size * .92 - tw, x - tw / 2));
       g.fillStyle = main ? "#ff5a36" : "#fff"; g.beginPath(); g.roundRect(tx, ty, tw, fs * 1.6, fs * .8); g.fill();
       g.fillStyle = main ? "#0b2e3b" : "#0b2e3b"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);
@@ -605,6 +542,37 @@ if ($("#globe") && typeof LAND !== "undefined") {
   cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, lon, lat }; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = e => { if (!drag) return; const k = 2.2 / size / zoom; lon = drag.lon - (e.clientX - drag.x) * k; lat = Math.max(-1, Math.min(1, drag.lat + (e.clientY - drag.y) * k)); };
   cv.onpointerup = cv.onpointercancel = () => { drag = null; since = performance.now(); };
+}
+
+/* The story from applying to graduating: a line that draws itself through the stops while the page is scrolled */
+if ($("#way")) {
+  const box = $("#way"), svg = $("svg", box), [bed, ink] = $$("path", svg), ball = $("circle", svg), stops = $$("li", box);
+  let len = 0, table = [], at = 0, goal = 0, raf = 0;
+  const lay = () => {
+    const r = box.getBoundingClientRect(), k = stops.map(x => { const b = $("i", x).getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
+    const d = k.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = k[i - 1], m = (y - b) * .5; return `C${a} ${b + m} ${x} ${y - m} ${x} ${y}`; }).join("");
+    svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
+    bed.setAttribute("d", d); ink.setAttribute("d", d);
+    len = ink.getTotalLength(); ink.style.strokeDasharray = `${len} ${len}`;
+    table = Array.from({ length: 161 }, (_, i) => ink.getPointAtLength(len * i / 160).y);
+    stops.forEach((x, i) => { x.y = k[i][1]; });
+    aim(); at = goal; put();
+  };
+  const aim = () => {
+    const y = innerHeight * .62 - box.getBoundingClientRect().top;
+    let i = table.findIndex(v => v >= y); if (i < 0) i = 160;
+    goal = calm ? len : len * i / 160;
+    if (!raf) raf = requestAnimationFrame(put);
+  };
+  const put = () => {
+    raf = 0; at += (goal - at) * .16; if (Math.abs(goal - at) < .6) at = goal;
+    const p = ink.getPointAtLength(at);
+    ink.style.strokeDashoffset = len - at; ball.setAttribute("cx", p.x); ball.setAttribute("cy", p.y);
+    stops.forEach(x => x.classList.toggle("lit", p.y >= x.y - 6));
+    if (at !== goal) raf = requestAnimationFrame(put);
+  };
+  new ResizeObserver(lay).observe(box);
+  addEventListener("scroll", aim, { passive: true });
 }
 
 /* The wall of programme names that slides past under "Take your degree in India" */
@@ -707,65 +675,221 @@ $$(".shelf").forEach(box => {
   else new IntersectionObserver((e, me) => { if (e[0].isIntersecting) { me.disconnect(); if (!$(".book.on", box)) open(0); } }, { rootMargin: "0px 0px -35% 0px" }).observe(box);
 });
 
-/* The course list. <div class="course-list" data-place="India"> shows one country, without data-place it shows everything */
+/* ---------- Courses: one finder, one kind of card, one window for details and comparing ---------- */
+const LEVELS = ["Short course", "Certificate", "Diploma", "Bachelor's degree", "Master's degree", "Doctorate"];
+const levelOf = c => {
+  const n = c.name;
+  if (/Mini|Short/.test(c.level || "")) return LEVELS[0];
+  if (/Diploma|Midwifery|^D\. Pharm/.test(n)) return LEVELS[2];
+  if (/Certificate/.test(n)) return LEVELS[1];
+  if (/Ph\.D|Doctorate/.test(n)) return LEVELS[5];
+  if (/\(Hons\)/.test(n)) return LEVELS[3];
+  return /^(M\.|MSc|MBA|MD$|MS$|MA\b|Master|General MBA)/.test(n) ? LEVELS[4] : LEVELS[3];
+};
+const whereOf = c => c.place === "Online" ? "TPK Physical Academy" : c.place;
+const spot = l => l.place || l.name;
+/* what is chosen in the finder: { subject: number in AREAS, country, level }, each may be empty */
+const fits = (c, f) => (f.subject === "" || AREAS[f.subject].match.test(c.name)) && (!f.country || c.place === f.country) && (!f.level || levelOf(c) === f.level);
+const blank = () => ({ subject: "", country: "", level: "" });
+/* the three questions of the finder. Choices without a course say so before they are picked */
+const seeker = (box, f, changed) => {
+  const opt = (v, t, now) => `<option value="${v}"${String(now) === String(v) ? " selected" : ""}>${t}</option>`;
+  const draw = () => {
+    const n = g => COURSES.filter(c => fits(c, { ...f, ...g })).length, tail = k => k ? ` (${k})` : " (ask us)";
+    const lands = [["Online", "TPK Physical Academy"], ...LANDS.map(l => [spot(l), l.name])].map(([v, t]) => [v, t, n({ country: v })]);
+    lands.sort((a, b) => !a[2] - !b[2]);
+    box.innerHTML = `<label>Subject<select data-k="subject">${opt("", "Any subject", f.subject)}${AREAS.map((a, i) => opt(i, a.name + tail(n({ subject: i })), f.subject)).join("")}</select></label>
+      <label>Where<select data-k="country">${opt("", "Any country", f.country)}${lands.map(([v, t, k]) => opt(v, t + tail(k), f.country)).join("")}</select></label>
+      <label>Level<select data-k="level">${opt("", "Any level", f.level)}${LEVELS.map(l => opt(l, l + tail(n({ level: l })), f.level)).join("")}</select></label>`;
+    $$("select", box).forEach(s => { s.classList.toggle("set", s.value !== ""); s.onchange = () => { const k = s.dataset.k; f[k] = k === "subject" && s.value !== "" ? +s.value : s.value; draw(); $(`[data-k=${k}]`, box).focus({ preventScroll: true }); changed(); }; });
+  };
+  draw();
+  return draw;
+};
+const askUrl = c => waLink(`Hello, I would like to ask about ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")}).`);
+const applyUrl = c => `apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}`;
+
+/* up to three courses wait in a bar at the bottom to be compared */
+const chosen = [];
+const compare = {
+  bar: null, window: null,
+  flip(c) {
+    const i = chosen.indexOf(c);
+    if (i >= 0) chosen.splice(i, 1); else { if (chosen.length === 3) chosen.shift(); chosen.push(c); }
+    this.show();
+  },
+  show() {
+    if (!this.bar) { document.body.insertAdjacentHTML("beforeend", '<div class="tray" role="region" aria-label="Courses to compare" hidden></div>'); this.bar = $(".tray"); }
+    this.bar.hidden = !chosen.length;
+    this.bar.innerHTML = `<span role="status">${chosen.length === 1 ? "1 course chosen. Add one more to compare." : `${chosen.length} courses chosen`}</span>${chosen.length > 1 ? '<button class="btn go">Compare</button>' : ""}<button class="btn line">Clear</button>`;
+    $(".line", this.bar).onclick = () => { chosen.length = 0; this.show(); };
+    if ($(".go", this.bar)) $(".go", this.bar).onclick = () => this.open(chosen);
+    document.documentElement.classList.toggle("choosing", !!chosen.length);
+    $$(".course").forEach(x => { const on = chosen.includes(x.course), b = $(".vs-add", x); x.classList.toggle("chosen", on); if (b) { b.setAttribute("aria-pressed", on); b.textContent = on ? "Added" : "Compare"; } });
+  },
+  /* one course: its details. Two or three: side by side */
+  open(list) {
+    let w = this.window;
+    if (!w) { document.body.insertAdjacentHTML("beforeend", '<dialog class="window"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="vs"></div></dialog>'); w = this.window = $(".window"); $(".shut", w).onclick = () => w.close(); w.onclick = e => { if (e.target === w) w.close(); }; }
+    const say = v => v || "Ask a counsellor";
+    w.setAttribute("aria-label", list.length > 1 ? "Compare courses" : list[0].name);
+    $(".vs", w).style.setProperty("--n", list.length);
+    $(".vs", w).innerHTML = list.map((c, i) => `<section style="--i:${i}"><h3>${c.name}</h3>
+      <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "Online" ? "TPK Physical Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
+      <div><a class="btn" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`).join("");
+    w.showModal();
+  }
+};
+const cards = new Map();
+const cardOf = (c, onSave) => {
+  let x = cards.get(c);
+  if (x) return x;
+  x = document.createElement("article");
+  x.className = "course"; x.course = c; x.dataset.l = LEVELS.indexOf(levelOf(c));
+  x.innerHTML = `<button class="name"><h3>${c.name}</h3></button><p class="by">${c.university ? `${c.university}, ${whereOf(c)}` : whereOf(c)}<br>${levelOf(c)}${c.time ? `, ${c.time}` : ""}</p>
+    <dl><div><dt>Level</dt><dd>${levelOf(c)}</dd></div><div><dt>Length</dt><dd>${c.time || "Ask us"}</dd></div><div><dt>Where</dt><dd>${whereOf(c)}</dd></div></dl>
+    <div class="do"><button class="vs-add" aria-pressed="false">Compare</button><button class="heart" aria-label="Save ${c.name}" aria-pressed="${saved.has(c)}">${HEART}</button></div>`;
+  $(".name", x).onclick = () => compare.open([c]);
+  $(".vs-add", x).onclick = () => compare.flip(c);
+  $(".heart", x).onclick = () => { saved.flip(c); $(".heart", x).setAttribute("aria-pressed", saved.has(c)); onSave?.(); };
+  cards.set(c, x);
+  return x;
+};
+/* put a list of cards in a box. Cards that stay slide to their new place, new ones rise into it */
+const deal = (box, list, onSave) => {
+  const was = new Map([...box.children].map(x => [x, x.getBoundingClientRect()])), first = !was.size;
+  box.replaceChildren(...list.map(c => cardOf(c, onSave)));
+  if (first || calm) return;
+  let k = 0;
+  for (const x of box.children) {
+    const to = x.getBoundingClientRect(), from = was.get(x);
+    if (to.top > innerHeight + 200) break;
+    if (to.bottom < -200) continue;
+    if (from) { const dx = from.left - to.left, dy = from.top - to.top; if (dx || dy) x.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 520, easing: "cubic-bezier(.22,.8,.2,1)" }); }
+    else x.animate([{ transform: "translateY(4rem) scale(.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 480, delay: Math.min(k++, 11) * 35, easing: "cubic-bezier(.22,.8,.2,1)", fill: "backwards" });
+  }
+};
+/* when nothing matches: say why, and lead to someone who can help */
+const nothing = (box, f, clear) => {
+  const land = LANDS.find(l => spot(l) === f.country), none = land && !COURSES.some(c => c.place === f.country);
+  box.innerHTML = `<h3>${none ? `No courses in ${land.name} are listed yet` : "No course on this site matches that"}</h3><p>${none ? "They will be listed here once the academy confirms them. Until then, ask us what is open to you." : "Try another level or country, or ask us. A counsellor may know of one."}</p><div><button class="btn chat-now">Chat with Agent</button>${none ? `<a class="btn line" href="${landUrl(land)}">About ${land.name}</a>` : ""}<button class="btn line clear">Start again</button></div>`;
+  $(".chat-now", box).onclick = () => $(".wa").click();
+  $(".clear", box).onclick = clear;
+};
+
+/* The boarding pass on the home page: from Sri Lanka to one country after another, with a subject. Both flip over like the
+   board at an airport, and the headline follows the subject. Pressing the pass opens the finder with that choice */
+if ($("#pass")) {
+  const box = $("#pass"), role = $("#role"), be = $("#be"), head = $(".become"), flaps = $$(".flap", box), hold = $(".hold", box), link = $(".whole", box), plane = $(".plane", box);
+  const TINT = ["#cfddff", "#bdeeda", "#ffd3bf", "#ffe48a"], order = [3, 0, 5, 1, 2, 8, 4, 6, 7, 9];
+  /* the order of the countries takes turns between those with courses here and the others */
+  const ready = LANDS.filter(l => COURSES.some(c => c.place === spot(l))), rest = LANDS.filter(l => !ready.includes(l)), lands = rest.flatMap((l, i) => i % 3 ? [l] : [ready[i / 3 % ready.length], l]);
+  const an = w => /^[aeiou]/.test(w) ? "Become an" : "Become a";
+  let now = -1, play = !calm, spent = 0;
+  const flip = (el, html) => {
+    const old = el.dataset.now || ""; el.dataset.now = html;
+    if (calm || !old || old === html) { el.innerHTML = `<span>${html}</span>`; return; }
+    el.innerHTML = `<span>${html}</span><span class="low" aria-hidden="true">${old}</span><span class="top" aria-hidden="true">${old}</span><span class="new" aria-hidden="true">${html}</span>`;
+    const o = { duration: 300, easing: "cubic-bezier(.5,0,.8,.6)", fill: "both" };
+    $(".top", el).animate([{ transform: "rotateX(0deg)" }, { transform: "rotateX(-90deg)" }], o);
+    $(".new", el).animate([{ transform: "rotateX(90deg)" }, { transform: "rotateX(0deg)" }], { duration: 420, delay: 300, easing: "cubic-bezier(.2,1.3,.4,1)", fill: "both" }).finished.then(() => { if (el.dataset.now === html) el.innerHTML = `<span>${html}</span>`; }, () => {});
+  };
+  const show = i => {
+    now = i; spent = 0;
+    const k = order[i % order.length], a = AREAS[k], l = lands[i % lands.length], n = COURSES.filter(c => fits(c, { subject: k, country: spot(l), level: "" })).length;
+    be.textContent = an(a.job); role.innerHTML = [...a.job].map((c, x) => `<span class="lt" style="--n:${x}">${c}</span>`).join("");
+    flip(flaps[0], `${flag(l.name)}${spot(l)}`); setTimeout(() => flip(flaps[1], a.name), calm ? 0 : 140); setTimeout(() => flip(flaps[2], n ? `${n} ${n === 1 ? "course" : "courses"}` : "Ask us"), calm ? 0 : 280);
+    link.href = `courses.html?subject=${k}&country=${encodeURIComponent(spot(l))}&level=`;
+    link.setAttribute("aria-label", `${a.name} in ${l.name}: open the course finder`);
+    document.documentElement.style.setProperty("--tint", TINT[i % 4]);
+    if (!calm) plane.animate([{ transform: "translateX(-40%)", opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { transform: "translateX(40%)", opacity: 0 }], { duration: 3600, easing: "cubic-bezier(.45,0,.4,1)" });
+  };
+  /* the headline is as large as the longest word allows, so it keeps one size while the words change */
+  const rule = document.createElement("span"); rule.className = "rule";
+  const measure = () => {
+    const two = getComputedStyle(head).flexDirection === "column";
+    head.append(rule);
+    const widest = Math.max(...AREAS.map(a => { rule.textContent = two ? (a.job.length > 9 ? a.job : "Become an") : `${an(a.job)} ${a.job}`; return rule.offsetWidth; }));
+    rule.remove();
+    for (const x of $$(".fit", head)) x.style.fontSize = `${Math.min(1, head.clientWidth * .985 / widest).toFixed(3)}em`;
+  };
+  const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause the boarding pass" : "Play the boarding pass"); };
+  hold.onclick = () => { play = !play; label(); };
+  measure(); show(0); label();
+  document.fonts.ready.then(measure); document.fonts.addEventListener?.("loadingdone", measure); addEventListener("resize", measure);
+  /* it waits while the pointer rests on it, so that what is read is what opens */
+  setInterval(() => { const r = box.getBoundingClientRect(); if (play && !document.hidden && r.bottom > 80 && r.top < innerHeight && !box.matches(":hover, :has(:focus-visible)") && (spent += 250) >= 4200) show(now + 1); }, 250);
+}
+
+/* The finder on the home page: the answer is a few cards and a button to the full list */
+if ($("#find-home")) {
+  const box = $("#find-home"), f = blank(), out = $(".hits", box), none = $(".none", box), all = $(".all", box);
+  const draw = () => {
+    const hits = COURSES.filter(c => fits(c, f)), any = f.subject !== "" || f.country || f.level;
+    none.hidden = !!hits.length; out.hidden = !any || !hits.length;
+    if (hits.length) deal(out, any ? hits.slice(0, 3) : []); else nothing(none, f, () => { Object.assign(f, blank()); redo(); draw(); });
+    all.hidden = !hits.length;
+    all.textContent = any ? `See ${hits.length === 1 ? "this course" : `all ${hits.length} courses`}` : `See all ${COURSES.length} courses`;
+    all.href = `courses.html${any ? `?subject=${f.subject}&country=${encodeURIComponent(f.country)}&level=${encodeURIComponent(f.level)}` : ""}`;
+  };
+  const redo = seeker($(".seeker", box), f, draw);
+  draw();
+}
+
+/* The course list. <div class="course-list" data-place="India"> shows one country, without data-place it shows everything with the finder */
 $$(".course-list").forEach(box => {
   const place = box.dataset.place, all = COURSES.filter(c => !place || c.place === place), STEP = 12;
   const wrap = box.closest(".has-courses");
   if (wrap) wrap.hidden = !all.length;
   if (!all.length) return;
   $$(".no-courses").forEach(x => { x.hidden = true; });
-  const group = c => c.place === "Online" ? "TPK Physical Academy" : c.place, cats = [...new Set(all.map(group))], unis = [...new Set(all.map(c => c.university).filter(Boolean))];
-  box.innerHTML = `<div class="tools"><label class="sr" for="q">Search courses</label><input class="search" id="q" type="search" placeholder="Try nursing" autocomplete="off">
+  const unis = [...new Set(all.map(c => c.university).filter(Boolean))];
+  box.innerHTML = `${place ? "" : '<div class="seeker"></div>'}
+    <div class="tools"><label class="sr" for="q">Search by name</label><input class="search" id="q" type="search" placeholder="Or search by name" autocomplete="off">
     ${place ? "" : `<button class="only" aria-pressed="false">${HEART}Saved</button>`}</div>
-    ${cats.length > 1 ? `<div class="cats" role="group" aria-label="Where">${["All", ...cats].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>` : ""}
-    ${unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option>${x}</option>`).join("")}</select></label>` : ""}
-    <button class="picked" hidden></button><p id="count" role="status"></p><div class="rows"></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
-  const q = $(".search", box), rows = $(".rows", box), only = $(".only", box), every = $(".all", box), send = $(".send", box), uni = $(".uni select", box);
-  const picked = $(".picked", box);
-  let area = null, cat = "", full = false, mine = !place && query.has("saved");
-  const where = c => [c.place === "Online" ? "TPK Physical Academy" : place ? "" : c.place, c.university].filter(Boolean).join(", ");
-  const draw = open => {
+    ${place && unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option>${x}</option>`).join("")}</select></label>` : ""}
+    <p id="count" role="status"></p><div class="hits"></div><div class="none" hidden></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
+  const q = $(".search", box), hitsBox = $(".hits", box), none = $(".none", box), only = $(".only", box), every = $(".all", box), send = $(".send", box), uni = $(".uni select", box);
+  const f = blank();
+  let full = false, mine = !place && query.has("saved"), redo = () => {};
+  const clear = () => { Object.assign(f, blank()); q.value = ""; mine = false; redo(); draw(); };
+  const draw = () => {
     const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), exact = q.value.trim().toLowerCase();
-    const hits = all.filter(c => (!mine || saved.has(c)) && (!area || area.match.test(c.name)) && (!cat || group(c) === cat) && (!uni || !uni.value || c.university === uni.value)
+    const hits = all.filter(c => (!mine || saved.has(c)) && fits(c, f) && (!uni || !uni.value || c.university === uni.value)
       && words.every(w => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "IT computing information technology" : ""} ${c.place} ${c.university || ""} ${c.level || ""} ${c.about || ""}`.toLowerCase().includes(w)));
     /* names that match come before courses that only mention the word */
     if (words.length) { const rank = c => { const n = c.name.toLowerCase(); return n === exact ? 0 : words.every(w => n.includes(w)) ? 1 : 2; }; hits.sort((a, b) => rank(a) - rank(b)); }
-    const list = full || mine || area || words.length ? hits : hits.slice(0, STEP);
+    const list = full || mine ? hits : hits.slice(0, STEP);
     if (only) only.setAttribute("aria-pressed", mine);
-    $("#count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "course" : "courses"}` : mine ? "Nothing saved yet. Tap the heart beside a course to keep it here." : "No course matches that search. Try a shorter word, or ask us on WhatsApp.";
-    rows.replaceChildren(...list.map((c, i) => {
-      const r = document.createElement("div");
-      r.className = "row";
-      r.innerHTML = `<button class="name" aria-expanded="false"><b>${c.name}</b><span>${where(c)}</span><span>${c.time || ""}</span></button><button class="heart" aria-label="Save ${c.name}" aria-pressed="${saved.has(c)}">${HEART}</button>
-        <div class="more"><div>${c.about ? `<p>${c.about}</p>` : ""}<a class="link" href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}">Apply for this course</a><a class="link" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")}).`)}">Ask on WhatsApp</a></div></div>`;
-      const b = $(".name", r), h = $(".heart", r);
-      b.onclick = () => b.setAttribute("aria-expanded", r.classList.toggle("on"));
-      h.onclick = () => { saved.flip(c); h.setAttribute("aria-pressed", saved.has(c)); if (mine) draw(); };
-      if (open && !i) b.click();
-      return r;
-    }));
+    $("#count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "course" : "courses"}` : mine ? "Nothing saved yet. Tap the heart on a course to keep it here." : "";
+    deal(hitsBox, list, () => { if (mine) draw(); });
+    none.hidden = !!hits.length || mine;
+    if (!none.hidden) nothing(none, f, clear);
     every.hidden = list.length === hits.length;
     every.textContent = `Show all ${hits.length} courses`;
     send.hidden = !mine || !hits.length;
-    send.href = waLink("Hello, I would like to ask about these courses:\n" + hits.map(c => `- ${c.name} (${[c.place, c.university].filter(Boolean).join(", ")})`).join("\n"));
+    send.href = waLink("Hello, I would like to ask about these courses:\n" + hits.map(c => `- ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")})`).join("\n"));
   };
-  const choose = a => { area = a; picked.hidden = !a; picked.innerHTML = a ? `${a.name}<span aria-hidden="true"></span><span class="sr">. Show all subjects</span>` : ""; };
+  if (!place) {
+    const s = query.get("subject");
+    if (s && AREAS[s]) f.subject = +s;
+    f.country = query.get("country") || ""; f.level = LEVELS.includes(query.get("level")) ? query.get("level") : "";
+    redo = seeker($(".seeker", box), f, () => { full = mine = false; draw(); });
+    addEventListener("tpk-area", e => { Object.assign(f, blank(), { subject: e.detail }); q.value = ""; full = mine = false; redo(); draw(); $("#all").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); });
+  }
   q.oninput = () => { mine = false; draw(); };
-  picked.onclick = () => { choose(null); draw(); q.focus({ preventScroll: true }); };
-  if (!place) addEventListener("tpk-area", e => {
-    choose(e.detail); mine = full = false; q.value = ""; cat = ""; if (uni) uni.value = "";
-    $$(".cats button", box).forEach((x, i) => x.setAttribute("aria-pressed", !i));
-    draw(); $("#all").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
-  });
-  if (only) only.onclick = () => { mine = !mine; q.value = ""; choose(null); draw(); };
-  every.onclick = () => { full = true; draw(); $$(".name", rows)[STEP].focus({ preventScroll: true }); };
-  $$(".cats button", box).forEach((b, i) => b.onclick = () => { cat = i ? cats[i - 1] : ""; if (uni) { uni.value = ""; [...uni.options].forEach(o => { o.hidden = o.value && cat && !all.some(c => c.university === o.value && group(c) === cat); }); } $$(".cats button", box).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
-  if (uni) uni.onchange = () => draw();
+  if (only) only.onclick = () => { mine = !mine; q.value = ""; Object.assign(f, blank()); redo(); draw(); };
+  every.onclick = () => { full = true; draw(); $$(".name", hitsBox)[STEP].focus({ preventScroll: true }); };
+  if (uni) uni.onchange = () => { full = false; draw(); };
   const wanted = !place && query.get("find");
   if (wanted) q.value = wanted;
-  draw(wanted);
-  if (wanted || mine) $("#all").scrollIntoView({ block: "start", behavior: "instant" });
+  draw();
+  if (wanted || mine || !place && ["subject", "country", "level"].some(k => query.get(k))) $("#all").scrollIntoView({ block: "start", behavior: "instant" });
+  const exact = wanted && all.find(c => c.name === wanted);
+  if (exact && !document.documentElement.classList.contains("look")) setTimeout(() => compare.open([exact]), 700);
 });
+
+$$("#main .chat-now").forEach(b => { b.onclick = () => $(".wa").click(); });
 /* names offered while typing in the forms */
 $$("#course-names").forEach(x => { x.innerHTML = [...new Set(COURSES.map(c => c.name))].map(n => `<option value="${n}">`).join(""); });
 
@@ -899,8 +1023,8 @@ else {
   /* headlines come in by the word */
   const heads = $$("#main h1:not(:has(.become)), #main h2:not(.sr):not([tabindex])").filter(h => h.textContent.trim());
   heads.forEach(h => { const t = h.textContent.trim(); h.setAttribute("aria-label", t); h.innerHTML = t.split(/\s+/).map((w, i) => `<span class="wd" aria-hidden="true"><span style="--n:${i}">${w}</span></span>`).join(" "); h.classList.add("wait"); });
-  $$(".row").slice(0, 12).forEach(x => x.classList.add("flip"));
-  const flips = $$(".flip, .faces img, .lands a, .faq details, #steps li");
+  $$(".course").slice(0, 9).forEach(x => x.classList.add("flip"));
+  const flips = $$(".flip, .faces img, .faq details, #steps li");
   flips.forEach(x => x.classList.add("down"));
   if ($("#stairs")) $("#stairs").classList.add("down");
   let queue = 0, last = 0;
@@ -954,7 +1078,7 @@ else {
       el.addEventListener("pointermove", e => { if (wait || !box) return; wait = requestAnimationFrame(() => { wait = 0; if (box) f((e.clientX - box.left) / box.width - .5, (e.clientY - box.top) / box.height - .5); }); });
       el.addEventListener("pointerleave", () => { box = null; f(0, 0); });
     };
-    $$(".mark:not(.first), .tile:not(.chat), .card, .views figure, .person img, .faces img").forEach(el => { el.classList.add("tilt"); pull(el, (x, y) => { el.style.transform = x || y ? `perspective(50rem) rotateY(${(x * 16).toFixed(1)}deg) rotateX(${(-y * 14).toFixed(1)}deg) translateZ(1.4rem)` : ""; }); });
+    $$(".mark:not(.first), .tile:not(.chat), .person img, .faces img").forEach(el => { el.classList.add("tilt"); pull(el, (x, y) => { el.style.transform = x || y ? `perspective(50rem) rotateY(${(x * 16).toFixed(1)}deg) rotateX(${(-y * 14).toFixed(1)}deg) translateZ(1.4rem)` : ""; }); });
     if (flight) pull(flight, (x, y) => { flight.style.setProperty("--ry", `${(x * 9).toFixed(1)}deg`); flight.style.setProperty("--rx", `${(y * -7).toFixed(1)}deg`); });
     $$("#main .btn").forEach(el => pull(el, (x, y) => { el.style.translate = x || y ? `${(x * 14).toFixed(1)}px ${(y * 10).toFixed(1)}px` : ""; }));
   }
@@ -980,6 +1104,7 @@ if (document.documentElement.classList.contains("look")) {
   addEventListener("message", e => {
     if (e.source !== parent || !e.data) return;
     if (e.data.tpk === "top") scrollTo({ top: 0, behavior: "instant" });
+    if (e.data.tpk === "dark") document.documentElement.classList.toggle("dark", !!e.data.on);
     if (e.data.tpk === "by") scrollBy({ top: +e.data.y || 0, behavior: "instant" });
   });
   addEventListener("load", () => Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 600))]).then(() => say({ tpk: "ready" })));

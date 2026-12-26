@@ -2,11 +2,13 @@
 
 A static website. There is nothing to install or build: open `index.html` in a browser.
 
-- `js/data.js` holds the content that changes often: phone number, the pages in the menu, courses, universities, the slideshow and countries.
-- In `js/data.js`, `LANDS` is the list of all 21 countries (home page globe and the board on Study Abroad), `AREAS` is the list of 10 subject areas on the Courses page and `TOTALS` holds the three rolling numbers.
-- `css/style.css` holds the design, and `js/site.js` holds the floating menu, the motion, course list, slideshows and forms.
-- `assets` holds the photos. Each photo has smaller `.webp` copies, and every device loads the one that fits its screen.
-- To change a photo, start from an original at least 2800 px wide, save its `.webp` copies in the same widths as the old ones under a new name, and list the widths in `COPIES` in `js/site.js` or in the page. Tall crops need `sizes` based on their height, or the browser loads a copy that looks soft.
+- `js/data.js` holds the content that changes often: phone number, the pages in the menu, courses, universities and countries.
+- In `js/data.js`, `LANDS` is the list of all 21 countries (the globe, the world map, the boarding pass and the course finder), `AREAS` is the list of 10 subject areas on the boarding pass, the Courses page and the finder and `TOTALS` holds the three rolling numbers.
+- `country.html?to=Germany` is one page for every country that has no universities on the site yet. Give a country in `LANDS` a `page` to send it to a page of its own.
+- `js/flags.js` draws the flags and `js/map.js` the flat world map. The button in the header switches between light and dark; the dark colours are the `.dark` rules in `css/style.css`.
+- `css/style.css` holds the design, and `js/site.js` holds the floating menu, the motion, the boarding pass, the course finder and the forms.
+- `assets` holds the staff photos, logos, brochures and the small pictures of the pages. The client wants no stock photos.
+- To change a staff photo, save its `.webp` copies in the same widths as the old ones under a new name.
 - Courses are one list in `js/data.js`. A course can have a `university` and a `level`. The place buttons and the university menu on the Courses page come from that list by themselves.
 - `BOOKS` in `js/data.js` is the bookshelf on the India, Dubai, USA and TPK Physical Academy pages: one line is one book. A book with `brochure` opens the pictures in `assets/brochures`, made from the university PDFs. Pages with prices are left out on purpose.
 - The menu is a set of flat floating icons. Only Home shows at rest. Pointing at it, or tapping it, makes the others jump out. Pointing at an icon opens a message bubble with its page inside, small. It grows until it nearly fills the screen, the mouse wheel scrolls the live page in it, and pressing it opens the page. After the top of a page changes, run `node .claude/previews.cjs` to make the pictures again. "Chat with Agent" is an automatic keyword chat: it answers from `COURSES`, `BOOKS`, `COUNTRIES` and `QUESTIONS`, and hands over to WhatsApp. The icons are in `ICONS` in `js/site.js`, by page name.

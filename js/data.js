@@ -28,6 +28,7 @@ const PAGES = [
   { name: "TPK Physical Academy", page: "tpk-academy.html" },
   { name: "Courses", page: "courses.html" },
   { name: "Study Abroad", page: "study-abroad.html" },
+  { name: "Country", page: "country.html", inside: true },
   { name: "India", page: "study-in-india.html", inside: true },
   { name: "Dubai", page: "study-in-dubai.html", inside: true },
   { name: "USA", page: "study-in-usa.html", inside: true },
@@ -48,101 +49,40 @@ const STEPS = [
   { short: "Ph.D.", name: "Doctorate", time: "3 to 5 years", focus: "Your own research, for a career in universities, industry or policy." }
 ];
 
-/* The four subjects: the photos on the home page and the course finder.
-     job, tint         the headline word and the colour that goes with it
-     fx, fy            the part of the photo to keep in view
-     find              the word searched on the Courses page when the photo's button is pressed
-     startAt           the suggested step after O/L, A/L, a diploma, a bachelor's and a master's degree */
-const SUBJECTS = [
-  {
-    id: "nursing", job: "nurse", name: "Nursing", tint: "#cfddff", image: "assets/img/slide-nursing.jpg", fx: "56%", fy: "45%", find: "nursing",
-    summary: "From healthcare assistant to registered nurse, specialist and researcher.",
-    startAt: [0, 3, 4, 5, 6],
-    levels: [
-      { short: "Certificate", name: "NVQ Level 2 / Certificate", focus: "Entry-level training for healthcare assistants and support workers." },
-      { short: "Diploma", name: "NVQ Level 3 / Level 4 (Diploma)", focus: "Practical care skills and clinical support for senior care workers, auxiliary nurses and assistant practitioners." },
-      { short: "GNM", name: "General Nursing and Midwifery (GNM)", time: "3.5 years", focus: "Bedside nursing, midwifery and community health. Includes an internship." },
-      { short: "B.Sc.", name: "B.Sc. Nursing", time: "4 years", focus: "Advanced clinical practice, research, administration and public health." },
-      { short: "Post Basic B.Sc.", name: "Post Basic B.Sc. Nursing", time: "2 years", focus: "For diploma holders, such as GNM graduates, who want a full bachelor's degree." },
-      { short: "M.Sc.", name: "M.Sc. Nursing", time: "2 years", focus: "Specialise in medical-surgical, psychiatric, pediatric, maternity or community health nursing. You need a nursing bachelor's degree and usually clinical experience." },
-      { short: "Ph.D.", name: "Ph.D. in Nursing", time: "3 to 5 years", focus: "Research, evidence-based practice and health policy." }
-    ]
-  },
-  {
-    id: "it", job: "developer", name: "Information technology", tint: "#bdeeda", image: "assets/img/slide-it.jpg", fx: "71%", fy: "30%", find: "computing",
-    summary: "Start with computer basics and build towards software, networks, data or security.",
-    startAt: [0, 3, 3, 4, 5],
-    levels: [
-      { short: "Certificate", name: "NVQ Level 2 / Certificate", focus: "Computer literacy, hardware assembly, data entry and basic troubleshooting." },
-      { short: "Diploma", name: "NVQ Level 3 / Level 4 (Diploma)", focus: "Networking, helpdesk support, web design and technician-level programming." },
-      { short: "HND", name: "Higher National Diploma in IT / Computing", time: "2 years", focus: "Programming, databases and system administration. Many students use it to enter the final year of a bachelor's degree." },
-      { short: "Bachelor's", name: "B.Sc. / B.IT / B.E. / B.Tech", time: "3 to 4 years", focus: "Software engineering, algorithms, networks, cybersecurity and system analysis." },
-      { short: "Master's", name: "M.Sc. / M.Tech / MCA", time: "1 to 2 years", focus: "Specialise in AI, data science, cybersecurity, cloud computing or software project management." },
-      { short: "Ph.D.", name: "Ph.D. in IT / Computer Science", time: "3 to 5 years", focus: "Advanced research for academic or industrial careers." }
-    ]
-  },
-  {
-    id: "business", job: "manager", name: "Business management", tint: "#ffd3bf", image: "assets/img/slide-business.jpg", fx: "38%", fy: "20%", find: "business",
-    summary: "Office skills first, then marketing, finance, people and strategy.",
-    startAt: [0, 3, 3, 4, 5],
-    levels: [
-      { short: "Certificate", name: "NVQ Level 2 / Certificate", focus: "Business support, office administration and customer service." },
-      { short: "Diploma", name: "NVQ Level 3 / Level 4 (Diploma)", focus: "Supervision, bookkeeping, basic marketing and team coordination." },
-      { short: "HND", name: "Higher National Diploma in Business", time: "2 years", focus: "Marketing, finance, human resources and organisational behaviour. Many students use it to enter the final year of a bachelor's degree." },
-      { short: "Bachelor's", name: "B.Sc. / BBA / B.Com", time: "3 to 4 years", focus: "Strategic management, corporate finance, supply chains, entrepreneurship and business law." },
-      { short: "Master's", name: "M.Sc. / MBA", time: "1 to 2 years", focus: "Leadership, global strategy, financial management and innovation. Usually needs a bachelor's degree and work experience." },
-      { short: "Doctorate", name: "DBA / Ph.D.", time: "3 to 5 years", focus: "Research in strategy, organisations, economic policy or leadership." }
-    ]
-  },
-  {
-    id: "childhood", job: "teacher", name: "Early childhood education", tint: "#ffe48a", image: "assets/img/slide-childhood.jpg", fx: "49%", fy: "12%", find: "childhood",
-    summary: "Learn to care for, teach and support children from birth to age 8.",
-    startAt: [0, 3, 3, 4, 5],
-    levels: [
-      { short: "Certificate", name: "NVQ Level 2 / Certificate", focus: "Childcare assistance, safety, hygiene, nutrition and play activities." },
-      { short: "Diploma", name: "NVQ Level 3 / Level 4 (Diploma)", focus: "Child development, play-based learning, classroom safety and behaviour." },
-      { short: "HND", name: "Higher National Diploma / Associate Degree", time: "2 years", focus: "Childhood psychology, curriculum planning, inclusive education and observation." },
-      { short: "Bachelor's", name: "B.Ed. / B.A. / B.Sc.", time: "3 to 4 years", focus: "Teaching methods, special educational needs, curriculum design and supervised teaching practice." },
-      { short: "Master's", name: "M.Ed. / M.A. / M.Sc.", time: "1 to 2 years", focus: "Educational leadership, early childhood policy and curriculum innovation." },
-      { short: "Doctorate", name: "Ed.D. / Ph.D.", time: "3 to 5 years", focus: "Research, national policy and the training of educators." }
-    ]
-  }
-];
-
 /* Study Abroad. `at` is where the globe points (longitude, latitude). A country page lists its courses by itself as soon as COURSES has some with that place. */
 const COUNTRIES = [
-  { name: "India", page: "study-in-india.html", image: "assets/img/india.jpg", note: "Seven universities", at: [77, 13] },
-  { name: "Dubai", page: "study-in-dubai.html", image: "assets/img/dubai.jpg", note: "UK diplomas", at: [55.3, 25.2] },
-  { name: "USA", title: "Study with the USA", page: "study-in-usa.html", image: "assets/img/usa.jpg", note: "Online study", at: [-117.8, 33.9] },
-  { name: "Canada", page: "study-in-canada.html", image: "assets/img/canada.jpg", note: "Ask a counsellor", at: [-79.4, 43.7] },
-  { name: "Malaysia", page: "study-in-malaysia.html", image: "assets/img/malaysia.jpg", note: "Ask a counsellor", at: [101.7, 3.1] }
+  { name: "India", page: "study-in-india.html" },
+  { name: "Dubai", page: "study-in-dubai.html" },
+  { name: "USA", page: "study-in-usa.html" },
+  { name: "Canada", page: "study-in-canada.html" },
+  { name: "Malaysia", page: "study-in-malaysia.html" }
 ];
 
-/* Every country a student can ask about: the names beside the globe and the board on the Study Abroad page.
-   `at` is [longitude, latitude]. With `page` the name opens that page; without it, WhatsApp opens with a question about that country.
-   `also` holds other words people type for it in the chat. */
+/* Every country a student can ask about: the list beside the globe, the world map and the course finder.
+   `at` is [longitude, latitude]. A country with `page` has its own page. The others share country.html. Each page shows `zone` (its time, in `city` where a
+   country has several), `speak` and `money`. `place` is its name in COURSES where that is different. `also` holds other words people type for it in the chat. */
 const LANDS = [
-  { name: "India", at: [77, 13], page: "study-in-india.html" },
-  { name: "United Kingdom", at: [-1.5, 52.5], also: "uk|britain|england|scotland|wales" },
-  { name: "Australia", at: [145, -37.8] },
-  { name: "Canada", at: [-79.4, 43.7], page: "study-in-canada.html" },
-  { name: "United States", at: [-117.8, 33.9], page: "study-in-usa.html" },
-  { name: "New Zealand", at: [174.8, -36.9] },
-  { name: "Germany", at: [13.4, 52.5] },
-  { name: "Ireland", at: [-6.3, 53.3] },
-  { name: "Finland", at: [24.9, 60.2] },
-  { name: "Sweden", at: [18.1, 59.3] },
-  { name: "Netherlands", at: [4.9, 52.4], also: "holland" },
-  { name: "France", at: [2.4, 48.9] },
-  { name: "Italy", at: [12.5, 41.9] },
-  { name: "Austria", at: [16.4, 48.2] },
-  { name: "Switzerland", at: [8.5, 47.4] },
-  { name: "Cyprus", at: [33.4, 35.2] },
-  { name: "Malaysia", at: [101.7, 3.1], page: "study-in-malaysia.html" },
-  { name: "Singapore", at: [103.8, 1.35] },
-  { name: "United Arab Emirates (Dubai)", at: [55.3, 25.2], page: "study-in-dubai.html" },
-  { name: "Japan", at: [139.7, 35.7] },
-  { name: "South Korea", at: [127, 37.6], also: "korea" }
+  { name: "India", at: [77, 13], page: "study-in-india.html", zone: "Asia/Kolkata", speak: "Hindi, English and many others", money: "Indian rupee" },
+  { name: "United Kingdom", at: [-1.5, 52.5], zone: "Europe/London", speak: "English", money: "Pound sterling", also: "uk|britain|england|scotland|wales" },
+  { name: "Australia", at: [145, -37.8], zone: "Australia/Melbourne", city: "Melbourne", speak: "English", money: "Australian dollar" },
+  { name: "Canada", at: [-79.4, 43.7], page: "study-in-canada.html", zone: "America/Toronto", city: "Toronto", speak: "English and French", money: "Canadian dollar" },
+  { name: "United States", place: "USA", at: [-117.8, 33.9], page: "study-in-usa.html", zone: "America/Los_Angeles", city: "California", speak: "English", money: "US dollar" },
+  { name: "New Zealand", at: [174.8, -36.9], zone: "Pacific/Auckland", speak: "English and Māori", money: "New Zealand dollar" },
+  { name: "Germany", at: [13.4, 52.5], zone: "Europe/Berlin", speak: "German", money: "Euro" },
+  { name: "Ireland", at: [-6.3, 53.3], zone: "Europe/Dublin", speak: "English and Irish", money: "Euro" },
+  { name: "Finland", at: [24.9, 60.2], zone: "Europe/Helsinki", speak: "Finnish and Swedish", money: "Euro" },
+  { name: "Sweden", at: [18.1, 59.3], zone: "Europe/Stockholm", speak: "Swedish", money: "Swedish krona" },
+  { name: "Netherlands", at: [4.9, 52.4], zone: "Europe/Amsterdam", speak: "Dutch", money: "Euro", also: "holland" },
+  { name: "France", at: [2.4, 48.9], zone: "Europe/Paris", speak: "French", money: "Euro" },
+  { name: "Italy", at: [12.5, 41.9], zone: "Europe/Rome", speak: "Italian", money: "Euro" },
+  { name: "Austria", at: [16.4, 48.2], zone: "Europe/Vienna", speak: "German", money: "Euro" },
+  { name: "Switzerland", at: [8.5, 47.4], zone: "Europe/Zurich", speak: "German, French, Italian and Romansh", money: "Swiss franc" },
+  { name: "Cyprus", at: [33.4, 35.2], zone: "Asia/Nicosia", speak: "Greek and Turkish", money: "Euro" },
+  { name: "Malaysia", at: [101.7, 3.1], page: "study-in-malaysia.html", zone: "Asia/Kuala_Lumpur", speak: "Malay", money: "Ringgit" },
+  { name: "Singapore", at: [103.8, 1.35], zone: "Asia/Singapore", speak: "English, Malay, Mandarin and Tamil", money: "Singapore dollar" },
+  { name: "United Arab Emirates (Dubai)", place: "Dubai", at: [55.3, 25.2], page: "study-in-dubai.html", zone: "Asia/Dubai", speak: "Arabic", money: "UAE dirham" },
+  { name: "Japan", at: [139.7, 35.7], zone: "Asia/Tokyo", speak: "Japanese", money: "Yen" },
+  { name: "South Korea", at: [127, 37.6], zone: "Asia/Seoul", speak: "Korean", money: "Won", also: "korea" }
 ];
 
 /* The numbers that roll into place on the home page and the Study Abroad page. They count what exists worldwide */
@@ -152,18 +92,18 @@ const TOTALS = [
   { number: "1,30,000+", what: "programs in total", note: "Bachelor's, master's, PhD and diplomas" }
 ];
 
-/* Subject areas on the Courses page. `match` finds their courses in COURSES by name, `also` holds words people type in the chat */
+/* Subject areas: the boarding pass on the home page (`job` is the word in its headline), the Courses page and the finder. `match` finds their courses in COURSES by name, `also` holds words people type in the chat */
 const AREAS = [
-  { name: "Computer Science & Information Technology", inside: "IT, AI, Cybersecurity, Data Science", match: /\bIT\b|Comput|\bAI\b|Artificial|Cyber|Data (Sci|Ana)|Information (Tech|Sci|and Comm)|CSE/ },
-  { name: "Business Management & Administration", inside: "BBA, MBA, Commerce", match: /Business|Management|MBA|BBA|Marketing|Commerce|B\.Com|Human Resource/ },
-  { name: "Engineering", inside: "Civil, Mechanical, Electrical and Biomedical Engineering", match: /^B\.E\.|^M\.Tech|Engineering/, also: "electrical|electronic|biomedical" },
-  { name: "Nursing, Healthcare & Allied Health", inside: "Physiotherapy, Medical Science, Public Health", match: /Nurs|Midwif|Pharm|Health|Physio|Medical|Optom|Dialysis|Cardi|Anaesth|Trauma|Biomedical|Clinical|Nutrition/, also: "allied health" },
-  { name: "Accounting, Finance & Banking", match: /Account|Financ/, also: "banking|bank" },
-  { name: "Medicine & Dentistry", inside: "MBBS, BDS", match: /^MBBS|^MD$|^MS$/, also: "bds|dentist|dentistry|dental" },
-  { name: "Law", inside: "LLB, International Law", match: /\bLaw\b|LLB/, also: "law|llb|lawyer|legal" },
-  { name: "Hospitality, Tourism & Event Management", match: /Hospitality|Tourism|Hotel/, also: "events?|event management|hospitality" },
-  { name: "Education & Early Childhood Teaching", match: /Educat|B\.Ed|Teacher|Childhood/ },
-  { name: "Architecture, Design, Media & Communication", match: /Architect|Design|Media|Professional Communication|Creative|User Experience/, also: "architecture|architect|design|designer|media|journalism|communications?" }
+  { name: "Computer Science & Information Technology", job: "developer", inside: "IT, AI, Cybersecurity, Data Science", match: /\bIT\b|Comput|\bAI\b|Artificial|Cyber|Data (Sci|Ana)|Information (Tech|Sci|and Comm)|CSE/ },
+  { name: "Business Management & Administration", job: "manager", inside: "BBA, MBA, Commerce", match: /Business|Management|MBA|BBA|Marketing|Commerce|B\.Com|Human Resource/ },
+  { name: "Engineering", job: "engineer", inside: "Civil, Mechanical, Electrical and Biomedical Engineering", match: /^B\.E\.|^M\.Tech|Engineering/, also: "electrical|electronic|biomedical" },
+  { name: "Nursing, Healthcare & Allied Health", job: "nurse", inside: "Physiotherapy, Medical Science, Public Health", match: /Nurs|Midwif|Pharm|Health|Physio|Medical|Optom|Dialysis|Cardi|Anaesth|Trauma|Biomedical|Clinical|Nutrition/, also: "allied health" },
+  { name: "Accounting, Finance & Banking", job: "accountant", match: /Account|Financ/, also: "banking|bank" },
+  { name: "Medicine & Dentistry", job: "doctor", inside: "MBBS, BDS", match: /^MBBS|^MD$|^MS$/, also: "bds|dentist|dentistry|dental" },
+  { name: "Law", job: "lawyer", inside: "LLB, International Law", match: /\bLaw\b|LLB/, also: "law|llb|lawyer|legal" },
+  { name: "Hospitality, Tourism & Event Management", job: "hotelier", match: /Hospitality|Tourism|Hotel/, also: "events?|event management|hospitality" },
+  { name: "Education & Early Childhood Teaching", job: "teacher", match: /Educat|B\.Ed|Teacher|Childhood/ },
+  { name: "Architecture, Design, Media & Communication", job: "designer", match: /Architect|Design|Media|Professional Communication|Creative|User Experience/, also: "architecture|architect|design|designer|media|journalism|communications?" }
 ];
 
 /* A book with `brochure: [folder, pages]` opens the real brochure: the pictures 01.webp, 02.webp ... in assets/brochures/<folder>.
