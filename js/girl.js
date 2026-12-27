@@ -184,7 +184,7 @@
     };
     const wake = () => { if (!raf && on) raf = requestAnimationFrame(tick); };
 
-    /* she never stands in the way: over text, pictures and buttons she turns faint and lets presses through */
+    /* she never stands in the way: over text, pictures and buttons her voice button on phones is hidden. She herself is always fully visible */
     const solid = el => el && el.closest("a, button, input, select, textarea, label, summary, h1, h2, h3, p, li, img, canvas:not(.ribbon), video, dialog, .panel, .agent, .field, form");
     const under = (a, b) => document.elementsFromPoint(a, b).find(e => !e.closest(".girl, .halo, .tassel"));
     const clear = () => { if (box.hidden) return; if (show === "in") { ty = low(); if (Math.abs(ty - y) > 60) y = ty; return; } if (atHome && !document.hidden) { tx = home(); ty = low(); if (Math.abs(ty - y) > 60) y = ty; } let k = 0; for (const [a, b] of [[0, .2], [0, .8], [0, 1.35], [-.18, .5], [.18, .5], [-.16, 1.1], [.16, 1.1]]) if (solid(under(x + a * H, y - b * H))) k++; box.classList.toggle("faint", k > 0);

@@ -552,7 +552,7 @@ html:not(.calm) .w1 { animation: surf 9s linear infinite; } html:not(.calm) .w2 
 .girl-hit { position: absolute; left: 32%; right: 32%; top: 9%; bottom: 5%; border: 0; padding: 0; background: none; pointer-events: auto; border-radius: 3rem; } .girl-hit:focus-visible { outline: 3px solid var(--red); }
 .girl-says { position: absolute; left: 64%; top: 1%; margin: 0; padding: .45rem 1rem .5rem; border-radius: 1.3rem 1.3rem 1.3rem .3rem; background: #fff; color: #06281f; font: 600 1.15rem/1.2 var(--head); box-shadow: 0 .5rem 1.4rem rgb(0 0 0 / .25); scale: 0; transform-origin: 0 100%; transition: scale .35s var(--back); } .girl-says.on { scale: 1; } .girl-says.left { left: auto; right: 72%; border-radius: 1.3rem 1.3rem .3rem 1.3rem; transform-origin: 100% 100%; }
 .girl-off { position: absolute; right: 0; bottom: 4%; width: 1.7rem; height: 1.7rem; padding: .45rem; border: 0; border-radius: 50%; background: var(--raise); color: var(--text); box-shadow: 0 0 0 1px var(--line); opacity: 0; pointer-events: none; transition: opacity .2s; } .girl-off svg { display: block; width: 100%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; } .girl:is(:hover, :focus-within) .girl-off { opacity: 1; pointer-events: auto; } .girl.goes .girl-off { opacity: 0; }
-.girl.faint { opacity: .28; } .girl.away, .spread .girl { opacity: 0; } .girl.away *, .spread .girl * { pointer-events: none !important; }
+.girl.away, .spread .girl { opacity: 0; } .girl.away *, .spread .girl * { pointer-events: none !important; }
 @media (hover: none) { .girl .girl-off { opacity: .6; pointer-events: auto; right: -4%; } }
 @media print { .girl { display: none; } }
 .girl-back { position: fixed; z-index: 28; right: var(--right); bottom: 1.2rem; min-height: 2.75rem; padding: .4rem 1.1rem; border: 0; border-radius: 3rem; background: var(--raise); color: var(--text); box-shadow: 0 0 0 1px var(--line); font: 500 .94rem/1.2 var(--head); } .girl-back[hidden], .spread .girl-back, .look .girl-back { display: none; } @media (max-width: 760px) { .girl-back { right: auto; left: 1rem; bottom: 1.35rem; } }
@@ -619,7 +619,7 @@ html:not(.calm) .three .sweep { animation: glint 7s 3s ease-in-out infinite; } .
 
 /* her bubble with the chat button */
 .girl-says { display: flex; align-items: center; gap: .7rem; pointer-events: none; } .girl-chat { display: none; min-height: 2.25rem; padding: .3rem 1rem; border: 0; border-radius: 2rem; background: #1f55e0; color: #fff; font: 600 1rem/1.2 var(--head); cursor: pointer; } .girl-says.offers { padding: .45rem .5rem .45rem 1rem; } .girl-says.offers .girl-chat { display: block; } .girl-says.offers.on { pointer-events: auto; } .girl-chat:hover { background: #1846c4; } .girl-chat:focus-visible { outline: 3px solid #06281f; outline-offset: 2px; }
-.girl.faint:has(.girl-says.on) { opacity: .6; } @media (max-width: 760px) { .girl-says { font-size: 1rem; } .girl-chat { min-height: 2.75rem; } }
+@media (max-width: 760px) { .girl-says { font-size: 1rem; } .girl-chat { min-height: 2.75rem; } }
 
 /* her voice, on or off */
 .girl-sound { position: absolute; left: 4%; bottom: 4%; width: 1.7rem; height: 1.7rem; padding: .28rem; border: 0; border-radius: 50%; background: var(--raise); color: var(--text); box-shadow: 0 0 0 1px var(--line); opacity: 0; pointer-events: none; transition: opacity .2s; cursor: pointer; } .girl-sound svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .girl-sound path:first-child { fill: currentColor; } .girl-sound .cut, .girl-sound[aria-pressed="false"] .waves { display: none; } .girl-sound[aria-pressed="false"] .cut { display: block; } .girl-sound[hidden] { display: none; }
@@ -631,7 +631,7 @@ html:not(.calm) .three .sweep { animation: glint 7s 3s ease-in-out infinite; } .
 /* the first screen: one headline, two smaller lines, the degrees */
 .first { font-size: clamp(2rem, 9vw, 2.55rem); } @media (min-width: 768px) { .first { font-size: min(5.5vw, 11.5svh); } } .hero .lead { max-width: 40rem; line-height: 1.4; } .hero .lead b { display: block; font: 600 max(1.3rem, 1.75vw)/1.3 var(--head); letter-spacing: -.015em; color: #06281f; margin-bottom: .2rem; } .dark .hero .lead b { color: #fff; } .hero .fact b { margin-bottom: .2rem; }
 /* university logos are links */
-.rows a { display: block; flex: none; text-decoration: none; } .rows a:hover, .rows a:focus-visible { background: color-mix(in srgb, #2f6bff 12%, transparent); } .rows a:focus-visible { outline: 3px solid #2f6bff; outline-offset: -3px; } .rows > div:focus-within { animation-play-state: paused; } .rows img { display: block; } @media (hover: hover) { #uni-rows > div:hover { animation-play-state: paused; } }
+.rows a { display: block; flex: none; text-decoration: none; } .rows a:hover, .rows a:focus-visible { background: color-mix(in srgb, #2f6bff 12%, transparent); } .rows a:focus-visible { outline: 3px solid #2f6bff; outline-offset: -3px; } .rows > div:has(a:focus-visible) { animation-play-state: paused; } .rows img { display: block; } @media (hover: hover) { #uni-rows > div:hover { animation-play-state: paused; } }
 /* the 3D logo in the academy panel: it stays straight, and TPK turns round once in a while */
 .grand { --w: min(30rem, 34vw); position: relative; display: block; width: var(--w); height: calc(var(--w) * .456); color: #9fe8c9; } @media (max-width: 900px) { .grand { --w: min(24rem, 66vw); } }
 html:not(.calm) .grand .sway { animation: sway-soft 8s ease-in-out infinite; } @keyframes sway-soft { 0%, 100% { transform: rotateY(-13deg); } 50% { transform: rotateY(13deg); } } html:not(.calm) .grand .obj { animation: full-turn 9s 2s cubic-bezier(.5, 0, .2, 1) infinite; } @keyframes full-turn { 0%, 78% { transform: rotateY(0); } 100% { transform: rotateY(360deg); } } .off .grand * { animation-play-state: paused !important; }
@@ -649,7 +649,6 @@ html:not(.calm) .grand .sway { animation: sway-soft 8s ease-in-out infinite; } @
 @media (hover: none) { .girl .girl-off { display: none; } .girl .girl-sound:not(.in-chat) { left: -18%; } .girl-hit { left: 20%; right: 20%; } }
 .girl.show .girl-sound { opacity: 0 !important; }
 @media (max-width: 760px) { .girl-says { max-width: 13rem; } }
-.girl.faint:has(.girl-says.on) { opacity: 1; } .girl canvas { transition: opacity .35s; } .girl.faint:has(.girl-says.on) canvas { opacity: .62; }
 @media (hover: none) { .girl.faint .girl-sound { display: none; } }
 
 /* IELTS Training, the free service, medicine and the certificates */
@@ -667,3 +666,8 @@ html:not(.calm) .grand .sway { animation: sway-soft 8s ease-in-out infinite; } @
 @media (max-width: 1100px) { .helps ul { grid-template-columns: minmax(0, 1fr); } .helps li { min-height: 0; } }
 @media (max-width: 760px) { .panel.navy { grid-template-rows: auto 1fr; } .art.more { min-height: 18rem; } .gift { grid-template-columns: minmax(0, 1fr); } .gift figure { justify-self: start; width: min(100%, 20rem); } .terms p { padding: .65rem .9rem; } .terms b { font-size: 1.4rem; } .routes .four b { min-height: 0; } .times { font-size: 1rem; } .times thead th { font-size: 1.05rem; } .times .cost td { font-size: 1.3rem; } }
 @media (max-width: 480px) { .certs { grid-template-columns: minmax(0, 1fr); } }
+
+/* sections that slide over each other */
+.pile { --strip: 7.8rem; } .pile > * { position: sticky; top: min(var(--strip) + (var(--n) - 1) * 1.5rem, 100svh - var(--tall, 100svh)); margin-top: 0; padding-top: clamp(3rem, 5vw, 5rem); padding-bottom: clamp(3rem, 5vw, 5rem); background-color: var(--paper); } .pile > :first-child { top: min(0px, 100svh - var(--tall, 100svh)); padding-top: var(--gap); }
+.pile > * + * { border-radius: 1.8rem 1.8rem 0 0; box-shadow: 0 -1.6rem 3.4rem rgb(2 20 15 / .22), inset 0 1px 0 var(--line); } .dark .pile > * + * { box-shadow: 0 -1.6rem 3.4rem rgb(0 0 0 / .5), inset 0 1px 0 rgb(255 255 255 / .2); } .pile > .band { background-color: #041f18; } .dark .pile > #recognition { background-color: #08251c; }
+@media (max-width: 760px) { .pile { --strip: 5.4rem; } .pile > * + * { border-radius: 1.3rem 1.3rem 0 0; } }

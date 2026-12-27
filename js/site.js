@@ -477,6 +477,10 @@ else if ($("#route")) {
   }
 }
 
+/* The staircase, the intakes and the accreditations lie on each other like cards: each one waits while the next slides over it.
+   A card taller than the screen waits only after its end has been seen */
+$$(".pile > *").forEach((x, i) => { x.style.setProperty("--n", i); new ResizeObserver(() => x.style.setProperty("--tall", `${x.offsetHeight}px`)).observe(x); });
+
 /* IELTS Training and the countries for medicine. A country opens the question form with the subject filled in */
 if ($("#support")) $("#support").innerHTML = IELTS.map(x => `<li>${x}</li>`).join("");
 if ($("#medic")) $("#medic").innerHTML = MEDICINE.map(g => `<div><h3>${g.title}</h3><p>${g.lands.map(n => `<a href="contact.html?course=${encodeURIComponent(`Medicine in ${n}`)}">${flag(n)}<span>${n}</span></a>`).join("")}${g.more ? "<em>and more</em>" : ""}</p></div>`).join("");
@@ -707,7 +711,7 @@ if ($("#uni-rows")) {
   const box = $("#uni-rows"), of = e => e.target.closest?.("a"), tell = a => window.girl?.meet(UNIS.find(u => u[2] === a.getAttribute("href"))[1], a.getBoundingClientRect().left + a.offsetWidth / 2); let over = null, wait = 0;
   box.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || !e.movementX && !e.movementY) return; const a = of(e); if (a === over) return; over = a; clearTimeout(wait); if (a) wait = setTimeout(() => tell(a), 380); });
   box.addEventListener("pointerleave", () => { over = null; clearTimeout(wait); });
-  box.addEventListener("click", e => { const a = of(e); if (a) { clearTimeout(wait); tell(a); } });
+  box.addEventListener("click", e => { const a = of(e); if (a) { clearTimeout(wait); tell(a); if (e.detail) a.blur(); } });
   box.addEventListener("focusin", e => { const a = of(e); if (a?.matches(":focus-visible")) tell(a); });
 }
 
