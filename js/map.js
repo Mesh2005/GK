@@ -1,11 +1,13 @@
 /* The flat world map. <canvas class="world"> shows every country in LANDS and opens the page of the one that is pressed.
-   With data-to="Germany" it shows only the way from Sri Lanka to that country. It uses the land dots of js/globe.js */
+   With data-to="Germany" it shows only the way from Sri Lanka to that country, with data-medicine the countries in MEDICINE. It uses the land dots of js/globe.js */
 $$("canvas.world").forEach(cv => {
-  const g = cv.getContext("2d"), box = cv.parentElement, to = cv.dataset.to, HOME = [79.9, 6.9];
-  const pins = to ? LANDS.filter(l => l.name === to) : LANDS, links = to ? [] : $$("#lands a");
-  const VIEWS = { "Whole world": [24, 17, 318], Europe: [12, 50, 78], "Asia and Pacific": [118, 0, 215], "North America": [-98, 44, 100] };
-  let W = 0, H = 0, dpr = 1, cam = [24, 17, 318], aim = [...cam], view = "Whole world", now = 0, since = performance.now(), held = false, seen = false, raf = 0, born = 0, dirty = true;
+  const g = cv.getContext("2d"), box = cv.parentElement, to = cv.dataset.to, med = "medicine" in cv.dataset, HOME = [79.9, 6.9];
+  const pins = to ? LANDS.filter(l => l.name === to) : med ? MEDICINE.flatMap(m => m.lands).map(name => ({ name, at: MEDICINE_AT[name] })) : LANDS, links = to ? [] : $$(med ? "#medic a:not(.else)" : "#lands a");
+  const ALL = med ? "All countries" : "Whole world", FAR = med ? [64, 30, 200] : [24, 17, 318];
+  const VIEWS = { [ALL]: FAR, Europe: [12, 50, 78], "Asia and Pacific": [118, 0, 215], "North America": [-98, 44, 100] };
+  let W = 0, H = 0, dpr = 1, cam = [...FAR], aim = [...cam], view = ALL, now = 0, since = performance.now(), held = false, seen = false, raf = 0, born = 0, dirty = true;
   const sheet = document.createElement("canvas"), p = sheet.getContext("2d");
+  if (med) delete VIEWS["North America"];
   const k = () => W / cam[2], put = ([lon, lat]) => [W / 2 + (lon - cam[0]) * k(), H / 2 - (lat - cam[1]) * k()];
   if (to) {
     const a = pins[0].at, wide = Math.abs(a[0] - HOME[0]), tall = Math.abs(a[1] - HOME[1]);
@@ -39,7 +41,7 @@ $$("canvas.world").forEach(cv => {
   const draw = t => {
     raf = 0;
     if (!seen) return;
-    if (!held && !to && view === "Whole world" && t - since > 3600) pick((now + 1) % pins.length);
+    if (!held && !to && view === ALL && t - since > 3600) pick((now + 1) % pins.length);
     const far = Math.abs(aim[0] - cam[0]) + Math.abs(aim[1] - cam[1]) + Math.abs(aim[2] - cam[2]);
     if (far > .05) { cam = cam.map((v, i) => v + (aim[i] - v) * (calm ? 1 : .11)); dirty = true; }
     if (dirty) dirty = land(t);
@@ -57,7 +59,7 @@ $$("canvas.world").forEach(cv => {
     g.fillStyle = "#9fe8c9"; g.beginPath(); g.arc(x, y, small + 2.5, 0, 7); g.fill();
     if (Math.hypot(x - hx, y - hy) > 60) label(hx, hy + 56, "Sri Lanka", "#9fe8c9", "#06281f");
     /* closer up there is room for the names of the others too */
-    if (view !== "Whole world") {
+    if (view !== ALL) {
       g.font = '600 14px "Funnel Display","Segoe UI",sans-serif'; g.textBaseline = "middle"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#06281f"; g.fillStyle = "#fff";
       const w0 = g.measureText(on.name).width + 34, used = [[x - w0 / 2, y - 46, w0, 58]];
       for (const l of pins) {
@@ -82,10 +84,10 @@ $$("canvas.world").forEach(cv => {
   bar.innerHTML = Object.keys(VIEWS).map(v => `<button aria-pressed="${v === view}">${v}</button>`).join("");
   box.append(bar);
   const look = v => {
-    view = v; aim = [...VIEWS[v]]; aim[2] = Math.max(aim[2], v === "Whole world" ? 0 : aim[2] * Math.min(1, W / H / 2.2));
-    if (W < 700 && v !== "Whole world" && v !== "Asia and Pacific") aim[2] *= .72;
+    view = v; aim = [...VIEWS[v]]; aim[2] = Math.max(aim[2], v === ALL ? 0 : aim[2] * Math.min(1, W / H / 2.2));
+    if (W < 700 && v !== ALL && v !== "Asia and Pacific") aim[2] *= .72;
     $$("button", bar).forEach(b => b.setAttribute("aria-pressed", b.textContent === v));
-    if (v !== "Whole world") { const i = pins.findIndex(l => near(l) === v); if (near(pins[now]) !== v) pick(i); }
+    if (v !== ALL) { const i = pins.findIndex(l => near(l) === v); if (near(pins[now]) !== v) pick(i); }
     go();
   };
   const near = l => l.at[0] < -40 ? "North America" : l.at[0] < 35 && l.at[1] > 34 ? "Europe" : "Asia and Pacific";
@@ -97,7 +99,7 @@ $$("canvas.world").forEach(cv => {
   cv.onclick = e => {
     const touch = e.pointerType === "touch", hit = under(e, touch ? 34 : 32);
     if (!hit.length) return;
-    if (touch && hit.length > 1 && view === "Whole world") { look(near(pins[hit[0][1]])); pick(hit[0][1]); return; }
+    if (touch && hit.length > 1 && view === ALL) { look(near(pins[hit[0][1]])); pick(hit[0][1]); return; }
     pick(hit[0][1]); links[hit[0][1]].click();
   };
 });

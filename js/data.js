@@ -40,6 +40,7 @@ const PAGES = [
   { name: "USA", page: "study-in-usa.html", inside: true },
   { name: "Canada", page: "study-in-canada.html", inside: true },
   { name: "Malaysia", page: "study-in-malaysia.html", inside: true },
+  { name: "Global Medical Education", page: "global-medical-education.html", quiet: true },
   { name: "IELTS Training", page: "ielts.html", quiet: true },
   { name: "About", page: "about.html" },
   { name: "Staff", page: "staff.html" },
@@ -103,11 +104,16 @@ const TOTALS = [
 /* IELTS Training: the points on its page, which also drift behind its panel on the home page. The programs and prices are in ielts.html */
 const IELTS = ["In-house IELTS training programs", "Dedicated expert counsellor guidance", "Mock tests and study materials", "Integrated IELTS preparation with admission counselling", "Helps students meet international admission requirements"];
 
-/* Global Medical Education on the home page */
+/* Global Medical Education: its page and its panel on the home page. MEDICINE_AT is where each country is on the map (longitude, latitude) */
 const MEDICINE = [
   { title: "Medicine Programs", lands: ["Russia", "China", "Philippines", "Georgia", "Ukraine", "Latvia", "Lithuania", "Poland", "Bangladesh"] },
   { title: "Lesser-known destinations", lands: ["Portugal", "Slovenia", "Slovakia", "Estonia", "Bosnia & Herzegovina", "Japan", "Hong Kong", "Malaysia", "Belgium", "Austria"], more: true }
 ];
+
+const MEDICINE_AT = {
+  Russia: [37.6, 55.8], China: [116.4, 39.9], Philippines: [121, 14.6], Georgia: [44.8, 41.7], Ukraine: [30.5, 50.5], Latvia: [24.1, 56.9], Lithuania: [25.3, 54.7], Poland: [21, 52.2], Bangladesh: [90.4, 23.8],
+  Portugal: [-9.1, 38.7], Slovenia: [14.5, 46.1], Slovakia: [17.1, 48.1], Estonia: [24.7, 59.4], "Bosnia & Herzegovina": [18.4, 43.9], Japan: [139.7, 35.7], "Hong Kong": [114.2, 22.3], Malaysia: [101.7, 3.1], Belgium: [4.4, 50.8], Austria: [16.4, 48.2]
+};
 
 /* The moving rows of university logos on the home page. To take one out, delete its line. A press on a logo opens the university's own website, the third part of the line. A new logo goes in assets/unis: one colour on a transparent background */
 const UNIS = [

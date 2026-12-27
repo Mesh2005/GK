@@ -13,12 +13,12 @@
 <meta property="og:locale" content="en_LK">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "EducationalOrganization", "name": "The Pacific Kalvin Academy", "alternateName": "TPK Academy", "telephone": "+94718830555", "areaServed": {"@type": "Country", "name": "Sri Lanka"}, "parentOrganization": {"@type": "Organization", "name": "GK Vector Prime Enterprises Pvt Ltd", "url": "https://gk-vector.com/"}, "description": "Go to a physical university abroad from Sri Lanka. 155+ degree programs, help with admission and visas, and up to 100% tuition fee scholarship."}</script>
 <link rel="icon" href="assets/img/crest-96.png">
-<script src="js/data.js?v=61"></script>
+<script src="js/data.js?v=62"></script>
 <script>document.documentElement.classList.add("js"); let look = null; try { look = localStorage.getItem("tpk-colours"); } catch {} if (look ? look === "dark" : SITE.startsDark) document.documentElement.classList.add("dark"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); else if (performance.getEntriesByType("navigation")[0]?.type === "reload" || !sessionStorage.getItem("tpk-seen")) document.documentElement.classList.add("loading"); sessionStorage.setItem("tpk-seen", 1); } catch {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500..800&family=Funnel+Sans:wght@400..700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=61">
+<link rel="stylesheet" href="css/style.css?v=62">
 </head>
 <body data-page="index.html">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,7 +27,7 @@
 <section class="open"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas>
   <div class="hero"><!-- the headline before: <span>Start in Sri Lanka.</span> <span>Study anywhere.</span> --><h1 class="first"><span>The one and only</span> <span>Global Authorised Academy.</span></h1>
     <p class="lead"><b>Welcome to THE PACIFIC KALVIN.</b> <span>Join today. Unlock your dream tomorrow.</span></p>
-    <div class="offer"><a class="btn" href="#find">Find a course</a><p class="fact"><b>155+ degree programs</b><span>MBBS, B.Eng, B.Sc, MBA, M.Sc and PhD</span></p></div></div>
+    <div class="offer"><a class="btn" href="study-abroad.html#find">Find a course</a><p class="fact"><b>155+ degree programs</b><span>MBBS, B.Eng, B.Sc, MBA, M.Sc and PhD</span></p></div></div>
   <div class="sill"><a href="#places">Scroll down</a><span>Open Monday to Friday, 9 am to 5 pm</span><span class="clock">Sri Lanka <time id="clock"></time></span></div></section>
 
 <section class="unis" id="unis"><h2>Top universities around the world</h2><div class="rows" id="uni-rows"></div></section>
@@ -38,10 +38,10 @@
       <div class="says"><h3>TPK Physical Academy</h3><p data-own>At our academy in Sri Lanka, we offer University Bridge courses, Hybrid programs in partnership with universities, as well as Certificate, Diploma, and Mini Master's programs.</p><a class="btn line" href="tpk-academy.html">See the academy</a></div></article>
     <article class="panel blue" style="--n:1"><div class="art covers" aria-hidden="true"><div><p style="--i:0"><img src="assets/covers/bristol.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/adichunchanagiri.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/victoria.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/bristol.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/adichunchanagiri.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/victoria.webp" alt="" loading="lazy" width="620" height="877"></p><p style="--i:1"><img src="assets/covers/liverpool.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/aberdeen.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/illinois.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/liverpool.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/aberdeen.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/illinois.webp" alt="" loading="lazy" width="620" height="877"></p><p style="--i:2"><img src="assets/covers/york.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/liverpool-in.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/aberdeen-in.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/york.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/liverpool-in.webp" alt="" loading="lazy" width="620" height="877"><img src="assets/covers/aberdeen-in.webp" alt="" loading="lazy" width="620" height="877"></p></div></div>
       <div class="says"><p class="program">Study in India Program</p><p class="tags"><span data-flag="India"></span><span>India</span><span>Seven universities</span></p><h3>Take your degree in India</h3><p>Study at Adichunchanagiri University, or take a British, American or Australian degree at a campus in Mumbai, Bengaluru or Delhi.</p><a class="btn line" href="study-in-india.html">See the universities</a></div></article>
-    <article class="panel teal" style="--n:2"><div class="art vibe" aria-hidden="true"><div class="names" data-from="ielts" data-rows="6"></div><div class="terms"><p><b>4 Weeks</b><span>Extensive Program<small>Monday to Friday</small></span></p><p><b>6 Saturdays</b><span>Weekend Batch<small>Saturday afternoon</small></span></p></div></div>
+    <article class="panel" id="medicine" style="--n:2"><div class="art covers medics" id="medics" aria-hidden="true"></div>
+      <div class="says"><p class="program">Global Medical Education <span>(Human &amp; Veterinary)</span></p><p class="tags"><span>Medicine Programs</span><span>Lesser-known destinations</span></p><h3>Study medicine abroad</h3><p>Human or veterinary medicine in Russia, China, the Philippines, Georgia and many more countries.</p><a class="btn line" href="global-medical-education.html">See the countries</a></div></article>
+    <article class="panel teal" style="--n:3"><div class="art vibe" aria-hidden="true"><div class="names" data-from="ielts" data-rows="6"></div><div class="terms"><p><b>4 Weeks</b><span>Extensive Program<small>Monday to Friday</small></span></p><p><b>6 Saturdays</b><span>Weekend Batch<small>Saturday afternoon</small></span></p></div></div>
       <div class="says"><p class="tags"><span>Extensive Program</span><span>Weekend Batch</span></p><h3>IELTS Training</h3><p>Comprehensive IELTS preparation for students, with expert counsellor guidance, mock tests and study materials.</p><a class="btn line" href="ielts.html">See the IELTS training</a></div></article>
-    <article class="panel navy" style="--n:3"><div class="art vibe more"><div class="names" data-rows="6" aria-hidden="true"></div><div class="totals inside"></div></div>
-      <div class="says"><p class="tags"><span>Europe</span><span>Australia</span><span>North America</span><span>Asia</span></p><h3>The country you have in mind</h3><p>The United Kingdom, Australia, Canada, Germany, Malaysia and more. A counsellor goes through your options with you.</p><a class="btn line" href="study-abroad.html#countries">See all countries</a></div></article>
   </div>
 </section>
 
@@ -58,22 +58,8 @@
     <figure><img src="assets/img/ganesh-ullam-charity.webp" width="760" height="554" loading="lazy" decoding="async" alt="Ganesh Ullam Charity"></figure></div>
 </section>
 
-<section class="finder" id="find"><div class="split"><h2>Find a course</h2><p class="lead">Pick a subject, a country or a level. The boarding pass shows ideas while you think.</p></div>
-  <div class="pass" id="pass"><a class="whole" href="courses.html"><div class="p-main">
-    <p class="p-top"><img src="assets/img/crest-240.webp" alt=""><b>The Pacific Kalvin Academy</b></p>
-    <div class="p-way"><div><small>From</small><strong>Sri Lanka</strong></div>
-      <div class="p-line" aria-hidden="true"><span class="plane"><svg viewBox="0 0 24 24"><path d="M21.500 12c0-.9-.9-1.500-2-1.500h-5L9.200 2.500H7l2.300 8H4.900L3.200 8.200H1.500L2.600 12l-1.100 3.800h1.700l1.700-2.300h4.400l-2.300 8h2.200l5.300-8h5c1.100 0 2-.6 2-1.500Z"/></svg></span></div>
-      <div class="p-to"><small>To</small><div class="flap"></div></div></div>
-    <div class="p-sub"><small>To study</small><div class="flap"></div></div></div>
-    <div class="p-stub"><div class="flap"></div><span class="btn">Open this choice</span></div></a><button class="hold"></button></div>
-  <div id="find-home"><div class="seeker"></div><div class="hits"></div><div class="none" hidden></div><a class="btn all" href="courses.html">See all courses</a></div>
-</section>
-
 <section class="band abroad"><h2>Study abroad from Sri Lanka</h2>
   <div class="abroad-in"><div class="globe"><canvas id="globe" aria-hidden="true"></canvas><div class="now" id="now"></div></div><div class="lands" id="lands"></div></div>
-</section>
-
-<section class="sec" id="medicine"><h2>Global Medical Education <span>(Human &amp; Veterinary)</span></h2><div class="medic" id="medic"></div>
 </section>
 
 <div class="pile">
@@ -132,9 +118,9 @@
 </div></section>
 </main>
 <footer id="footer"></footer>
-<script src="js/flags.js?v=61"></script>
-<script src="js/globe.js?v=61"></script>
-<script src="js/site.js?v=61"></script>
-<script src="js/girl.js?v=61" defer></script>
+<script src="js/flags.js?v=62"></script>
+<script src="js/globe.js?v=62"></script>
+<script src="js/site.js?v=62"></script>
+<script src="js/girl.js?v=62" defer></script>
 </body>
 </html>

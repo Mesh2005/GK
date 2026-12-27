@@ -323,7 +323,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     const FREE = "Our service is 100% free, sponsored by Ganesh Ullam Charity. You pay only the actual costs, such as tuition, visa fees, flight tickets and accommodation.";
     if (!says("feel free") && says("free", "charity", "sponsor\\w*", "ganesh", "ullam", "service charges?", "your charges?", "agent fees?", "consult\\w* fees?")) return { say: FREE, links: [link("About our free service", "index.html#free")], tips: ["Scholarships", "How to apply"] };
     const med = MEDICINE.flatMap(g => g.lands).find(n => t.includes(` ${n.toLowerCase().replace(/&/g, " ").replace(/\s+/g, " ")} `) || n.startsWith("Bosnia") && says("bosnia"));
-    if (!says("fees?", "prices?", "costs?", "how much") && (says("medicine", "mbbs", "doctor", "medical (?:education|degrees?|programs?|programmes?|schools?|studies|courses?|university|universities)") || /^ medical $/.test(t) || says( "veterinary", "vet", "animals?")) && !uni && !land || med && !says("fees?", "prices?", "costs?", "how much") && !LANDS.some(l => l.name === med)) return { say: med ? `Yes, you can ask us about medicine in ${med}, human or veterinary. ${human}` : `We help with medicine, human and veterinary, in ${MEDICINE[0].lands.slice(0, -1).join(", ")} and ${MEDICINE[0].lands.at(-1)}, and in more countries. MBBS in India is on our course list too.`, links: [med ? link(`Ask about medicine in ${med}`, `contact.html?course=${encodeURIComponent(`Medicine in ${med}`)}`) : link("Countries for medicine", "index.html#medicine"), link("Search MBBS", "courses.html?find=MBBS")] };
+    if (!says("fees?", "prices?", "costs?", "how much") && (says("medicine", "mbbs", "doctor", "medical (?:education|degrees?|programs?|programmes?|schools?|studies|courses?|university|universities)") || /^ medical $/.test(t) || says( "veterinary", "vet", "animals?")) && !uni && !land || med && !says("fees?", "prices?", "costs?", "how much") && !LANDS.some(l => l.name === med)) return { say: med ? `Yes, you can ask us about medicine in ${med}, human or veterinary. ${human}` : `We help with medicine, human and veterinary, in ${MEDICINE[0].lands.slice(0, -1).join(", ")} and ${MEDICINE[0].lands.at(-1)}, and in more countries. MBBS in India is on our course list too.`, links: [med ? link(`Ask about medicine in ${med}`, `contact.html?course=${encodeURIComponent(`Medicine in ${med}`)}`) : link("Countries for medicine", "global-medical-education.html"), link("Search MBBS", "courses.html?find=MBBS")] };
     if (says("flights?", "tickets?", "ticketing", "air ?tickets?")) return { say: `Yes, we help with flight ticket booking. ${FREE}`, tips: ["Accommodation", "Visa"] };
     if (says("accommodation", "hostels?", "rooms?", "stay")) return { say: `Yes, we help with accommodation and hostel arrangements. ${FREE}`, tips: ["Flight tickets", "Visa"] };
     if (says("fees?", "prices?", "pricing", "costs?", "how much", "payments?", "pay", "installments?", "instalments?")) return { say: `Good question! Fees depend on the course and the level, so a counsellor will give you the right figure. Our own service is 100% free. ${human}` };
@@ -483,7 +483,27 @@ $$(".pile > *").forEach((x, i) => { x.style.setProperty("--n", i); new ResizeObs
 
 /* IELTS Training and the countries for medicine. A country opens the question form with the subject filled in */
 if ($("#support")) $("#support").innerHTML = IELTS.map(x => `<li>${x}</li>`).join("");
-if ($("#medic")) $("#medic").innerHTML = MEDICINE.map(g => `<div><h3>${g.title}</h3><p>${g.lands.map(n => `<a href="contact.html?course=${encodeURIComponent(`Medicine in ${n}`)}">${flag(n)}<span>${n}</span></a>`).join("")}${g.more ? "<em>and more</em>" : ""}</p></div>`).join("");
+/* Medical icons, drawn as thin lines that draw themselves (64 x 64) */
+const MEDICONS = {
+  doctor: '<circle cx="32" cy="17" r="10"/><path d="M22.6 13.5q9.400 4.5 18.800 0"/><path d="M10 58v-6a15 15 0 0 1 15-15h14a15 15 0 0 1 15 15v6"/><path d="M25 37l7 10 7-10"/><path d="M20 38v7"/><path d="M15 54v-3.5a5 5 0 0 1 10 0V54"/><path d="M45 38.5V46"/><circle cx="45" cy="49.5" r="3.5"/>',
+  stethoscope: '<path d="M17 7h-5v17a13 13 0 0 0 26 0V7h-5"/><path d="M25 37v7a13 13 0 0 0 26 0v-7"/><circle cx="51" cy="31" r="6"/><circle cx="51" cy="31" r="1.5"/>',
+  heart: '<path d="M32 56C14 44 7 34 7 24.5a12.5 12.5 0 0 1 25-5 12.5 12.5 0 0 1 25 5C57 34 50 44 32 56z"/><path d="M8.5 32H21l4-9 7 17 5-12 2 4h16.5"/>',
+  syringe: '<g transform="rotate(45 32 32)"><rect x="24" y="17" width="16" height="29" rx="2.5"/><path d="M32 46v13"/><path d="M32 17V6"/><path d="M25 6h14"/><path d="M24 25h6"/><path d="M24 32h6"/><path d="M24 39h6"/></g>',
+  dog: '<path d="M20 22c0-7 5-10 12-10s12 3 12 10v13c0 9-5 15-12 15s-12-6-12-15z"/><path d="M21 17C14 12 7 16 7 23c0 8 2 14 6 15 4 0 6-4 7-9"/><path d="M43 17c7-5 14-1 14 6 0 8-2 14-6 15-4 0-6-4-7-9"/><path d="M27 26v2.5"/><path d="M37 26v2.5"/><path d="M28.5 35.5h7L32 39.5z"/><path d="M32 39.5V42"/><path d="M27.5 43.5q4.5 3 9 0"/>',
+  paw: '<path d="M32 31c-7 0-15 9-15 16 0 6 5 8 9 7 4-1.300 8-1.300 12 0 4 1 9-1 9-7 0-7-8-16-15-16z"/><ellipse cx="14" cy="29" rx="5" ry="7" transform="rotate(-22 14 29)"/><ellipse cx="25" cy="16" rx="5" ry="7.5" transform="rotate(-7 25 16)"/><ellipse cx="39" cy="16" rx="5" ry="7.5" transform="rotate(7 39 16)"/><ellipse cx="50" cy="29" rx="5" ry="7" transform="rotate(22 50 29)"/>',
+  bag: '<rect x="7" y="20" width="50" height="36" rx="6"/><path d="M23 20v-5a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v5"/><path d="M32 29v18"/><path d="M23 38h18"/>',
+  pill: '<g transform="rotate(45 32 32)"><rect x="21" y="8" width="22" height="48" rx="11"/><path d="M21 32h22"/><path d="M27 19v6"/></g>'
+};
+const medicon = (n, i = 0) => `<svg class="drawn" viewBox="0 0 64 64" style="--k:${i}" aria-hidden="true">${MEDICONS[n].replace(/<(path|circle|rect|ellipse) /g, '<$1 pathLength="1" ')}</svg>`;
+$$("[data-icons]").forEach(x => { x.innerHTML = `<svg class="pulse" viewBox="0 0 800 120" preserveAspectRatio="none"><path pathLength="1" d="M0 70h150l14-22 14 22h40l16 14 26-76 28 104 20-42h112l14-22 14 22h40l16 14 26-76 28 104 20-42h218"/></svg>${x.dataset.icons.split(" ").map(medicon).join("")}`; });
+/* the panel on the home page: flags and icons climb in three columns, like the brochures of India */
+if ($("#medics")) {
+  const lands = MEDICINE.flatMap(g => g.lands), names = Object.keys(MEDICONS), cols = [[], [], []];
+  lands.forEach((n, i) => cols[i % 3].push(`<span>${flag(n)}<b>${n}</b></span>`));
+  names.forEach((n, i) => cols[i % 3].splice(1 + 3 * Math.floor(i / 3) - (i % 3 === 1), 0, `<span class="sign">${medicon(n, i)}</span>`));
+  $("#medics").innerHTML = `<div>${cols.map((c, i) => `<p style="--i:${i}">${c.join("")}${c.join("")}</p>`).join("")}</div>`;
+}
+if ($("#medic")) $("#medic").innerHTML = MEDICINE.map(g => `<section class="sec"><h2>${g.title}</h2><div class="medic">${g.lands.map(n => `<a href="contact.html?course=${encodeURIComponent(`Medicine in ${n}`)}">${flag(n)}<span>${n}</span></a>`).join("")}${g.more ? '<a class="else" href="contact.html?course=Medicine"><span>and more</span></a>' : ""}</div></section>`).join("");
 
 $$("[data-flag]").forEach(x => { x.innerHTML = flag(x.dataset.flag); });
 
@@ -1009,7 +1029,7 @@ if ($("#pass")) {
   setInterval(() => { const r = box.getBoundingClientRect(); if (play && !document.hidden && (r.bottom > 80 && r.top < innerHeight) && !box.matches(":hover, :has(:focus-visible)") && (spent += 250) >= 4200) show(now + 1); }, 250);
 }
 
-/* The finder on the home page: the answer is a few cards and a button to the full list */
+/* The finder on the Study Abroad page: the answer is a few cards and a button to the full list */
 if ($("#find-home")) {
   const box = $("#find-home"), f = blank(), out = $(".hits", box), none = $(".none", box), all = $(".all", box);
   const draw = () => {
