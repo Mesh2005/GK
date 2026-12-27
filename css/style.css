@@ -156,7 +156,7 @@ html:not(.spread) .dock { visibility: hidden; opacity: 0; transition: opacity .2
 .step { --c: color-mix(in srgb, var(--teal) calc(var(--k) * 100%), #a6d8c5); position: absolute; left: calc(var(--i) * 6.6%); right: 0; bottom: calc(var(--i) * var(--h)); height: var(--h); transform-style: preserve-3d; transform: translateZ(calc(var(--i) * var(--deep) * -1)); transition: transform .7s var(--back); }
 .step > * { position: absolute; border: 0; transition: background-color .35s; }
 .step button { pointer-events: auto; inset: 0; width: 100%; background: var(--c); color: var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.4rem; text-align: left; line-height: 1.1; backface-visibility: hidden; } .step.deep button { color: #fff; } .step button b, .step button span { color: inherit; }
-.step b { font-weight: 700; font-family: var(--head); font-size: clamp(0.947rem, 1.565vw, 1.73rem); letter-spacing: -.01em; } .step span { flex: none; font-weight: 600; font-size: 1.02rem; }
+.step b { font-weight: 700; font-family: var(--head); font-size: clamp(0.947rem, 1.565vw, 1.73rem); letter-spacing: -.01em; } .step span { flex: none; font-weight: 600; font-size: clamp(1.02rem, 1.4vw, 1.55rem); }
 .tread { left: 0; right: 0; top: calc(var(--deep) * -1); height: var(--deep); background: color-mix(in srgb, var(--c), #fff 48%); transform-origin: 50% 100%; transform: rotateX(90deg); }
 .wallside { left: 0; top: 0; bottom: 0; width: var(--deep); background: color-mix(in srgb, var(--c), #03170f 34%); transform-origin: 0 50%; transform: rotateY(90deg); }
 .step button:hover { background: color-mix(in srgb, var(--c), #fff 22%); }

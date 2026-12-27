@@ -49,11 +49,11 @@ const PAGES = [
 
 /* The staircase on the home page, from the bottom step to the top one. */
 const STEPS = [
-  { short: "Certificate", name: "Certificate", focus: "Basic skills to start working or to go on studying." },
-  { short: "Diploma", name: "Diploma", focus: "Practical training for skilled jobs, and a way into a degree." },
-  { short: "B.Sc.", name: "Bachelor's degree", time: "3 to 4 years", focus: "Full university study in one field, from nursing to computing and business." },
+  { short: "Certificate", name: "Certificate", time: "1 to 3 months", focus: "Basic skills to start working or to go on studying." },
+  { short: "Diploma", name: "Diploma", time: "6 to 12 months", focus: "Practical training for skilled jobs, and a way into a degree." },
+  { short: "B.Sc.", name: "Bachelor's degree", time: "2 to 4 years", focus: "Full university study in one field, from nursing to computing and business." },
   { short: "M.Sc.", name: "Master's degree", time: "1 to 2 years", focus: "Go deeper into one part of your field. You usually need a bachelor's degree first." },
-  { short: "Ph.D.", name: "Doctorate", time: "3 to 5 years", focus: "Your own research, for a career in universities, industry or policy." }
+  { short: "Ph.D.", name: "Doctorate", time: "2 to 3 years", focus: "Your own research, for a career in universities, industry or policy." }
 ];
 
 /* Study Abroad. `at` is where the globe points (longitude, latitude). A country page lists its courses by itself as soon as COURSES has some with that place. */
@@ -195,25 +195,25 @@ const COURSES = [
   { name: "B.Sc. Nursing", time: "4 years", place: "TPK", about: "Advanced clinical practice, research, administration and public health." },
   { name: "Post Basic B.Sc. Nursing", time: "2 years", place: "TPK", about: "For diploma holders, such as GNM graduates, who want a full bachelor's degree." },
   { name: "M.Sc. Nursing", time: "2 years", place: "TPK", about: "Specialise in medical-surgical, psychiatric, pediatric, maternity or community health nursing. You need a nursing bachelor's degree and usually clinical experience." },
-  { name: "Ph.D. in Nursing", time: "3 to 5 years", place: "TPK", about: "Research, evidence-based practice and health policy." },
+  { name: "Ph.D. in Nursing", time: "2 to 3 years", place: "TPK", about: "Research, evidence-based practice and health policy." },
   { name: "NVQ Level 2 Certificate in IT", place: "TPK", about: "Computer literacy, hardware assembly, data entry and basic troubleshooting." },
   { name: "NVQ Level 3 / 4 Diploma in IT", place: "TPK", about: "Networking, helpdesk support, web design and technician-level programming." },
   { name: "Higher National Diploma in IT / Computing", time: "2 years", place: "TPK", about: "Programming, databases and system administration. Many students use it to enter the final year of a bachelor's degree." },
-  { name: "Bachelor's degree in IT (B.Sc. / B.IT / B.E. / B.Tech)", time: "3 to 4 years", place: "TPK", about: "Software engineering, algorithms, networks, cybersecurity and system analysis." },
+  { name: "Bachelor's degree in IT (B.Sc. / B.IT / B.E. / B.Tech)", time: "2 to 4 years", place: "TPK", about: "Software engineering, algorithms, networks, cybersecurity and system analysis." },
   { name: "Master's degree in IT (M.Sc. / M.Tech / MCA)", time: "1 to 2 years", place: "TPK", about: "Specialise in AI, data science, cybersecurity, cloud computing or software project management." },
-  { name: "Ph.D. in IT / Computer Science", time: "3 to 5 years", place: "TPK", about: "Advanced research for academic or industrial careers." },
+  { name: "Ph.D. in IT / Computer Science", time: "2 to 3 years", place: "TPK", about: "Advanced research for academic or industrial careers." },
   { name: "NVQ Level 2 Certificate in Business Management", place: "TPK", about: "Business support, office administration and customer service." },
   { name: "NVQ Level 3 / 4 Diploma in Business Management", place: "TPK", about: "Supervision, bookkeeping, basic marketing and team coordination." },
   { name: "Higher National Diploma in Business", time: "2 years", place: "TPK", about: "Marketing, finance, human resources and organisational behaviour. Many students use it to enter the final year of a bachelor's degree." },
-  { name: "Bachelor's degree in Business (B.Sc. / BBA / B.Com)", time: "3 to 4 years", place: "TPK", about: "Strategic management, corporate finance, supply chains, entrepreneurship and business law." },
+  { name: "Bachelor's degree in Business (B.Sc. / BBA / B.Com)", time: "2 to 4 years", place: "TPK", about: "Strategic management, corporate finance, supply chains, entrepreneurship and business law." },
   { name: "Master's degree in Business (M.Sc. / MBA)", time: "1 to 2 years", place: "TPK", about: "Leadership, global strategy, financial management and innovation. Usually needs a bachelor's degree and work experience." },
-  { name: "Doctorate in Business (DBA / Ph.D.)", time: "3 to 5 years", place: "TPK", about: "Research in strategy, organisations, economic policy or leadership." },
+  { name: "Doctorate in Business (DBA / Ph.D.)", time: "2 to 3 years", place: "TPK", about: "Research in strategy, organisations, economic policy or leadership." },
   { name: "NVQ Level 2 Certificate in Early Childhood Education", place: "TPK", about: "Childcare assistance, safety, hygiene, nutrition and play activities." },
   { name: "NVQ Level 3 / 4 Diploma in Early Childhood Education", place: "TPK", about: "Child development, play-based learning, classroom safety and behaviour." },
   { name: "Higher National Diploma in Early Childhood Education", time: "2 years", place: "TPK", about: "Childhood psychology, curriculum planning, inclusive education and observation." },
-  { name: "Bachelor's degree in Early Childhood Education (B.Ed. / B.A. / B.Sc.)", time: "3 to 4 years", place: "TPK", about: "Teaching methods, special educational needs, curriculum design and supervised teaching practice." },
+  { name: "Bachelor's degree in Early Childhood Education (B.Ed. / B.A. / B.Sc.)", time: "2 to 4 years", place: "TPK", about: "Teaching methods, special educational needs, curriculum design and supervised teaching practice." },
   { name: "Master's degree in Early Childhood Education (M.Ed. / M.A. / M.Sc.)", time: "1 to 2 years", place: "TPK", about: "Educational leadership, early childhood policy and curriculum innovation." },
-  { name: "Doctorate in Early Childhood Education (Ed.D. / Ph.D.)", time: "3 to 5 years", place: "TPK", about: "Research, national policy and the training of educators." },
+  { name: "Doctorate in Early Childhood Education (Ed.D. / Ph.D.)", time: "2 to 3 years", place: "TPK", about: "Research, national policy and the training of educators." },
   { name: "B.E. Computer Science Engineering", time: "3 or 4 years", place: "India", university: "Adichunchanagiri University" },
   { name: "B.E. Electronics & Communication Engineering", time: "3 or 4 years", place: "India", university: "Adichunchanagiri University" },
   { name: "B.E. Information Science Engineering", time: "3 or 4 years", place: "India", university: "Adichunchanagiri University" },
