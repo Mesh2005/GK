@@ -483,6 +483,20 @@ $$(".pile > *").forEach((x, i) => { x.style.setProperty("--n", i); new ResizeObs
 
 /* IELTS Training and the countries for medicine. A country opens the question form with the subject filled in */
 if ($("#support")) $("#support").innerHTML = IELTS.map(x => `<li>${x}</li>`).join("");
+/* The logo of Ganesh Ullam Charity in 3D: the hands and the name are stacks of the same picture, the butterfly flies in front and beats its wings.
+   It turns by itself and towards the mouse. The pictures are assets/img/charity-*.webp; without JavaScript the flat logo stays */
+$$(".gift figure").forEach(box => {
+  const pic = (n, z, c = "") => `<img src="assets/img/charity-${n}.webp" alt="" class="${c}" style="--z:${z}" width="1520" height="1108" decoding="async">`, pile = (n, from, to) => Array.from({ length: to - from }, (_, i) => pic(`${n}-side`, from + i)).join("") + pic(n, to);
+  box.classList.add("solid"); box.setAttribute("role", "img"); box.setAttribute("aria-label", "Ganesh Ullam Charity");
+  box.innerHTML = `<div class="lean"><div class="spin">${Array.from({ length: 9 }, (_, i) => `<i style="--z:${i - 9}"></i>`).join("")}<div class="face"></div>${pic("shadow", 1, "shade")}${pile("name", 2, 6)}${pile("hands", 2, 15)}<div class="fly">${pic("wings", 0, "flap")}${pic("body", 0)}${pic("body", 1)}</div></div></div>`;
+  const lean = $(".lean", box), card = box.closest(".gift");
+  if (!calm) {
+    card.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const r = box.getBoundingClientRect(), s = v => Math.max(-1, Math.min(1, v)); lean.style.setProperty("--ry", `${s((e.clientX - r.left - r.width / 2) / r.width) * 15}deg`); lean.style.setProperty("--rx", `${s((e.clientY - r.top - r.height / 2) / r.height) * -11}deg`); });
+    card.addEventListener("pointerleave", () => { lean.style.removeProperty("--ry"); lean.style.removeProperty("--rx"); });
+  }
+  new IntersectionObserver(all => all.forEach(e => box.classList.toggle("off", !e.isIntersecting))).observe(box);
+});
+
 /* Medical icons, drawn as thin lines that draw themselves (64 x 64) */
 const MEDICONS = {
   doctor: '<circle cx="32" cy="17" r="10"/><path d="M22.6 13.5q9.400 4.5 18.800 0"/><path d="M10 58v-6a15 15 0 0 1 15-15h14a15 15 0 0 1 15 15v6"/><path d="M25 37l7 10 7-10"/><path d="M20 38v7"/><path d="M15 54v-3.5a5 5 0 0 1 10 0V54"/><path d="M45 38.5V46"/><circle cx="45" cy="49.5" r="3.5"/>',
@@ -511,7 +525,7 @@ $$("[data-flag]").forEach(x => { x.innerHTML = flag(x.dataset.flag); });
 $$(".totals").forEach(box => {
   box.insertAdjacentHTML("beforeend", TOTALS.map(t => {
     let k = 0;
-    return `<div class="count-row"><p class="roll" role="img" aria-label="${t.number}">${[...t.number].map(x => /\d/.test(x) ? `<span class="wheel" aria-hidden="true"><span style="--to:${10 + +x};--k:${k++}">${"01234567890123456789".split("").map(d => `<i>${d}</i>`).join("")}</span></span>` : `<span aria-hidden="true">${x}</span>`).join("")}</p><p class="what"><b>${t.what}</b>${t.note ? `<small>${t.note}</small>` : ""}</p></div>`;
+    return `<div class="count-row"><p class="roll" role="img" aria-label="${t.number}">${[...t.number].map(x => /\d/.test(x) ? `<span class="wheel" aria-hidden="true"><span style="--to:${10 + +x};--k:${k++}">${"01234567890123456789".split("").map((d, n) => `<i${n === 10 + +x ? ' class="me"' : ""}>${d}</i>`).join("")}</span></span>` : `<span aria-hidden="true">${x}</span>`).join("")}</p><p class="what"><b>${t.what}</b>${t.note ? `<small>${t.note}</small>` : ""}</p></div>`;
   }).join(""));
   if (calm) return;
   $$(".count-row", box).forEach(row => {
@@ -592,7 +606,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
     /* a place is marked by a small plane, and its name if it is the start or the end of the trip */
     const fly = (x, y, turn, s, colour) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(s / 24, s / 24); g.translate(-12, -12); g.fillStyle = colour; g.fill(PLANE); g.restore(); };
     const sign = (x, y, name, main) => {
-      const fs = Math.max(13, size * .042); g.font = `600 ${fs}px "Funnel Display","Segoe UI",sans-serif`;
+      const fs = Math.max(13, size * .042); g.font = `600 ${fs}px "Satoshi","Segoe UI",sans-serif`;
       const tw = g.measureText(name).width + fs * 1.3, up = main ? y < cy : y >= cy, ty = y + (main ? up ? -fs * 2.4 : fs * .8 : up ? fs * 1.1 : -fs * 2.7), tx = Math.max(size * .04, Math.min(size * .96 - tw, x - tw / 2));
       g.fillStyle = main ? "#9fe8c9" : "#fff"; g.beginPath(); g.roundRect(tx, ty, tw, fs * 1.6, fs * .8); g.fill();
       g.fillStyle = "#06281f"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);

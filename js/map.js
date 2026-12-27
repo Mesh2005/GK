@@ -34,7 +34,7 @@ $$("canvas.world").forEach(cv => {
   };
   const way = (a, b) => { const [x0, y0] = put(a), [x1, y1] = put(b), d = Math.hypot(x1 - x0, y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - d * .24; return u => { const v = 1 - u; return [v * v * x0 + 2 * v * u * mx + u * u * x1, v * v * y0 + 2 * v * u * my + u * u * y1]; }; };
   const label = (x, y, text, back, ink) => {
-    g.font = '600 16px "Funnel Display","Segoe UI",sans-serif';
+    g.font = '600 16px "Satoshi","Segoe UI",sans-serif';
     const w = g.measureText(text).width + 22, tx = Math.max(6, Math.min(W - w - 6, x - w / 2)), ty = Math.min(H - 34, y - 42 < 4 ? y + 12 : y - 42);
     g.fillStyle = back; g.beginPath(); g.roundRect(tx, ty, w, 30, 10); g.fill(); g.fillStyle = ink; g.textBaseline = "middle"; g.fillText(text, tx + 11, ty + 16);
   };
@@ -60,7 +60,7 @@ $$("canvas.world").forEach(cv => {
     if (Math.hypot(x - hx, y - hy) > 60) label(hx, hy + 56, "Sri Lanka", "#9fe8c9", "#06281f");
     /* closer up there is room for the names of the others too */
     if (view !== ALL) {
-      g.font = '600 14px "Funnel Display","Segoe UI",sans-serif'; g.textBaseline = "middle"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#06281f"; g.fillStyle = "#fff";
+      g.font = '600 14px "Satoshi","Segoe UI",sans-serif'; g.textBaseline = "middle"; g.lineWidth = 5; g.lineJoin = "round"; g.strokeStyle = "#06281f"; g.fillStyle = "#fff";
       const w0 = g.measureText(on.name).width + 34, used = [[x - w0 / 2, y - 46, w0, 58]];
       for (const l of pins) {
         const [a, b] = put(l.at), n = spot(l), w = g.measureText(n).width, q = [a - w / 2 - 3, b + 8, w + 6, 20];

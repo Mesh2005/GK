@@ -3,9 +3,9 @@
   --ink: #06281f; --teal: #0d5a41; --soft: #4b635b; --card: #f1f5f4; --line: #d3dedb; --red: #1747d1; --pop: #2f6bff;
   --paper: #fff; --veil: #eef4fb; --foot: #cfddff; --raise: #fff; --text: var(--ink); --btn: var(--ink); --bad: #a52408;
   --sky: #cfddff; --mint: #bdeeda; --peach: #dbe6f7; --sun: #c9efe6; --tint: #cfddff;
-  --font: "Funnel Sans", "Segoe UI", sans-serif;
+  --font: "Satoshi", "Segoe UI", sans-serif;
   /* --head: headings and names. --font: everything else */
-  --head: "Funnel Display", "Segoe UI", sans-serif; --mid: var(--head);
+  --head: "Satoshi", "Segoe UI", sans-serif; --mid: var(--head);
   --r: 2rem; --right: clamp(.9rem, 2.4vw, 2.4rem); --left: var(--right); --gap: clamp(2.8rem, 4.8vw, 4.8rem);
   --ease: cubic-bezier(.22, .8, .2, 1); --back: cubic-bezier(.3, 1.45, .4, 1);
 }
@@ -185,8 +185,8 @@ html:not(.spread) .dock { visibility: hidden; opacity: 0; transition: opacity .2
 .totals { background: var(--sun); border-radius: 2.6rem; margin: var(--gap) var(--right) 0 var(--left); padding: clamp(1.8rem, 5vw, 5rem); box-shadow: 0 1rem 0 #7fb9ab; overflow: hidden; }
 .totals .lead { margin: 1.2rem 0 clamp(1.4rem, 3vw, 3rem); }
 .count-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 2.6vw; } .count-row + .count-row { margin-top: clamp(1rem, 1.6vw, 1.8rem); }
-.roll { font: 700 clamp(2.9rem, 7.54vw, 11.02rem)/.84 var(--head); font-variant-numeric: tabular-nums; letter-spacing: -.01em; display: flex; max-width: none; }
-.wheel { height: .84em; overflow: hidden; } .wheel > span { display: block; transform: translateY(calc(var(--to) * -.84em)); transition: transform calc(1.7s + var(--k) * .22s) cubic-bezier(.16, .9, .2, 1); } .wheel i { display: block; height: .84em; font-style: normal; }
+.roll { font: 700 clamp(2.9rem, 7.54vw, 11.02rem)/.84 var(--head); font-variant-numeric: proportional-nums; letter-spacing: -.01em; display: flex; max-width: none; }
+.wheel { height: .84em; overflow: hidden; } .wheel > span { display: block; transform: translateY(calc(var(--to) * -.84em)); transition: transform calc(1.7s + var(--k) * .22s) cubic-bezier(.16, .9, .2, 1); } .wheel i:not(.me) { width: 0; } .wheel i { display: block; height: .84em; font-style: normal; }
 .zero .wheel > span { transform: none; }
 .what { font: 600 clamp(1.102rem, 2.378vw, 3.48rem)/1 var(--head); padding-bottom: .06em; } .what b { white-space: nowrap; } .what b { font-weight: 700; } .what small { display: block; font: 500 clamp(1rem, 1.3vw, 1.4rem)/1.35 var(--font); margin-top: .4rem; }
 
@@ -396,7 +396,7 @@ html:not(.spread) .dock { visibility: hidden; opacity: 0; transition: opacity .2
 }
 
 /* ---- bands, the opening and the other parts of the home page ---- */
-h1, h2, h3 { font-weight: 600; letter-spacing: -.03em; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -.03em; }
 h2 { font-size: clamp(2.2rem, 4.3vw, 4.7rem); line-height: 1.06; }
 .split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.4rem 5vw; align-items: end; } .split > div { display: grid; gap: 1.4rem; justify-items: start; }
 .band { position: relative; margin-top: var(--gap); padding: clamp(3.4rem, 7vw, 7.4rem) var(--right) clamp(3rem, 6vw, 6rem) var(--left); background: radial-gradient(70% 90% at 100% 0, #1747d1, transparent 70%), radial-gradient(60% 70% at 0 100%, #0d5a41, transparent 75%), #041f18; color: #fff; --text: #fff; --soft: #b5cfc6; --line: rgb(255 255 255 / .17); overflow: clip; }
@@ -461,7 +461,7 @@ footer { position: relative; margin-top: var(--gap); background: linear-gradient
 
 /* the other pages: the same ribbon, dark bands and square panels as the home page */
 .top { position: relative; isolation: isolate; min-height: min(62svh, 36rem); align-content: end; padding-bottom: clamp(1.6rem, 3vw, 3rem); overflow: clip; }
-.top h1 { font-weight: 600; letter-spacing: -.045em; font-size: calc(var(--f, 15vw) * .62); }
+.top h1 { font-weight: 700; letter-spacing: -.045em; font-size: calc(var(--f, 15vw) * .62); }
 .top + .band { margin-top: 0; }
 .band .hall, .hall { background: none; box-shadow: none; border-radius: 0; padding: 0; margin: 0; }
 #countries { margin-top: 0; padding-top: clamp(3rem, 6vw, 6rem); padding-bottom: clamp(2.4rem, 5vw, 5rem); background: radial-gradient(70% 90% at 100% 0, #1747d1, transparent 70%), radial-gradient(60% 70% at 0 100%, #0d5a41, transparent 75%), #041f18; color: #fff; --text: #fff; --soft: #b5cfc6; --line: rgb(255 255 255 / .17); }
@@ -655,6 +655,10 @@ html:not(.calm) .grand .sway { animation: sway-soft 8s ease-in-out infinite; } @
 .helps ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; } .helps li { display: flex; align-items: center; min-height: 4.2rem; }
 .helps .free { color: var(--btn); font-weight: 700; } .dark .helps .free { color: #7fe0b4; }
 .gift { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 4.4rem); align-items: center; padding: clamp(1.4rem, 3.6vw, 4rem); border-radius: 1.4rem; background: radial-gradient(70% 110% at 100% 0, #2a63f3, transparent 70%), #0a4433; color: #fff; } .gift > div { display: grid; gap: 1.1rem; } .gift p { max-width: 62ch; } .gift .giver { font: 600 var(--t-3)/1.2 var(--head); color: #d2fae7; } .gift figure { padding: clamp(1.2rem, 2.4vw, 2.4rem); border-radius: 1.1rem; background: #fff; } .gift img { width: 100%; height: auto; }
+.gift .solid { container-type: inline-size; width: 100%; padding: 0; background: none; perspective: 1100px; } .solid .lean, .solid .spin { transform-style: preserve-3d; } .solid .lean { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s ease-out; } .solid .spin { position: relative; aspect-ratio: 760 / 640; animation: spin-slow 9s ease-in-out infinite alternate; } @keyframes spin-slow { from { transform: rotateX(7deg) rotateY(-23deg); } to { transform: rotateX(-3deg) rotateY(21deg); } }
+.solid i, .solid .face { position: absolute; inset: 0; border-radius: 1.6rem; background: #9fb4cf; transform: translateZ(calc(var(--z, 0) * .42cqw)); } .solid .face { background: linear-gradient(140deg, #fff 30%, #e3ecf8); box-shadow: inset 0 0 0 2px #fff; } .solid i:first-child { box-shadow: 0 2.4rem 4rem rgb(2 14 30 / .55); }
+.solid img { position: absolute; left: 6%; top: 9.5%; width: 88%; height: auto; transform: translateZ(calc(var(--z) * .42cqw)); } .solid .shade { left: 1.6%; top: 4.27%; width: 96.8%; } .solid .fly { position: absolute; inset: 0; transform-style: preserve-3d; animation: hover-fly 4.6s ease-in-out infinite alternate; } @keyframes hover-fly { from { transform: translate3d(0, 1.2%, 7cqw); } to { transform: translate3d(1.4%, -3%, 12cqw) rotate(-3deg); } }
+.solid .flap { transform-origin: 78.9% 70.8%; animation: wing 1.5s ease-in-out infinite alternate; } @keyframes wing { from { transform: rotate3d(.61, -.79, 0, 4deg); } to { transform: rotate3d(.61, -.79, 0, -58deg); } } .solid.off * { animation-play-state: paused !important; } .calm .solid * { animation: none; }
 .medic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin-top: clamp(1.4rem, 2.4vw, 2.4rem); } .medic a { display: flex; align-items: center; gap: clamp(.9rem, 1.5vw, 1.6rem); padding: .7rem 1.2rem .7rem .7rem; border-radius: 1.2rem; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font: 600 clamp(1.15rem, 1.7vw, 1.8rem)/1.12 var(--head); letter-spacing: -.02em; text-decoration: none; transition: translate .35s var(--ease), box-shadow .35s; }
 .medic .flag { width: clamp(5.4rem, 9vw, 9.6rem); height: auto; aspect-ratio: 1.5; border-radius: .7rem; transition: scale .5s var(--ease); } .medic a:is(:hover, .on) { translate: 0 -.25rem; box-shadow: inset 0 0 0 2px #22b583; } .medic a:hover .flag { scale: 1.05; } .medic .else { grid-column: span 2; justify-content: center; min-height: 5rem; background: linear-gradient(110deg, #0a4431, #1747d1); color: #fff; } #medic .sec + .sec { padding-top: clamp(2.4rem, 4.4vw, 4.4rem); }
 .drawn { display: block; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } html:not(.calm) .drawn * { stroke-dasharray: 1; animation: sketch 9s calc(var(--k, 0) * -1.1s) ease-in-out infinite; } html:not(.calm) .drawn g { animation: none; } @keyframes sketch { 0% { stroke-dashoffset: 1; } 22%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
