@@ -72,7 +72,9 @@
     const buttons = [box.querySelector(".girl-sound")];
     const top = agent?.querySelector("header .shut"); if (top && synth) { const b = buttons[0].cloneNode(true); b.className = "girl-sound in-chat"; top.before(b); buttons.push(b); }
     const mark = () => buttons.forEach(b => { b.hidden = !synth; b.setAttribute("aria-pressed", sound); b.setAttribute("aria-label", sound ? "Turn her voice off" : "Turn her voice on"); b.title = sound ? "Voice on" : "Voice off"; });
-    buttons.forEach(b => { b.onclick = () => { sound = !sound; keep("tpk-voice", sound ? "on" : "off"); mark(); if (sound) talk("Now you can hear me!"); else synth?.cancel(); }; }); mark();
+    /* it answers when the finger or mouse goes down, because she may be walking and the button goes with her */
+    const flip = () => { sound = !sound; keep("tpk-voice", sound ? "on" : "off"); mark(); if (sound) talk("Now you can hear me!"); else synth?.cancel(); };
+    buttons.forEach(b => { b.onpointerdown = e => { if (!e.button) flip(); }; b.onclick = e => { if (!e.detail) flip(); }; }); mark();
 
     /* ---- her face while she stands: talking, happy, curious or listening. Every shape flows into the next */
     const feel = (name, ms) => { mood = { name, until: performance.now() + ms }; wake(); };
@@ -184,10 +186,10 @@
     };
     const wake = () => { if (!raf && on) raf = requestAnimationFrame(tick); };
 
-    /* she never stands in the way: over text, pictures and buttons her voice button on phones is hidden. She herself is always fully visible */
+    /* she never stands in the way: over text, pictures and buttons she walks back to her place after a while. She and her voice button are always fully visible */
     const solid = el => el && el.closest("a, button, input, select, textarea, label, summary, h1, h2, h3, p, li, img, canvas:not(.ribbon), video, dialog, .panel, .agent, .field, form");
     const under = (a, b) => document.elementsFromPoint(a, b).find(e => !e.closest(".girl, .halo, .tassel"));
-    const clear = () => { if (box.hidden) return; if (show === "in") { ty = low(); if (Math.abs(ty - y) > 60) y = ty; return; } if (atHome && !document.hidden) { tx = home(); ty = low(); if (Math.abs(ty - y) > 60) y = ty; } let k = 0; for (const [a, b] of [[0, .2], [0, .8], [0, 1.35], [-.18, .5], [.18, .5], [-.16, 1.1], [.16, 1.1]]) if (solid(under(x + a * H, y - b * H))) k++; box.classList.toggle("faint", k > 0);
+    const clear = () => { if (box.hidden) return; if (show === "in") { ty = low(); if (Math.abs(ty - y) > 60) y = ty; return; } if (atHome && !document.hidden) { tx = home(); ty = low(); if (Math.abs(ty - y) > 60) y = ty; } let k = 0; for (const [a, b] of [[0, .2], [0, .8], [0, 1.35], [-.18, .5], [.18, .5], [-.16, 1.1], [.16, 1.1]]) if (solid(under(x + a * H, y - b * H))) k++; 
       /* after a while, or sooner when she is over something, she walks back to her place */
       if (atHome || Math.hypot(tx - x, ty - y) > 3 || agent && !agent.hidden || performance.now() < hiUntil) rest = 0; else if (along) { if (k > 1 && ++rest > 6 && !phone) { rest = 0; ax = -1e4; near(); } } else if ((rest += k > 2 ? 4 : 1) > 40) { go(home(), low()); atHome = true; } };
     setInterval(clear, 350);
@@ -269,6 +271,7 @@
       ["wheel", "touchmove"].forEach(n => addEventListener(n, go1, { passive: true })); addEventListener("scroll", scrolled, { passive: true });
       addEventListener("keydown", e => { if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) leave(true); });
       addEventListener("pointerdown", e => {
+        if (e.target.closest?.(".girl-sound")) return;
         /* a press on herself, with nothing to press behind her, means: come along */
         if (show && Math.abs(e.clientX - x) < H * .35 && e.clientY < y && e.clientY > y - H * 1.75 && !solid(under(e.clientX, e.clientY)) && state === "idle") { settle(); said = true; atHome = false; come(); } else leave(true);
       }, true);
