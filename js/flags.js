@@ -30,7 +30,23 @@ const FLAGS = (() => {
     Singapore: all("#fff") + box(0, 0, 30, 10, "#ed2939") + '<path fill="#fff" d="M6.600 1.500a3.500 3.500 0 1 0 0 7 4 4 0 0 1 0-7Z"/>' + [[9, 2.6], [11, 4.1], [10.2, 6.5], [7.8, 6.5], [7, 4.1]].map(s => star(...s, .95, "#fff")).join(""),
     "United Arab Emirates (Dubai)": across("#00732f", "#fff", "#111") + box(0, 0, 7.5, 20, "#ff0000"),
     Japan: all("#fff") + '<circle cx="15" cy="10" r="6" fill="#bc002d"/>',
-    "South Korea": all("#fff") + '<g transform="rotate(33.700 15 10)"><circle cx="15" cy="10" r="5" fill="#0047a0"/><path fill="#cd2e3a" d="M10 10a5 5 0 0 1 10 0 2.500 2.500 0 0 1-5 0 2.500 2.500 0 0 0-5 0Z"/></g>' + bars(6, 4.2, -56.3, [0, 0, 0]) + bars(24, 15.8, -56.3, [1, 1, 1]) + bars(24, 4.2, 56.3, [1, 0, 1]) + bars(6, 15.8, 56.3, [0, 1, 0])
+    "South Korea": all("#fff") + '<g transform="rotate(33.700 15 10)"><circle cx="15" cy="10" r="5" fill="#0047a0"/><path fill="#cd2e3a" d="M10 10a5 5 0 0 1 10 0 2.500 2.500 0 0 1-5 0 2.500 2.500 0 0 0-5 0Z"/></g>' + bars(6, 4.2, -56.3, [0, 0, 0]) + bars(24, 15.8, -56.3, [1, 1, 1]) + bars(24, 4.2, 56.3, [1, 0, 1]) + bars(6, 15.8, 56.3, [0, 1, 0]),
+    Russia: across("#fff", "#0039a6", "#d52b1e"),
+    China: all("#de2910") + star(5, 5, 3, "#ffde00") + [[10, 2], [12, 4], [12, 7], [10, 9]].map(s => star(...s, 1, "#ffde00")).join(""),
+    Philippines: box(0, 0, 30, 10, "#0038a8") + box(0, 10, 30, 10, "#ce1126") + '<path fill="#fff" d="M0 0l17.300 10L0 20z"/>' + star(5.8, 10, 3.2, "#fcd116", 8, .5) + star(1.7, 3.2, 1, "#fcd116") + star(1.7, 16.8, 1, "#fcd116") + star(14.6, 10, 1, "#fcd116"),
+    Georgia: all("#fff") + box(13, 0, 4, 20, "#ff0000") + box(0, 8, 30, 4, "#ff0000") + [[6.5, 4], [23.5, 4], [6.5, 16], [23.5, 16]].map(([x, y]) => box(x - .7, y - 2.2, 1.4, 4.4, "#ff0000") + box(x - 2.2, y - .7, 4.4, 1.4, "#ff0000")).join(""),
+    Ukraine: box(0, 0, 30, 10, "#0057b7") + box(0, 10, 30, 10, "#ffd700"),
+    Latvia: all("#9d2235") + box(0, 8, 30, 4, "#fff"),
+    Lithuania: across("#fdb913", "#006a44", "#c1272d"),
+    Poland: box(0, 0, 30, 10, "#fff") + box(0, 10, 30, 10, "#dc143c"),
+    Bangladesh: all("#006a4e") + '<circle cx="13.500" cy="10" r="6" fill="#f42a41"/>',
+    Portugal: all("#da291c") + box(0, 0, 12, 20, "#046a38") + '<circle cx="12" cy="10" r="4" fill="#ffe900"/><path fill="#fff" stroke="#da291c" stroke-width=".9" d="M9.800 7.600h4.400v3.200a2.200 2.200 0 0 1-4.400 0z"/>',
+    Slovenia: across("#fff", "#005da4", "#ed1c24") + '<path fill="#005da4" stroke="#ed1c24" stroke-width=".5" d="M5.500 3.500h5v4.600c0 2-1.500 3-2.500 3.500-1-.5-2.500-1.500-2.500-3.500z"/><path fill="#fff" d="m6 9.300 1-1.500.5.700L8 6.800l.5 1.700.5-.7 1 1.500L8 11z"/>',
+    Slovakia: across("#fff", "#0b4ea2", "#ee1c25") + '<path fill="#ee1c25" stroke="#fff" stroke-width=".8" d="M5 4.800h8v6c0 2.700-2.600 4.300-4 5-1.400-.7-4-2.300-4-5z"/><path fill="none" stroke="#fff" stroke-width=".9" d="M9 6.200v7M7.300 7.700h3.400M6.700 9.700h4.600"/><path fill="#0b4ea2" d="M6.300 13c.8-.9 1.700-.6 2.700-1.300 1 .7 1.900.4 2.700 1.300-.8 1.100-1.800 1.800-2.700 2.300-.9-.5-1.900-1.200-2.700-2.300z"/>',
+    Estonia: across("#0072ce", "#111", "#fff"),
+    "Bosnia & Herzegovina": all("#002395") + '<path fill="#fecb00" d="M8.500 0h17v20z"/>' + [0, 1, 2, 3, 4, 5, 6].map(i => star(5.6 + i * 2.8, .8 + i * 3.1, 1.2, "#fff")).join(""),
+    "Hong Kong": all("#de2910") + [0, 72, 144, 216, 288].map(a => `<path fill="#fff" transform="rotate(${a} 15 10)" d="M15 9.600c-2.300-1.600-2.300-4.600.6-6 2.300 1.500 1.800 4.400-.6 6z"/>`).join(""),
+    Belgium: down("#111", "#fdda24", "#ef3340")
   };
 })();
 const flag = name => `<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FLAGS[name]}</svg>`;

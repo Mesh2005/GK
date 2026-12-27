@@ -50,7 +50,7 @@ const ICONS = {
 };
 const icon = name => `<svg class="flat" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
 /* the countries belong to the Study Abroad icon */
-const ITEMS = PAGES.filter(p => !p.inside);
+const ITEMS = PAGES.filter(p => !p.inside && !p.quiet);
 const itemOf = file => { const p = PAGES.find(p => p.page === file); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
 const here = p => p === itemOf(page);
 /* The client's logo as sharp shapes. `draw`: a line of light draws TPK, then colour fills it. `glass`: clear letters with the blue and
@@ -278,7 +278,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
   const link = (text, url) => ({ text, url }), human = "Use the WhatsApp button below and a counsellor will answer you.";
   const hay = c => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "computing" : ""} ${c.level || ""} ${c.about || ""}`.toLowerCase();
   /* small talk. Every kind has a few wordings, used one after the other */
-  const START = ["Nursing", "Business", "Computing", "Study abroad", "How to apply"], PLACES = ["India", "Dubai", "Malaysia", "Canada", "USA"], turns = {};
+  const START = ["Medicine", "Business", "IELTS", "Study abroad", "Is it free?"], PLACES = ["India", "Dubai", "Malaysia", "Canada", "USA"], turns = {};
   const say = (k, list) => list[(turns[k] = (turns[k] ?? -1) + 1) % list.length];
   const nowIn = () => { const h = +new Date().toLocaleString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hourCycle: "h23" }); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
   const HI = /^(?:(?:h+i+|hi+y+a+|he+l+o+w*|he+y+|hai|hola|yo|dear|sir|madam|miss|there|machan|bro|friend|greetings|ayu ?bo+w?an|a+yubowan|vana?kk?h?am|assalamu? ?alaikum|salam|good ?(?:morning|afternoon|evening|day|night)|gm|morning|evening) )+/;
@@ -298,7 +298,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
   let words = null;
   const near2 = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return 9; let p = Array.from({ length: b.length + 1 }, (_, i) => i), pp = null; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let k = 1; k <= b.length; k++) { c[k] = Math.min(p[k] + 1, c[k - 1] + 1, p[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); if (pp && a[i - 1] === b[k - 2] && a[i - 2] === b[k - 1]) c[k] = Math.min(c[k], pp[k - 2] + 1); } pp = p; p = c; } return p[b.length]; };
   const spell = t => {
-    words ??= new Set([...NOT, ...Object.keys(SAME), ..."fees price cost payment scholarship scholarships visa accommodation hostel loan ielts documents passport apply application register enroll admission level levels requirements qualified eligible phone call number contact whatsapp email hours open opening address location office branch accreditation accredited recognised approved staff team lecturer counsellor founder director intake intakes start month semester abroad overseas country countries working online distance subject subjects business engineering psychology hotel tourism law diploma certificate bachelor master doctorate morning afternoon evening thanks hello today things your name help".split(" "), ...[...COURSES.map(c => c.name), ...LANDS.map(c => c.name), ...AREAS.map(a => a.name)].join(" ").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)]);
+    words ??= new Set([...NOT, ...Object.keys(SAME), ..."fees price cost payment scholarship scholarships visa accommodation hostel loan ielts medicine medical veterinary flight ticket tickets free charity service sponsor russia china philippines georgia ukraine latvia lithuania poland bangladesh portugal slovenia slovakia estonia bosnia herzegovina belgium hong kong price timing documents passport apply application register enroll admission level levels requirements qualified eligible phone call number contact whatsapp email hours open opening address location office branch accreditation accredited recognised approved staff team lecturer counsellor founder director intake intakes start month semester abroad overseas country countries working online distance subject subjects business engineering psychology hotel tourism law diploma certificate bachelor master doctorate morning afternoon evening thanks hello today things your name help".split(" "), ...[...COURSES.map(c => c.name), ...LANDS.map(c => c.name), ...AREAS.map(a => a.name)].join(" ").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)]);
     return t.split(" ").map(w => { if (w.length < 4 || words.has(w) || /\d/.test(w)) return w; const max = w.length > 6 ? 2 : 1; let best = null, d = max + 1; for (const x of words) if (x.length > 3 && x[0] === w[0]) { const n = near2(w, x, max); if (n < d) { d = n; best = x; } } return best || w; }).join(" ");
   };
   const clean = raw => ` ${raw.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9.\s]/g, " ").replace(/\.(?=\s|$)/g, "").replace(/\s+/g, " ").trim()} `;
@@ -319,7 +319,14 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     const says = (...w) => w.some(x => new RegExp(`\\b(?:${x})\\b`).test(t));
     const land = COUNTRIES.find(c => t.includes(` ${c.name.toLowerCase()} `)) || (says("america", "american", "united states") ? COUNTRIES.find(c => c.name === "USA") : says("uae", "emirates") ? COUNTRIES.find(c => c.name === "Dubai") : null);
     const uni = BOOKS.find(b => b.place === "India" && says(b.short.toLowerCase()) );
-    if (says("fees?", "prices?", "pricing", "costs?", "how much", "payments?", "pay", "installments?", "instalments?")) return { say: `Good question! Fees depend on the course and the level, so a counsellor will give you the right figure. ${human}` };
+    if (says("ielts")) return { say: says("fees?", "prices?", "costs?", "how much", "pay") ? "IELTS Training is USD 200 for each program: the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays)." : says("time", "timing", "when", "days?", "hours?", "duration", "long", "weekend", "schedule") ? "The Extensive Program is Monday to Friday, 12 pm to 1 pm, for 4 weeks. The Weekend Batch is on 6 Saturdays, 3 pm to 6 pm. Times are in IST." : "Yes, we have IELTS Training with expert guidance, mock tests and study materials. Choose the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays).", links: [link("IELTS Training", "ielts.html")], tips: ["IELTS price", "IELTS timing", "Study abroad"] };
+    const FREE = "Our service is 100% free, sponsored by Ganesh Ullam Charity. You pay only the actual costs, such as tuition, visa fees, flight tickets and accommodation.";
+    if (!says("feel free") && says("free", "charity", "sponsor\\w*", "ganesh", "ullam", "service charges?", "your charges?", "agent fees?", "consult\\w* fees?")) return { say: FREE, links: [link("About our free service", "index.html#free")], tips: ["Scholarships", "How to apply"] };
+    const med = MEDICINE.flatMap(g => g.lands).find(n => t.includes(` ${n.toLowerCase().replace(/&/g, " ").replace(/\s+/g, " ")} `) || n.startsWith("Bosnia") && says("bosnia"));
+    if (!says("fees?", "prices?", "costs?", "how much") && (says("medicine", "mbbs", "doctor", "medical (?:education|degrees?|programs?|programmes?|schools?|studies|courses?|university|universities)") || /^ medical $/.test(t) || says( "veterinary", "vet", "animals?")) && !uni && !land || med && !says("fees?", "prices?", "costs?", "how much") && !LANDS.some(l => l.name === med)) return { say: med ? `Yes, you can ask us about medicine in ${med}, human or veterinary. ${human}` : `We help with medicine, human and veterinary, in ${MEDICINE[0].lands.slice(0, -1).join(", ")} and ${MEDICINE[0].lands.at(-1)}, and in more countries. MBBS in India is on our course list too.`, links: [med ? link(`Ask about medicine in ${med}`, `contact.html?course=${encodeURIComponent(`Medicine in ${med}`)}`) : link("Countries for medicine", "index.html#medicine"), link("Search MBBS", "courses.html?find=MBBS")] };
+    if (says("flights?", "tickets?", "ticketing", "air ?tickets?")) return { say: `Yes, we help with flight ticket booking. ${FREE}`, tips: ["Accommodation", "Visa"] };
+    if (says("accommodation", "hostels?", "rooms?", "stay")) return { say: `Yes, we help with accommodation and hostel arrangements. ${FREE}`, tips: ["Flight tickets", "Visa"] };
+    if (says("fees?", "prices?", "pricing", "costs?", "how much", "payments?", "pay", "installments?", "instalments?")) return { say: `Good question! Fees depend on the course and the level, so a counsellor will give you the right figure. Our own service is 100% free. ${human}` };
     if (says("intakes?", "intake", "semester", "which month", "what month", "when.*(start|begin|open)", "start date", "starting")) {
       const c = LANDS.find(l => says(l.name.toLowerCase()) || l.also && says(l.also)) || (land && LANDS.find(l => l.page === land.page));
       return c ? { say: `The usual intake for ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name} is ${monthsOf(c)}. Apply a few months before.`, links: [link(`About ${c.name}`, landUrl(c))], tips: ["How to apply", "Opening hours"] } : { say: "It depends on the country. Which one do you have in mind?", tips: PLACES.map(p => `${p} intake`) };
@@ -328,8 +335,8 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     if (says("hybrid", "mini", "mini masters?", "your academy", "physical academy", "tpk")) return { say: SITE.ownCourses, links: [link("TPK Physical Academy", "tpk-academy.html")] };
     if (says("bridge", "bridging", "no a l", "without a l", "dont have a l", "failed a l", "after o l", "o l only", "only o l", "o l")) return { say: "No A/L? You can do a bridge course first and then start your degree.", links: [link("Ask a counsellor", "contact.html?course=Bridge%20course")], tips: ["Study abroad", "Scholarships"] };
     if (says("a l", "al", "advanced level", "entry", "qualifications?", "requirements?", "eligible", "eligibility", "passes")) return { say: QUESTIONS[0].a, links: [link("Ask a counsellor", "contact.html")], tips: ["Bridge course", "Study abroad"] };
-    if (says("visas?")) return { say: `Yes, we help you with the visa process, and with admission and scholarships too. ${human}`, tips: ["How to apply", "Scholarships"] };
-    if (says("accommodation", "hostels?", "loans?", "ielts")) return { say: `That depends on the country and on you. ${human}` };
+    if (says("visas?")) return { say: `Yes, we help you with the visa process, and with admission and scholarships too. Our service is 100% free. ${human}`, tips: ["How to apply", "Scholarships"] };
+    if (says("loans?")) return { say: `That depends on the country and on you. ${human}` };
     if (says("documents?", "nic", "passport", "how to apply", "how do i apply", "apply", "application", "register", "enrol", "enroll", "admission")) return { say: `${QUESTIONS[3].a} The form takes three short steps.`, links: [link("Start your application", "apply.html")] };
     if (says("levels?", "a l", "o l", "after al", "after ol", "qualified", "eligible", "eligibility", "requirements?", "start at")) return { say: QUESTIONS[1].a, links: [link("Ask a counsellor", "contact.html")] };
     if (says("phone", "call", "number", "contact", "whatsapp", "email", "hours", "opening hours", "open", "opening", "timing")) return { say: `Call ${SITE.phone}, ${SITE.hours}, or send a message on WhatsApp.`, links: [link("Contact page", "contact.html")] };
@@ -469,6 +476,10 @@ else if ($("#route")) {
     $("#to-note").textContent = `Universities and courses in ${the}${c.name} will be listed here once the academy confirms them.`;
   }
 }
+
+/* IELTS Training and the countries for medicine. A country opens the question form with the subject filled in */
+if ($("#support")) $("#support").innerHTML = IELTS.map(x => `<li>${x}</li>`).join("");
+if ($("#medic")) $("#medic").innerHTML = MEDICINE.map(g => `<div><h3>${g.title}</h3><p>${g.lands.map(n => `<a href="contact.html?course=${encodeURIComponent(`Medicine in ${n}`)}">${flag(n)}<span>${n}</span></a>`).join("")}${g.more ? "<em>and more</em>" : ""}</p></div>`).join("");
 
 $$("[data-flag]").forEach(x => { x.innerHTML = flag(x.dataset.flag); });
 
@@ -678,7 +689,7 @@ if ($("#clock")) {
 $$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
 /* the panels on the home page: rows of real course names, moving slowly */
 $$(".names").forEach(box => {
-  const list = box.dataset.place ? [...new Set(COURSES.filter(c => c.place === box.dataset.place).map(c => c.name))] : LANDS.filter(c => !COURSES.some(x => x.place === spot(c))).map(c => c.name), n = +box.dataset.rows, per = Math.max(4, Math.ceil(list.length / n));
+  const list = box.dataset.from === "ielts" ? IELTS : box.dataset.place ? [...new Set(COURSES.filter(c => c.place === box.dataset.place).map(c => c.name))] : LANDS.filter(c => !COURSES.some(x => x.place === spot(c))).map(c => c.name), n = +box.dataset.rows, per = Math.max(4, Math.ceil(list.length / n));
   box.innerHTML = Array.from({ length: n }, (_, i) => { const r = Array.from({ length: per }, (_, k) => list[(i * per + k) % list.length]); return `<div style="--i:${i}">${[...r, ...r, ...r, ...r].map(x => `<span>${x}</span>`).join("")}</div>`; }).join("");
 });
 

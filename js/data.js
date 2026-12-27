@@ -27,7 +27,7 @@ const QUESTIONS = [
   { q: "What do I need to apply?", a: "Your passport or National Identity Card, and your A/L results sheet." }
 ];
 
-/* The floating icons, in order. Pages with `inside` belong to the Study Abroad icon.
+/* The floating icons, in order. Pages with `inside` belong to the Study Abroad icon. A page with `quiet` has no icon, only its name in the footer.
    The message bubble beside an icon shows a picture of its page from assets/pages. Make them again with: node .claude/previews.cjs */
 const PAGES = [
   { name: "Home", page: "index.html" },
@@ -40,6 +40,7 @@ const PAGES = [
   { name: "USA", page: "study-in-usa.html", inside: true },
   { name: "Canada", page: "study-in-canada.html", inside: true },
   { name: "Malaysia", page: "study-in-malaysia.html", inside: true },
+  { name: "IELTS Training", page: "ielts.html", quiet: true },
   { name: "About", page: "about.html" },
   { name: "Staff", page: "staff.html" },
   { name: "Contact", page: "contact.html" },
@@ -93,9 +94,19 @@ const LANDS = [
 
 /* The numbers that roll into place on the home page and the Study Abroad page. They count what exists worldwide */
 const TOTALS = [
+  { number: "150+", what: "countries" },
   { number: "30,000+", what: "universities" },
   { number: "1,24,000+", what: "bachelor's degrees" },
   { number: "1,30,000+", what: "programs in total", note: "Bachelor's, master's, PhD and diplomas" }
+];
+
+/* IELTS Training: the points on its page, which also drift behind its panel on the home page. The programs and prices are in ielts.html */
+const IELTS = ["In-house IELTS training programs", "Dedicated expert counsellor guidance", "Mock tests and study materials", "Integrated IELTS preparation with admission counselling", "Helps students meet international admission requirements"];
+
+/* Global Medical Education on the home page */
+const MEDICINE = [
+  { title: "Medicine Programs", lands: ["Russia", "China", "Philippines", "Georgia", "Ukraine", "Latvia", "Lithuania", "Poland", "Bangladesh"] },
+  { title: "Lesser-known destinations", lands: ["Portugal", "Slovenia", "Slovakia", "Estonia", "Bosnia & Herzegovina", "Japan", "Hong Kong", "Malaysia", "Belgium", "Austria"], more: true }
 ];
 
 /* The moving rows of university logos on the home page. To take one out, delete its line. A press on a logo opens the university's own website, the third part of the line. A new logo goes in assets/unis: one colour on a transparent background */
