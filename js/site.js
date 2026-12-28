@@ -40,7 +40,7 @@ const line = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><p
 /* flat icons in two colours: class a is the main colour, b the second one, l a thin line in the colour of the tile */
 const ICONS = {
   Home: '<path class="b" d="M21.500 5h4v6.500l-4-3.400Z"/><path class="a" d="M14.700 4.300a2 2 0 0 1 2.600 0l11.200 9.600c.9.800.4 2.100-.8 2.100H26v10.500a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16H4.300c-1.200 0-1.700-1.300-.8-2.100Z"/><path class="b" d="M13 28.500V21a3 3 0 0 1 6 0v7.500Z"/>',
-  "TPK Physical Academy": '<path class="a" d="M14.900 3.600a2.300 2.300 0 0 1 2.200 0l11 5.900c.6.300.9.800.9 1.400V13H3v-2.100c0-.6.3-1.100.9-1.400Z"/><path class="b" d="M6 15h4v8.500H6ZM14 15h4v8.500h-4ZM22 15h4v8.500h-4Z"/><path class="a" d="M4.500 25.500h23A1.500 1.500 0 0 1 29 27v1.500H3V27a1.500 1.500 0 0 1 1.500-1.500Z"/>',
+  "TPK Academy": '<path class="a" d="M14.900 3.600a2.300 2.300 0 0 1 2.200 0l11 5.900c.6.300.9.800.9 1.400V13H3v-2.100c0-.6.3-1.100.9-1.400Z"/><path class="b" d="M6 15h4v8.500H6ZM14 15h4v8.500h-4ZM22 15h4v8.500h-4Z"/><path class="a" d="M4.500 25.500h23A1.500 1.500 0 0 1 29 27v1.500H3V27a1.500 1.500 0 0 1 1.500-1.500Z"/>',
   Courses: '<path class="a" d="M15.200 8.200C12.300 6 8.700 5.100 4.500 5A1.500 1.500 0 0 0 3 6.500v16A1.500 1.500 0 0 0 4.500 24c4 .1 7.600.9 10.700 3Z"/><path class="b" d="M16.800 8.200C19.700 6 23.300 5.100 27.500 5A1.500 1.500 0 0 1 29 6.500v16a1.500 1.500 0 0 1-1.500 1.500c-4 .1-7.600.9-10.700 3Z"/><path class="l" d="M6.500 11.200c2 .2 3.800.6 5.500 1.300M6.500 15.700c2 .2 3.800.6 5.500 1.300"/>',
   "Study Abroad": '<circle class="a" cx="14.500" cy="17.500" r="11.500"/><path class="l" d="M3 17.500h23M14.500 6c-6.500 7-6.500 16 0 23M14.500 6c6.500 7 6.500 16 0 23"/><path class="t" d="M23.500 1.500a6.500 6.500 0 0 1 6.500 6.500c0 4.500-6.500 10-6.500 10S17 12.500 17 8a6.500 6.500 0 0 1 6.500-6.500Z"/><path class="b" d="M23.500 3a5 5 0 0 1 5 5c0 3.500-5 8-5 8s-5-4.500-5-8a5 5 0 0 1 5-5Z"/><circle class="w" cx="23.500" cy="8" r="1.900"/>',
   About: '<path class="b" d="M9.500 18 7.300 29.300 16 25.500l8.700 3.800L22.500 18Z"/><circle class="a" cx="16" cy="12.500" r="9.500"/><path class="w" d="m16 6.700 1.800 3.700 4 .5-3 2.800.8 4-3.600-2-3.600 2 .8-4-3-2.800 4-.5Z"/>',
@@ -334,7 +334,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     if (says("scholarships?", "financial", "discounts?")) return { say: QUESTIONS[2].a, links: [link("Ask about a scholarship", "contact.html?course=Scholarship")], tips: ["How to apply", "Opening hours"] };
     const kind = PROGRAMS.groups.find(g => g.id === (says("mini", "mini masters?") ? "mini-masters" : says("professional diplomas?") ? "diplomas" : says("certificate courses?", "short courses?") ? "certificates" : ""));
     if (kind || says("aies", "american institute", "extended studies")) return { say: kind ? `We have ${kind.list.length} ${kind.name} at TPK Academy, authorized by the ${PROGRAMS.by}. ${kind.more}` : `TPK Academy has ${PROGRAMS.by} authorized courses in three groups.`, links: kind ? [link(`See ${kind.name}`, `tpk-academy.html#${kind.id}`)] : PROGRAMS.groups.map(g => link(g.name, `tpk-academy.html#${g.id}`)) };
-    if (says("hybrid", "your academy", "physical academy", "tpk")) return { say: SITE.ownCourses, links: [link("TPK Physical Academy", "tpk-academy.html")] };
+    if (says("hybrid", "your academy", "physical academy", "tpk")) return { say: SITE.ownCourses, links: [link("TPK Academy", "tpk-academy.html")] };
     if (says("bridge", "bridging", "no a l", "without a l", "dont have a l", "failed a l", "after o l", "o l only", "only o l", "o l")) return { say: "No A/L? You can do a bridge course first and then start your degree.", links: [link("Ask a counsellor", "contact.html?course=Bridge%20course")], tips: ["Study abroad", "Scholarships"] };
     if (says("a l", "al", "advanced level", "entry", "qualifications?", "requirements?", "eligible", "eligibility", "passes")) return { say: QUESTIONS[0].a, links: [link("Ask a counsellor", "contact.html")], tips: ["Bridge course", "Study abroad"] };
     if (says("visas?")) return { say: `Yes, we help you with the visa process, and with admission and scholarships too. Our service is 100% free. ${human}`, tips: ["How to apply", "Scholarships"] };
@@ -364,7 +364,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     if (hits.length) {
       const named = c => at.every(x => x.test(c.name.toLowerCase())), list = [...hits].sort((a, b) => named(b) - named(a)), few = [];
       list.forEach(c => { if (few.length < 4 && !few.some(x => x.name === c.name)) few.push(c); });
-      const from = c => c.university || (c.place === "TPK" ? "TPK Physical Academy" : c.place);
+      const from = c => c.university || (c.place === "TPK" ? "TPK Academy" : c.place);
       const more = land ? link(`Study in ${land.name}`, land.page) : link("Search all courses", "courses.html");
       return { say: `I found ${hits.length} ${hits.length === 1 ? "course" : "courses"}${uni ? ` at ${uni.name}` : land ? ` in ${land.name}` : ""}.${hits.length > few.length ? " Here are some of them." : ""}`, links: [...few.map(c => ({ ...link(c.name, `courses.html?find=${encodeURIComponent(c.name)}`), small: from(c) })), ...(hits.length > few.length ? [more] : [])] };
     }
@@ -380,7 +380,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
         : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
     }
     if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#countries")] };
-    if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. ${SITE.ownCourses}`, links: [link("See the countries", "study-abroad.html"), link("TPK Physical Academy", "tpk-academy.html")] };
+    if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. ${SITE.ownCourses}`, links: [link("See the countries", "study-abroad.html"), link("TPK Academy", "tpk-academy.html")] };
     if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `We have 155+ degree programs: MBBS, B.Eng, B.Sc, MBA, M.Sc and PhD. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
     return { say: say("none", [`Sorry, I don't know that one yet. ${human}`, `I'm not sure about that. ${human}`]), tips: START };
   };
@@ -728,7 +728,7 @@ if ($("#clock")) {
   tick(); setInterval(tick, 1000);
 }
 $$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
-/* The TPK Physical Academy page: one big button opens three categories, a category opens its courses */
+/* The TPK Academy page: one big button opens three categories, a category opens its courses */
 if ($("#programs")) {
   const box = $("#programs"), logo = '<img class="tpk-chip" src="assets/img/logo-360.webp" alt="The Pacific Kalvin Academy" width="360" height="159">';
   box.innerHTML = `<button class="gate" aria-expanded="false" aria-controls="kinds"><span class="names" aria-hidden="true" data-from="programs" data-rows="5"></span><span class="gate-logo" aria-hidden="true"><span class="three grand">${solidLogo(false)}</span></span><b>${PROGRAMS.by} authorized Courses</b><i aria-hidden="true"></i></button>
@@ -946,7 +946,7 @@ $$(".shelf").forEach(box => {
   box.innerHTML = books.map((b, i) => {
     const list = inside(b), times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
     return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${list.length}</span></button>
-      ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "TPK" ? " courses at TPK Physical Academy" : ""}.`)}">Ask about this</a></div>
+      ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "TPK" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
       <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
   }).join("");
   const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; const paper = $(".reader:empty", x); if (on && paper) brochure(paper, books[k]); });
@@ -967,7 +967,7 @@ const levelOf = c => {
   if (/\(Hons\)/.test(n)) return LEVELS[3];
   return /^(M\.|MSc|MBA|MD$|MS$|MA\b|Master|General MBA)/.test(n) ? LEVELS[4] : LEVELS[3];
 };
-const whereOf = c => c.place === "TPK" ? "TPK Physical Academy" : c.place;
+const whereOf = c => c.place === "TPK" ? "TPK Academy" : c.place;
 /* what is chosen in the finder: { subject: number in AREAS, country, level }, each may be empty */
 const fits = (c, f) => (f.subject === "" || AREAS[f.subject].match.test(c.name)) && (!f.country || c.place === f.country) && (!f.level || levelOf(c) === f.level);
 const blank = () => ({ subject: "", country: "", level: "" });
@@ -976,7 +976,7 @@ const seeker = (box, f, changed) => {
   const opt = (v, t, now) => `<option value="${v}"${String(now) === String(v) ? " selected" : ""}>${t}</option>`;
   const draw = () => {
     const n = g => COURSES.filter(c => fits(c, { ...f, ...g })).length, tail = k => k ? ` (${k})` : " (ask us)";
-    const lands = [["TPK", "TPK Physical Academy"], ...LANDS.map(l => [spot(l), l.name])].map(([v, t]) => [v, t, n({ country: v })]);
+    const lands = [["TPK", "TPK Academy"], ...LANDS.map(l => [spot(l), l.name])].map(([v, t]) => [v, t, n({ country: v })]);
     lands.sort((a, b) => !a[2] - !b[2]);
     box.innerHTML = `<label>Subject<select data-k="subject">${opt("", "Any subject", f.subject)}${AREAS.map((a, i) => opt(i, a.name + tail(n({ subject: i })), f.subject)).join("")}</select></label>
       <label>Where<select data-k="country">${opt("", "Any country", f.country)}${lands.map(([v, t, k]) => opt(v, t + tail(k), f.country)).join("")}</select></label>
@@ -1015,7 +1015,7 @@ const compare = {
     w.setAttribute("aria-label", list.length > 1 ? "Compare courses" : list[0].name);
     $(".vs", w).style.setProperty("--n", list.length);
     $(".vs", w).innerHTML = list.map((c, i) => `<section style="--i:${i}"><h3>${c.name}</h3>
-      <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "TPK" ? "TPK Physical Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
+      <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "TPK" ? "TPK Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
       <div><a class="btn" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`).join("");
     w.showModal();
   }

@@ -31,7 +31,7 @@ const QUESTIONS = [
    The message bubble beside an icon shows a picture of its page from assets/pages. Make them again with: node .claude/previews.cjs */
 const PAGES = [
   { name: "Home", page: "index.html" },
-  { name: "TPK Physical Academy", page: "tpk-academy.html" },
+  { name: "TPK Academy", page: "tpk-academy.html" },
   { name: "Courses", page: "courses.html" },
   { name: "Study Abroad", page: "study-abroad.html" },
   { name: "Country", page: "country.html", inside: true },
@@ -189,7 +189,7 @@ const BOOKS = [
      place             "TPK", or a country name from COUNTRIES
      university, level optional
      about             optional text shown when the course is opened
-   The buttons above the list (TPK Physical Academy, India, Dubai) and the university menu come from these lines by themselves. */
+   The buttons above the list (TPK Academy, India, Dubai) and the university menu come from these lines by themselves. */
 const COURSES = [
   { name: "NVQ Level 2 Certificate in Nursing", place: "TPK", about: "Entry-level training for healthcare assistants and support workers." },
   { name: "NVQ Level 3 / 4 Diploma in Nursing", place: "TPK", about: "Practical care skills and clinical support for senior care workers, auxiliary nurses and assistant practitioners." },
@@ -330,7 +330,7 @@ const COURSES = [
   { name: "UK Diploma in Psychology", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
 ];
 
-/* The TPK Physical Academy page: the big button opens the three categories in PROGRAMS, a category opens its courses, a course opens its details.
+/* The TPK Academy page: the big button opens the three categories in PROGRAMS, a category opens its courses, a course opens its details.
    The photos are in assets/courses and have the name of the course, in small letters with - between the words.
    Certificate courses: `learn` lists the topics. */
 const SHORT = [
