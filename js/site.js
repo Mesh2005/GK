@@ -493,8 +493,8 @@ else if ($("#route")) {
   const mins = zone => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) / 6e4; };
   const gap = (mins(c.zone) - mins("Asia/Colombo")) / 60, hours = Math.abs(gap), h = `${Math.floor(hours) || ""}${hours % 1 ? "½" : ""} ${hours === 1 ? "hour" : "hours"}`;
   $("#route").dataset.to = c.name;
-  $("#facts").innerHTML = [[`Time in ${c.city || (c.place === "Dubai" ? "Dubai" : c.name)}`, clock], ["Compared with Sri Lanka", gap ? `${h} ${gap > 0 ? "ahead" : "behind"}` : "Same time"], ["From Colombo", `About ${(Math.round(km / 100) * 100).toLocaleString("en-US")} km`], ["Language", c.speak], ["Money", c.money]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join("");
-  $("#others").innerHTML = LANDS.filter(l => l !== c).map(l => `<a href="${landUrl(l)}">${flag(l.name)}<span>${l.name}</span></a>`).join("");
+  $("#facts").innerHTML = [[`Time in ${c.city || (c.place === "Dubai" ? "Dubai" : c.name)}`, clock], ["Compared with Sri Lanka", gap ? `${h} ${gap > 0 ? "ahead" : "behind"}` : "Same time"], [c.name === "India" ? "Colombo to Bengaluru" : "From Colombo", `About ${(Math.round(km / 100) * 100).toLocaleString("en-US")} km`], ["Language", c.speak], ["Money", c.money]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join("");
+  if ($("#others")) $("#others").innerHTML = LANDS.filter(l => l !== c).map(l => `<a href="${landUrl(l)}">${flag(l.name)}<span>${l.name}</span></a>`).join("");
   if (page === "country.html") {
     const the = c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : "", title = $("#to-name");
     document.title = `Study in ${the}${c.name} from Sri Lanka | TPK Academy`;

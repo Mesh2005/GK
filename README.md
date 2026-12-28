@@ -26,3 +26,5 @@ A static website. There is nothing to install or build: open `index.html` in a b
 - The application form (`apply.html`) is a preview and sends nothing. Set `applyUrl` in `js/data.js` once hosting and secure document storage are ready.
 - Set `alwaysAnimate` to `false` in `js/data.js`, so visitors who turned animations off get a still site.
 - Add the website address for the sitemap and share pictures.
+
+The map on the Study in India page is drawn by `js/india.js` (names, cities, universities) from the outlines in `js/india-map.js`.
