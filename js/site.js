@@ -1327,6 +1327,10 @@ if (document.documentElement.classList.contains("look")) {
 {
   const doze = new IntersectionObserver(all => all.forEach(e => e.target.classList.toggle("asleep", !e.isIntersecting)), { rootMargin: "12% 0px" });
   $$("#main > *:not(.pile), .pile > *, .panel, #footer").forEach(x => doze.observe(x));
+  /* the big cards slide over each other: a card with the next one on top of it rests too */
+  const deck = $(".deck"), cards = deck ? $$(":scope > .panel", deck) : []; let due = 0;
+  const look = () => { due = 0; const tops = cards.map(x => x.getBoundingClientRect()); cards.forEach((x, i) => x.classList.toggle("under", !!tops[i + 1] && tops[i + 1].top - tops[i].top < tops[i].height * .3)); };
+  if (cards.length > 1) addEventListener("scroll", () => { if (!due && !deck.closest(".asleep")) due = requestAnimationFrame(look); }, { passive: true });
 }
 
 /* The mouse. The black cap with its swinging tassel is drawn here and the browser's own pointer is hidden while it shows. A round light

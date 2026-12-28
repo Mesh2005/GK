@@ -692,4 +692,4 @@ html:not(.calm) .grand .sway { animation: sway-soft 8s ease-in-out infinite; } @
 @media (max-width: 760px) { .helps .gift { grid-template-columns: minmax(0, 1fr); } }
 
 /* out of sight: at rest */
-.asleep, .asleep::before, .asleep::after, .asleep *, .asleep *::before, .asleep *::after { animation-play-state: paused !important; }
+:is(.asleep, .under), :is(.asleep, .under)::before, :is(.asleep, .under)::after, :is(.asleep, .under) *, :is(.asleep, .under) *::before, :is(.asleep, .under) *::after { animation-play-state: paused !important; }
