@@ -486,7 +486,7 @@ if ($("#support")) $("#support").innerHTML = IELTS.map(x => `<li>${x}</li>`).joi
 /* The logo of Ganesh Ullam Charity in 3D: the hands and the name are stacks of the same picture, the butterfly flies in front and beats its wings.
    It turns by itself and towards the mouse. The pictures are assets/img/charity-*.webp; without JavaScript the flat logo stays */
 $$(".gift figure").forEach(box => {
-  const pic = (n, z, c = "") => `<img src="assets/img/charity-${n}.webp" alt="" class="${c}" style="--z:${z}" width="1520" height="1108" decoding="async">`, pile = (n, from, to) => Array.from({ length: to - from }, (_, i) => pic(`${n}-side`, from + i)).join("") + pic(n, to);
+  const pic = (n, z, c = "") => `<img src="assets/img/charity-${n}.webp" alt="" class="${c}" style="--z:${z}" width="800" height="583" decoding="async">`, pile = (n, from, to) => Array.from({ length: to - from }, (_, i) => pic(`${n}-side`, from + i)).join("") + pic(n, to);
   box.classList.add("solid"); box.setAttribute("role", "img"); box.setAttribute("aria-label", "Ganesh Ullam Charity");
   box.innerHTML = `<div class="lean"><div class="spin">${Array.from({ length: 9 }, (_, i) => `<i style="--z:${i - 9}"></i>`).join("")}<div class="face"></div>${pic("shadow", 1, "shade")}${pile("name", 2, 6)}${pile("hands", 2, 15)}<div class="fly">${pic("wings", 0, "flap")}${pic("body", 0)}${pic("body", 1)}</div></div></div>`;
   const lean = $(".lean", box), card = box.closest(".gift");
@@ -579,7 +579,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
         const z0 = d[0] * sl + d[2] * cl, z = d[1] * st + z0 * ct;
         if (z < lo || z >= hi) continue;
         const x = cx + (d[0] * cl - d[2] * sl) * r, y = cy - (d[1] * ct - z0 * st) * r, k = w * (.45 + .55 * z);
-        p.moveTo(x + k / 2, y); p.arc(x, y, k / 2, 0, 6.3);
+        if (k * dpr < 3.4) p.rect(x - k * .44, y - k * .44, k * .88, k * .88); else { p.moveTo(x + k / 2, y); p.arc(x, y, k / 2, 0, 6.3); }
       }
       p.fill();
     }
@@ -642,7 +642,8 @@ if ($("#globe") && typeof LAND !== "undefined") {
 
 /* The wave of light at the top of every page: a bundle of fine bright lines in a blue glow, crossed by a softer dark green one.
    Drawn by the graphics chip, only while it can be seen. Where that is not possible, the page keeps a still glow from the style sheet */
-if ($("#ribbon")) {
+/* it starts right after the page has been shown, so that it does not hold the page up */
+if ($("#ribbon")) requestAnimationFrame(() => setTimeout(() => {
   const cv = $("#ribbon"), gl = cv.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
   const page = cv.parentNode.classList.contains("top");
   const FRAG = `precision highp float; uniform vec2 size; uniform float t, dark, tall; uniform vec4 hand;
@@ -694,7 +695,7 @@ if ($("#ribbon")) {
   if (!prog) cv.classList.add("still");
   else {
     const u = Object.fromEntries(["size", "t", "dark", "tall", "hand"].map(n => [n, gl.getUniformLocation(prog, n)]));
-    let seen = false, raf = 0, last = 0, t = 3, slow = 0, frames = 0, k = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 1.25);
+    let seen = false, raf = 0, last = 0, t = 3, slow = 0, frames = 0, k = Math.min(devicePixelRatio || 1, innerWidth < 900 ? 1.5 : 1);
     const size = () => { cv.width = Math.max(2, Math.round(cv.clientWidth * k)); cv.height = Math.max(2, Math.round(cv.clientHeight * k)); gl.viewport(0, 0, cv.width, cv.height); go(); };
     /* the hand of the visitor on the wave: it eases in, trails a little and lets go gently */
     const at = { x: .7, y: .5, tx: .7, ty: .5, s: 0, ts: 0, v: 0, off: 0 };
@@ -718,7 +719,7 @@ if ($("#ribbon")) {
     new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) go(); }).observe(cv);
     cv.addEventListener("webglcontextlost", e => e.preventDefault()); cv.addEventListener("webglcontextrestored", () => { build(); if (prog) { for (const n in u) u[n] = gl.getUniformLocation(prog, n); size(); } });
   }
-}
+}));
 /* the time in Sri Lanka */
 if ($("#clock")) {
   const c = $("#clock"), f = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit", second: "2-digit" }), tick = () => { c.textContent = f.format(new Date()); };
@@ -787,14 +788,14 @@ if ($("#reel")) {
 /* The story from applying to graduating: a line that draws itself through the stops while the page is scrolled */
 if ($("#way")) {
   const box = $("#way"), svg = $("svg", box), [bed, ink] = $$("path", svg), ball = $("circle", svg), stops = $$("li", box);
-  let len = 0, table = [], at = 0, goal = 0, raf = 0;
+  let len = 0, table = [], spots = [], at = 0, goal = 0, raf = 0;
   const lay = () => {
     const r = box.getBoundingClientRect(), k = stops.map(x => { const b = $("i", x).getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
     const d = k.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = k[i - 1], m = (y - b) * .5; return `C${a} ${b + m} ${x} ${y - m} ${x} ${y}`; }).join("");
     svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
     bed.setAttribute("d", d); ink.setAttribute("d", d);
     len = ink.getTotalLength(); ink.style.strokeDasharray = `${len} ${len}`;
-    table = Array.from({ length: 161 }, (_, i) => ink.getPointAtLength(len * i / 160).y);
+    spots = Array.from({ length: 641 }, (_, i) => { const p = ink.getPointAtLength(len * i / 640); return [p.x, p.y]; }); table = Array.from({ length: 161 }, (_, i) => spots[i * 4][1]);
     stops.forEach((x, i) => { x.y = k[i][1]; });
     aim(); at = goal; put();
   };
@@ -802,13 +803,13 @@ if ($("#way")) {
     const y = innerHeight * .62 - box.getBoundingClientRect().top;
     let i = table.findIndex(v => v >= y); if (i < 0) i = 160;
     goal = calm ? len : len * i / 160;
-    if (!raf) raf = requestAnimationFrame(put);
+    if (!raf && at !== goal) raf = requestAnimationFrame(put);
   };
   const put = () => {
     raf = 0; at += (goal - at) * .16; if (Math.abs(goal - at) < .6) at = goal;
-    const p = ink.getPointAtLength(at);
-    ink.style.strokeDashoffset = len - at; ball.setAttribute("cx", p.x); ball.setAttribute("cy", p.y);
-    stops.forEach(x => x.classList.toggle("lit", p.y >= x.y - 6));
+    const q = Math.min(639.999, at / (len || 1) * 640), k = Math.floor(q), [ax, ay] = spots[k], [bx, by] = spots[k + 1], y = ay + (by - ay) * (q - k);
+    ink.style.strokeDashoffset = len - at; ball.setAttribute("cx", ax + (bx - ax) * (q - k)); ball.setAttribute("cy", y);
+    stops.forEach(x => x.classList.toggle("lit", y >= x.y - 6));
     if (at !== goal) raf = requestAnimationFrame(put);
   };
   new ResizeObserver(lay).observe(box);
@@ -1320,6 +1321,12 @@ if (document.documentElement.classList.contains("look")) {
     if (e.data.tpk === "dark") document.documentElement.classList.toggle("dark", !!e.data.on);
   });
   addEventListener("load", () => Promise.race([document.fonts.ready, new Promise(ok => setTimeout(ok, 600))]).then(() => say({ tpk: "ready" })));
+}
+
+/* Moving things rest while their part of the page is out of sight, so that the computer has its hands free for what is on the screen */
+{
+  const doze = new IntersectionObserver(all => all.forEach(e => e.target.classList.toggle("asleep", !e.isIntersecting)), { rootMargin: "12% 0px" });
+  $$("#main > *:not(.pile), .pile > *, .panel, #footer").forEach(x => doze.observe(x));
 }
 
 /* The mouse. The black cap with its swinging tassel is drawn here and the browser's own pointer is hidden while it shows. A round light

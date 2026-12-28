@@ -13,24 +13,28 @@
     const g = cv.getContext("2d"); if (!g) return null;
     const sheets = {}, size = big ? "l" : "s", k = D.scale[size];
     const load = n => sheets[n] ??= new Promise((ok, no) => { const im = new Image(); im.decoding = "async"; im.onload = () => { sheets[n].im = im; ok(im); }; im.onerror = no; im.src = `assets/girl/${n}-${size}.webp?v=${D.v}`; });
+    let shown = "";
+    /* at rest she breathes slowly: the same picture is not drawn twice */
     const draw = list => {
+      const now = list.map(([n, w]) => sheets[D.frames[n]?.[0]]?.im ? n + Math.round(w * 20) : "").join(); if (now === shown) return; shown = now;
       const s = cv.width / 600; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = "lighter"; g.imageSmoothingQuality = "high";
       const all = list.reduce((t, x) => t + (sheets[D.frames[x[0]]?.[0]]?.im ? x[1] : 0), 0) || 1;
       for (const [name, w] of list) { const f = D.frames[name], im = f && sheets[f[0]]?.im; if (w < .004 || !im) continue; g.globalAlpha = w / all; const [, x, y, W, H, ox, oy] = f; g.drawImage(im, x * k, y * k, W * k, H * k, ox * s, oy * s, W * s, H * s); }
     };
-    return { load, draw, has: n => !!sheets[n]?.im };
+    return { load, draw, again: () => { shown = ""; }, has: n => !!sheets[n]?.im };
   };
 
   const VIEW = [1.5, 1.95];
   const start = D => {
-    const phone = innerWidth <= 760, big = !phone;
+    /* the large pictures only for screens that can show them: they need five times the memory */
+    const phone = innerWidth <= 760, big = !phone && clamp(innerHeight * .127, 86, 124) * VIEW[0] * Math.min(devicePixelRatio || 1, 2) > 600 * D.scale.s * 1.08;
     document.body.insertAdjacentHTML("beforeend", `<div class="girl" hidden><canvas aria-hidden="true"></canvas><i class="shade"></i><button class="girl-hit" aria-label="Student counsellor: press and she follows you" aria-pressed="false"></button><div class="girl-says"><span aria-live="polite"></span><button type="button" class="girl-chat">Chat</button></div><button type="button" class="girl-sound" aria-label="Voice on" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="waves" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.500a8 8 0 0 1 0 11"/><path class="cut" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button class="girl-off" aria-label="Hide the student counsellor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><button class="girl-back" aria-label="Bring back the counsellor" title="Bring back the counsellor" hidden><img src="assets/girl/face.webp" alt="" width="96" height="96"></button>`);
     const box = document.querySelector(".girl"), cv = box.querySelector("canvas"), hit = box.querySelector(".girl-hit"), says = box.querySelector(".girl-says"), words = says.querySelector("span"), ask = says.querySelector("button"), E = player(cv, D, big);
     if (!E) return box.remove();
     let atHome = true, rest = 0, H, x, y, tx, ty, hiUntil = 0, last = 0, on = true, raf = 0, after = null, blink = 2, gaze = -.5, seen = -.5, half = false, talkTo = 0, speed = 0, ran = 0, restUntil = 0, lastRest = 0, px = -1, py = -1, ax = -1e4, ay = -1e4, movedAt = 0, along = false, holdUntil = 0, mood = null, kind = "", tips = 0, lastLook = 0, calmFor = 0, show = "", from0 = 0, leaveAt = 0, said = false;
     const can = n => !!D.frames[n], canWalk = can("walk_l_00") && can("walk_r_00"), ready = () => canWalk && E.has("walk_l") && E.has("walk_r"), waves = can("wave_00");
     let state = "idle", dir = "l", pos = 0, gone = 0, prev = null, fade = 0, now2 = [];
-    const size = () => { H = innerWidth <= 760 ? 64 : clamp(innerHeight * .127, 86, 124); const w = H * VIEW[0], d = Math.min(devicePixelRatio || 1, 2); box.style.width = `${w}px`; box.style.height = `${H * VIEW[1] / 1}px`; cv.width = w * d; cv.height = H * VIEW[1] * d; };
+    const size = () => { H = innerWidth <= 760 ? 64 : clamp(innerHeight * .127, 86, 124); const w = H * VIEW[0], d = Math.min(devicePixelRatio || 1, 2); box.style.width = `${w}px`; box.style.height = `${H * VIEW[1] / 1}px`; cv.width = w * d; cv.height = H * VIEW[1] * d; E.again(); };
     /* H is one metre of her world on the screen: she is 1.65 of them tall. At rest she stands on the line of the first screen, or on the edge of the window */
     const sill = document.querySelector(".sill"), low = () => { const e = innerHeight - (innerWidth <= 760 ? 10 : 14), s = sill ? sill.getBoundingClientRect() : null; return s && s.top < e && s.bottom > innerHeight * .6 ? s.top + 5 : e; }, side = () => H * .42, home = () => innerWidth - side() - (innerWidth <= 760 ? 4 : 24);
     const set = size;
