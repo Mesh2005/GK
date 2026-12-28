@@ -731,14 +731,8 @@ $$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
 /* The TPK Physical Academy page: one big button opens three categories, a category opens its courses */
 if ($("#programs")) {
   const box = $("#programs"), logo = '<img class="tpk-chip" src="assets/img/logo-360.webp" alt="The Pacific Kalvin Academy" width="360" height="159">';
-  const ART = {
-    certificate: '<rect x="8" y="10" width="48" height="34" rx="4"/><path d="M17 20h22"/><path d="M17 27h15"/><circle cx="44" cy="38" r="7"/><path d="M40 44v13l4-3 4 3V44"/>',
-    levels: '<path d="M6 56h13V44h13V32h13V20h13"/><path d="M6 56h52V20"/><path d="M19 56V44"/><path d="M32 56V32"/><path d="M45 56V20"/>',
-    cap: '<path d="M32 13 4 26l28 13 28-13z"/><path d="M16 32v13c4 5 10 7 16 7s12-2 16-7V32"/><path d="M60 26v16"/><circle cx="60" cy="45" r="3"/>'
-  };
-  const art = (n, i) => `<svg class="drawn" viewBox="0 0 64 64" style="--k:${i}" aria-hidden="true">${ART[n].replace(/<(path|circle|rect) /g, '<$1 pathLength="1" ')}</svg>`;
   box.innerHTML = `<button class="gate" aria-expanded="false" aria-controls="kinds"><span class="names" aria-hidden="true" data-from="programs" data-rows="5"></span><span class="gate-logo" aria-hidden="true"><span class="three grand">${solidLogo(false)}</span></span><b>${PROGRAMS.by} authorized Courses</b><i aria-hidden="true"></i></button>
-    <div class="unroll" id="kinds" inert><div><h2>Choose a program</h2><div class="trio">${PROGRAMS.groups.map((g, i) => `<button class="kind" style="--i:${i}" aria-expanded="false" aria-controls="courses-in" data-id="${g.id}"><span class="cover">${logo}${art(g.icon, i)}</span><span class="about"><b>${g.name}</b><span>${g.about}</span><em class="btn">${g.open}</em></span></button>`).join("")}</div>
+    <div class="unroll" id="kinds" inert><div><h2>Choose a program</h2><div class="trio">${PROGRAMS.groups.map((g, i) => `<button class="kind" style="--i:${i}" aria-expanded="false" aria-controls="courses-in" data-id="${g.id}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${logo}</span><span class="about"><b>${g.name}</b><span>${g.about}</span><em class="btn">${g.open}</em></span></button>`).join("")}</div>
     <div class="unroll" id="courses-in" inert><div aria-live="polite"></div></div></div></div>`;
   const gate = $(".gate", box), fold = $("#kinds"), inner = $("#courses-in"), kinds = $$(".kind", box);
   const still = document.documentElement.classList.contains("calm");
@@ -746,23 +740,41 @@ if ($("#programs")) {
   const keep = id => { try { history.replaceState(history.state, "", id ? `#${id}` : location.pathname + location.search); } catch {} };
   const go = x => setTimeout(() => scrollTo({ top: x.getBoundingClientRect().top + scrollY - 90, behavior: still ? "instant" : "smooth" }), still ? 0 : 260);
   const door = on => { gate.setAttribute("aria-expanded", on); box.classList.toggle("opened", on); show(fold, on); };
+  const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), shot = c => `assets/courses/${slug(c)}.webp`;
+  /* one course: a sheet comes up with its photo and what is inside */
+  const sheet = document.createElement("div"); sheet.className = "riser"; sheet.hidden = true; document.body.append(sheet);
+  let from = null, gone = 0;
+  const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
+  const shut = () => { if (sheet.hidden || !sheet.classList.contains("lifted")) return; sheet.classList.remove("lifted"); document.documentElement.classList.remove("held"); ["#header", "#main", "#footer"].forEach(x => { $(x).inert = false; }); gone = setTimeout(() => { sheet.hidden = true; }, still ? 0 : 600); keep(sheet.dataset.group); from?.focus({ preventScroll: true }); };
+  const read = (g, c, by) => {
+    const full = g.id === "certificates" ? c.name : g.pre + c.name;
+    const inside = g.id === "certificates" ? `<h3>What you will learn</h3>${rows(c.learn).replace("<ul", '<ul class="topics"')}` : g.id === "diplomas" ? `<h3>Four levels, 20 courses</h3><ol class="climbs">${[["Foundation", FOUNDATION], ["Diploma", c.levels[0]], ["Advanced Diploma", c.levels[1]], ["Professional Diploma", c.levels[2]]].map(([n, t], i) => `<li style="--i:${i}"><h4>${n}</h4>${rows(t)}</li>`).join("")}</ol>` : c.mini ? `<h3>Five advanced courses</h3>${rows(c.mini).replace("<ul", '<ul class="topics"')}` : "";
+    sheet.innerHTML = `<button class="behind" tabindex="-1" aria-hidden="true"></button><div class="page-up" role="dialog" aria-modal="true" aria-labelledby="sheet-name" tabindex="-1"><button class="shut-up" aria-label="Close"></button>
+      <div class="intro"><figure><img src="${shot(c)}" alt="" width="1000" height="667">${logo}</figure><div><h2 id="sheet-name">${full}</h2><p class="lead">${c.about}</p><p>${g.more}</p><p class="byline">At TPK Academy, authorized by the ${PROGRAMS.by}.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
+      <div class="within">${inside}</div></div>`;
+    clearTimeout(gone); from = by || from; sheet.dataset.group = g.id; sheet.hidden = false; sheet.offsetWidth; sheet.classList.add("lifted"); document.documentElement.classList.add("held");
+    ["#header", "#main", "#footer"].forEach(x => { $(x).inert = true; });
+    $(".behind", sheet).onclick = $(".shut-up", sheet).onclick = shut; $(".page-up", sheet).focus({ preventScroll: true }); keep(`${g.id}/${slug(c)}`);
+  };
+  addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
   const pick = id => {
     const g = PROGRAMS.groups.find(x => x.id === id);
     kinds.forEach(k => { const on = k.dataset.id === id; k.classList.toggle("on", on); k.setAttribute("aria-expanded", on); });
     show(inner, !!g); if (!g) return;
     $("div", inner).innerHTML = `<div class="list-head">${logo}<div><h2>${g.name} at TPK Academy</h2><p>${g.more} Authorized by the ${PROGRAMS.by}.</p></div><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
-      <ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="apply.html?course=${encodeURIComponent(g.pre + c)}"><b>${c}</b><span>Apply</span></a></li>`).join("")}</ul>`;
+      <ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><button data-c="${i}" aria-haspopup="dialog"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span>${c.about}</span></button></li>`).join("")}</ul>`;
+    $$(".titles button", inner).forEach(x => { x.onclick = () => read(g, g.list[x.dataset.c], x); });
   };
   gate.onclick = () => { const on = !box.classList.contains("opened"); door(on); if (!on) pick(); keep(on ? "programs" : ""); if (on) go(gate); };
   kinds.forEach(k => { k.onclick = () => { const id = k.classList.contains("on") ? "" : k.dataset.id; pick(id); keep(id || "programs"); if (id) go(inner); }; });
   /* a link with the name of a category opens it, and so does coming back from the form */
-  const start = () => { const id = location.hash.slice(1); if (id === "programs" || PROGRAMS.groups.some(g => g.id === id)) { door(true); pick(id); if (id !== "programs") go(inner); } };
+  const start = () => { const [id, name] = location.hash.slice(1).split("/"), g = PROGRAMS.groups.find(x => x.id === id), c = g && name && g.list.find(x => slug(x) === name); shut(); if (id === "programs" || g) { door(true); pick(id); if (g) go(inner); if (c) read(g, c, $(`[data-c="${g.list.indexOf(c)}"]`, inner)); } };
   start(); addEventListener("hashchange", start);
 }
 
 /* the panels on the home page: rows of real course names, moving slowly */
 $$(".names").forEach(box => {
-  const list = box.dataset.from === "ielts" ? IELTS : box.dataset.from === "programs" ? PROGRAMS.groups.flatMap(g => g.list).filter((c, i, all) => all.indexOf(c) === i) : box.dataset.place ? [...new Set(COURSES.filter(c => c.place === box.dataset.place).map(c => c.name))] : LANDS.filter(c => !COURSES.some(x => x.place === spot(c))).map(c => c.name), n = +box.dataset.rows, per = Math.max(4, Math.ceil(list.length / n));
+  const list = box.dataset.from === "ielts" ? IELTS : box.dataset.from === "programs" ? PROGRAMS.groups.flatMap(g => g.list.map(c => c.name)).filter((c, i, all) => all.indexOf(c) === i) : box.dataset.place ? [...new Set(COURSES.filter(c => c.place === box.dataset.place).map(c => c.name))] : LANDS.filter(c => !COURSES.some(x => x.place === spot(c))).map(c => c.name), n = +box.dataset.rows, per = Math.max(4, Math.ceil(list.length / n));
   box.innerHTML = Array.from({ length: n }, (_, i) => { const r = Array.from({ length: per }, (_, k) => list[(i * per + k) % list.length]); return `<div style="--i:${i}">${[...r, ...r, ...r, ...r].map(x => `<span>${x}</span>`).join("")}</div>`; }).join("");
 });
 
