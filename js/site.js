@@ -762,7 +762,7 @@ if ($("#programs")) {
     kinds.forEach(k => { const on = k.dataset.id === id; k.classList.toggle("on", on); k.setAttribute("aria-expanded", on); });
     show(inner, !!g); if (!g) return;
     $("div", inner).innerHTML = `<div class="list-head">${logo}<div><h2>${g.name} at TPK Academy</h2><p>${g.more} Authorized by the ${PROGRAMS.by}.</p></div><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
-      <ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><button data-c="${i}" aria-haspopup="dialog"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span>${c.about}</span></button></li>`).join("")}</ul>`;
+      <ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><button data-c="${i}" aria-haspopup="dialog"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span>${c.about}</span><em class="btn">See details</em></button></li>`).join("")}</ul>`;
     $$(".titles button", inner).forEach(x => { x.onclick = () => read(g, g.list[x.dataset.c], x); });
   };
   gate.onclick = () => { const on = !box.classList.contains("opened"); door(on); if (!on) pick(); keep(on ? "programs" : ""); if (on) go(gate); };
