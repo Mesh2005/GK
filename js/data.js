@@ -41,7 +41,6 @@ const PAGES = [
   { name: "USA", page: "study-in-usa.html", inside: true },
   { name: "Canada", page: "study-in-canada.html", inside: true },
   { name: "Malaysia", page: "study-in-malaysia.html", inside: true },
-  { name: "Courses", page: "courses.html", quiet: true },
   { name: "About", page: "about.html" },
   { name: "Staff", page: "staff.html" },
   { name: "Contact", page: "contact.html" },
@@ -115,6 +114,108 @@ const MEDICINE_AT = {
   Portugal: [-9.1, 38.7], Slovenia: [14.5, 46.1], Slovakia: [17.1, 48.1], Estonia: [24.7, 59.4], "Bosnia & Herzegovina": [18.4, 43.9], Japan: [139.7, 35.7], "Hong Kong": [114.2, 22.3], Malaysia: [101.7, 3.1], Belgium: [4.4, 50.8], Austria: [16.4, 48.2]
 };
 
+/* "Top universities by country" on the Study Abroad page. One line is one university: name, city, official website, and some of its degree programs as "name~degree; ...".
+   The names of the programs were read on the websites of the universities in December 2026. No fees and no rank here */
+const TOP = {
+  "United Kingdom": [
+    ["University of Cambridge", "Cambridge", "https://www.cam.ac.uk/", "Computer Science~BA (Hons) and MEng;Engineering~BA (Hons) and MEng;Economics~BA (Hons);Medicine~MB and BChir;Law~BA (Hons);Natural Sciences~BA (Hons) and MSci"],
+    ["The University of Edinburgh", "Edinburgh", "https://www.ed.ac.uk/", "Computer Science~BSc (Hons);Civil Engineering~MEng (Hons);Business Management~MA (Hons);Biomedical Sciences~BSc (Hons);Computer Science~MSc;Commercial Law~LLM"]
+  ],
+  "Australia": [
+    ["UNSW Sydney", "Sydney", "https://www.unsw.edu.au/", "Computer Science~Bachelor of Science;Engineering (Honours)~Bachelor;Commerce~Bachelor;Medical Studies / Doctor of Medicine~Bachelor and MD;Information Technology~Master;Public Health~Master"],
+    ["The University of Sydney", "Sydney", "https://www.sydney.edu.au/", "Advanced Computing~Bachelor;Commerce~Bachelor;Biomedicine and Health~Bachelor;Arts and Laws~Bachelor;Professional Engineering (Software Engineering)~Master;Commerce~Master"]
+  ],
+  "Canada": [
+    ["University of Toronto", "Toronto", "https://www.utoronto.ca/", "Computer Science (honours)~Bachelor;Information~Bachelor;Engineering Science~BASc;Rotman Commerce~BCom;Management~BBA"],
+    ["University of British Columbia", "Vancouver", "https://www.ubc.ca/", "Computer Science~Bachelor;Applied Science (Engineering)~Bachelor;Commerce~Bachelor;Medicine~Doctor of Medicine;Law~Juris Doctor;Management~Master"]
+  ],
+  "United States": [
+    ["Harvard University", "Cambridge, Massachusetts", "https://www.harvard.edu/", "Applied Math~B.A.;Biomedical Engineering~B.A.;Chemistry~B.A.;Data Science~Master of Science;Computational Science and Engineering~Master;MS/MBA~Master of Science"],
+    ["Stanford University", "Stanford, California", "https://www.stanford.edu/", "Mechanical Engineering~Bachelor;Biomechanical Engineering~Bachelor;Business~MBA;Law~JD;Medicine~MD;Physician Assistant Studies~MS"]
+  ],
+  "New Zealand": [
+    ["University of Auckland", "Auckland", "https://www.auckland.ac.nz/en.html", "Engineering (Honours)~Bachelor;Medicine and Surgery~Bachelor;Commerce~Bachelor;Science~Bachelor;Information Technology~Master;Laws~Master"],
+    ["University of Canterbury", "Christchurch", "https://www.canterbury.ac.nz/", "Commerce~Bachelor;Science~Bachelor;Laws~Bachelor;Engineering with Honours~Bachelor;Applied Data Science~Master"]
+  ],
+  "Germany": [
+    ["Technical University of Munich", "Munich", "https://www.tum.de/en/", "Aerospace~B.Sc.;Management and Technology~B.Sc.;Informatics~M.Sc.;Mechanical Engineering~M.Sc.;Biomedical Engineering and Medical Physics~M.Sc.;Mathematics in Data Science~M.Sc."],
+    ["Freie Universität Berlin", "Berlin", "https://www.fu-berlin.de/en/", "Data Science~Master of Science;Physics~Master of Science;Mathematics~Master of Science;Chemistry~Master of Science;Global History~Master of Arts"]
+  ],
+  "Ireland": [
+    ["Trinity College Dublin", "Dublin", "https://www.tcd.ie/", "Computer Science, Data Science~M.Sc.;Mechanical Engineering~M.Sc.;Business Administration~M.B.A.;Molecular Medicine~M.Sc.;Laws~LL.M.;Quantum Science and Technology~M.Sc."],
+    ["University of Galway", "Galway", "https://www.universityofgalway.ie/", "Business Information Systems~Bachelor of Science;Medicine, Surgery and Obstetrics~MB BCh BAO;Information Systems Management~MSc;Business Analytics~MSc;Health Psychology~MSc"]
+  ],
+  "Finland": [
+    ["University of Helsinki", "Helsinki", "https://www.helsinki.fi/en", "Science~Bachelor's;Data Science~Master's;Computer Science~Master's;Economics~Master's;Translational Medicine~Master's;Life Science Informatics~Master's"],
+    ["Aalto University", "Espoo", "https://www.aalto.fi/en", "Computer Science~MSc (Technology);Mechanical Engineering~MSc (Technology);Creative Sustainability~Master's;International Design Business Management~Master's;Urban Studies and Planning~Master's"]
+  ],
+  "Sweden": [
+    ["KTH Royal Institute of Technology", "Stockholm", "https://www.kth.se/en", "Computer Science~MSc;Architecture~MSc;Aerospace Engineering~MSc;Medical Engineering~MSc;Industrial Management~MSc;Applied and Computational Mathematics~MSc"],
+    ["Lund University", "Lund", "https://www.lunduniversity.lu.se/", "Finance~Master's;Public Health~Master's;Entrepreneurship and Innovation~Master's;Climate Change and Society~Master's;Fire Safety Engineering~Master's"]
+  ],
+  "Netherlands": [
+    ["Delft University of Technology", "Delft", "https://www.tudelft.nl/en/", "Aerospace Engineering~MSc;Computer Science~MSc;Applied Mathematics~MSc;Robotics~MSc;BioMedical Engineering~MSc;Sustainable Energy Technology~MSc"],
+    ["University of Amsterdam", "Amsterdam", "https://www.uva.nl/en", "Artificial Intelligence~Master's;Economics~Master's;Biomedical Sciences~Master's;Business Administration~MSc;Archaeology~Master's;Earth Sciences~Master's"]
+  ],
+  "France": [
+    ["Université PSL", "Paris", "https://www.psl.eu/en/home/", "AI~Bachelor of Science;Environmentally Engaged Engineering~Bachelor;Cognitive Science~Master's;Chemistry~Master's;Analysis and Policy in Economics~Master's;Energy~Master's"],
+    ["Institut Polytechnique de Paris", "Palaiseau", "https://www.ip-paris.fr/en", "Computer Science~Master of Science;Economics~Master of Science;Applied Mathematics and Statistics~Master of Science;Physics~Master of Science;Biology and Health~Master of Science;Chemistry~Master of Science"]
+  ],
+  "Italy": [
+    ["Politecnico di Milano", "Milan", "https://www.polimi.it/en", "Computer Science and Engineering~Master of Science;Management Engineering~Master of Science;Space Engineering~Master of Science;Chemical Engineering~Master of Science;Urban Planning and Policy Design~Master of Science"],
+    ["University of Padua", "Padova", "https://www.unipd.it/en", "Information Engineering~Bachelor's;Economics, Governance and Decision-Making~Bachelor's;Psychological Science~Bachelor's;Medicine and Surgery, MedTech~Single-cycle master's"]
+  ],
+  "Austria": [
+    ["University of Vienna", "Vienna", "https://www.univie.ac.at/en/", "Computer Science~Master's;Data Science~Master's;Banking and Finance~Master's;Astronomy~Master's;Botany~Master's;Cognition, Behavior and Neurobiology~Master's"],
+    ["TU Wien", "Vienna", "https://www.tuwien.at/en/", "Aeronautical Engineering~Master's;Biomedical Engineering~Master's;Business Informatics~Master's;Financial and Actuarial Mathematics~Master's;Green Chemistry~Master's;Technical Physics~Master's"]
+  ],
+  "Switzerland": [
+    ["ETH Zurich", "Zurich", "https://ethz.ch/en.html", "Computer Science~MSc;Mechanical Engineering~MSc;Biomedical Engineering~MSc;Biotechnology~MSc;Energy Science and Technology~MSc;Materials Science and Engineering~MSc"],
+    ["EPFL", "Lausanne", "https://www.epfl.ch/en/", "Data Science~Master's;Cyber Security~Master's;Life Sciences Engineering~Master's;Financial Engineering~Master's;Applied Physics~Master's;Molecular and Biological Chemistry~Master's"]
+  ],
+  "Cyprus": [
+    ["University of Nicosia", "Nicosia", "https://www.unic.ac.cy/", "Computer Science~BSc;Data Science~BSc;Nursing~BSc;Law~LLB;Electrical Engineering~MSc;Business Administration~MBA"],
+    ["Cyprus University of Technology", "Limassol", "https://www.cut.ac.cy/", "Artificial Intelligence and Data Engineering~MSc;Public Health~MPH;Electronic Science and Technology~MSc;International Shipping Management~MSc;Interaction Design~MSc;Design for Social Innovation~MA"]
+  ],
+  "Malaysia": [
+    ["Universiti Malaya", "Kuala Lumpur", "https://www.um.edu.my/", "Computer Science (AI)~Bachelor;Civil Engineering~Bachelor;Biomedical Engineering~Bachelor;Laws~Bachelor;Business Administration~Master;Public Health~Master"],
+    ["Universiti Kebangsaan Malaysia", "Bangi", "https://www.ukm.my/", "Computer Science~Bachelor;Mechanical Engineering~Bachelor;Nursing~Bachelor;Business Administration~Bachelor;Law~Bachelor;Science (Mathematics)~Bachelor"]
+  ],
+  "Singapore": [
+    ["National University of Singapore", "Singapore", "https://www.nus.edu.sg/", "Computer Science~Undergraduate;Business Analytics~Undergraduate;Computer Engineering~Undergraduate;Computing~Master;Digital FinTech~Master of Science"],
+    ["Nanyang Technological University", "Singapore", "https://www.ntu.edu.sg/", "Computer Science~Bachelor of Computing;Aerospace Engineering~Bachelor of Engineering;Business~Bachelor;Medicine and Surgery~Bachelor;Mathematical Sciences~Bachelor of Science;Engineering Management~MSc"]
+  ],
+  "United Arab Emirates (Dubai)": [
+    ["Khalifa University", "Abu Dhabi", "https://www.ku.ac.ae/", "Computer Science~Bachelor of Science;Mechanical Engineering~Bachelor of Science;Biomedical Engineering~Bachelor of Science;Applied Mathematics, Statistics, and Data Science~Bachelor of Science;Computer Science~MSc;Public Health~Master"],
+    ["American University of Sharjah", "Sharjah", "https://www.aus.edu/", "Computer Science~Bachelor of Science;Mechanical Engineering~Bachelor of Science;Business Administration, Finance~Bachelor of Science;Biology~Bachelor of Science;Machine Learning~Master of Science;Business Administration~Master"]
+  ],
+  "Japan": [
+    ["The University of Tokyo", "Tokyo", "https://www.u-tokyo.ac.jp/en/", "Global Science Course~Bachelor of Science;International Health~Master's;Multidisciplinary Engineering~Master's;Chemistry and Biotechnology~Master's;Economics~Master's;Public Policy~Master"],
+    ["Kyoto University", "Kyoto", "https://www.kyoto-u.ac.jp/en/", "Civil Engineering~Bachelor's;Intelligence Science and Technology~Master's;Communications and Computer Engineering~Master's;Management of Civil Infrastructure~Master's;Global Frontier in Life Science~Master's;International MBA~MBA"]
+  ],
+  "South Korea": [
+    ["Seoul National University", "Seoul", "https://en.snu.ac.kr/", "Computer Science and Engineering;Business Administration;Medicine;Law;Data Science;Chemistry"],
+    ["KAIST", "Daejeon", "https://www.kaist.ac.kr/en/", "School of Computing;Electrical Engineering;Mechanical Engineering;Mathematical Sciences;Physics;Biological Sciences"]
+  ]
+};
+
+/* The organization chart on the Staff page. `people` are the ones in that position: their names in TEAM. A position without people says that its details come soon */
+const TEAM = {
+  kalaielan: { name: "Radakrishnan Kalaielan", role: "Founder, CEO and Managing Director" },
+  wijesinghe: { name: "Chamara Wijesinghe", role: "Managing Director, BSc Agri, MSc" },
+  abeysinghe: { name: "Kusala Sanjeewani Abeysinghe", role: "Student counsellor" },
+  sankalpana: { name: "G.M. Dilushani Sankalpana", role: "Student counsellor" }
+  /* `about: "..."` adds a text about the person. The photo is assets/img/<key>-700.webp */
+};
+const CHART = {
+  top: [{ title: "Founder", people: ["kalaielan"] }, { title: "Director", people: ["wijesinghe"] }],
+  parts: [
+    { name: "Academic Department", icon: "cap", list: [{ title: "Subject Head / Academic Head" }, { title: "Lecturers / Trainers" }, { title: "Academic Coordinator / Lab Assistant" }] },
+    { name: "Admissions & Counseling", icon: "sheet", list: [{ title: "Counseling Head" }, { title: "Team Leader" }, { title: "Student Counselors", people: ["abeysinghe", "sankalpana"] }, { title: "Remote Student Counselors" }] },
+    { name: "Administration & Operations", icon: "gear", list: [{ title: "Admin & Finance Manager" }, { title: "Accountant / HR Officer / Legal Officer" }, { title: "Front Desk / Receptionist / IT Support" }, { title: "Office Assistant / Security" }] }
+  ]
+};
+
 /* The moving rows of university logos on the home page. To take one out, delete its line. A press on a logo opens the university's own website, the third part of the line. A new logo goes in assets/unis: one colour on a transparent background */
 const UNIS = [
   ["harvard", "Harvard University", "https://www.harvard.edu/"],
@@ -156,7 +257,7 @@ const UNIS = [
   ["acharya", "Acharya", "https://www.acharya.ac.in/"]
 ];
 
-/* Subject areas: the boarding pass on the home page (`job` is the word in its headline), the Courses page and the finder. `match` finds their courses in COURSES by name, `also` holds words people type in the chat */
+/* Subject areas: the boarding pass on the home page (`job` is the word in its headline), the finder. `match` finds their courses in COURSES by name, `also` holds words people type in the chat */
 const AREAS = [
   { name: "Computer Science & Information Technology", job: "developer", inside: "IT, AI, Cybersecurity, Data Science", match: /\bIT\b|Comput|\bAI\b|Artificial|Cyber|Data (Sci|Ana)|Information (Tech|Sci|and Comm)|CSE/ },
   { name: "Business Management & Administration", job: "manager", inside: "BBA, MBA, Commerce", match: /Business|Management|MBA|BBA|Marketing|Commerce|B\.Com|Human Resource/ },

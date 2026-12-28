@@ -85,7 +85,7 @@ const solidLogo = still => {
 };
 const LOGO = `<a class="logo${SITE.logo === "3d" ? " three" : ""}" href="index.html" aria-label="The Pacific Kalvin Academy, home">${(SITE.logo === "3d" ? solidLogo : still => drawLogo(SITE.logo, still))(document.documentElement.classList.contains("loading"))}</a>`;
 $("#header").innerHTML = `${LOGO}
-  <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button>
+  <div class="side"><a class="kept" href="study-abroad.html?saved=1#find" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button>
     <button class="btn go-chat">Chat with Agent</button><button class="menu-btn" aria-expanded="false" aria-label="Open the menu"><b>Menu</b><i></i></button></div>
   <div class="veil"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>
     <div class="veil-in"><div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours}</p></div></div></div>
@@ -349,7 +349,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     const FREE = "Our service is 100% free, sponsored by Ganesh Ullam Charity. You pay only the actual costs, such as tuition, visa fees, flight tickets and accommodation.";
     if (!says("feel free") && says("free", "charity", "sponsor\\w*", "ganesh", "ullam", "service charges?", "your charges?", "agent fees?", "consult\\w* fees?")) return { say: FREE, links: [link("About our free service", "index.html#free")], tips: ["Scholarships", "How to apply"] };
     const med = MEDICINE.flatMap(g => g.lands).find(n => t.includes(` ${n.toLowerCase().replace(/&/g, " ").replace(/\s+/g, " ")} `) || n.startsWith("Bosnia") && says("bosnia"));
-    if (!says("fees?", "prices?", "costs?", "how much") && (says("medicine", "mbbs", "doctor", "medical (?:education|degrees?|programs?|programmes?|schools?|studies|courses?|university|universities)") || /^ medical $/.test(t) || says( "veterinary", "vet", "animals?")) && !uni && !land || med && !says("fees?", "prices?", "costs?", "how much") && !LANDS.some(l => l.name === med)) return { say: med ? `Yes, you can ask us about medicine in ${med}, human or veterinary. ${human}` : `We help with medicine, human and veterinary, in ${MEDICINE[0].lands.slice(0, -1).join(", ")} and ${MEDICINE[0].lands.at(-1)}, and in more countries. MBBS in India is on our course list too.`, links: [med ? link(`Ask about medicine in ${med}`, `contact.html?course=${encodeURIComponent(`Medicine in ${med}`)}`) : link("Countries for medicine", "global-medical-education.html"), link("Search MBBS", "courses.html?find=MBBS")] };
+    if (!says("fees?", "prices?", "costs?", "how much") && (says("medicine", "mbbs", "doctor", "medical (?:education|degrees?|programs?|programmes?|schools?|studies|courses?|university|universities)") || /^ medical $/.test(t) || says( "veterinary", "vet", "animals?")) && !uni && !land || med && !says("fees?", "prices?", "costs?", "how much") && !LANDS.some(l => l.name === med)) return { say: med ? `Yes, you can ask us about medicine in ${med}, human or veterinary. ${human}` : `We help with medicine, human and veterinary, in ${MEDICINE[0].lands.slice(0, -1).join(", ")} and ${MEDICINE[0].lands.at(-1)}, and in more countries. MBBS in India is on our course list too.`, links: [med ? link(`Ask about medicine in ${med}`, `contact.html?course=${encodeURIComponent(`Medicine in ${med}`)}`) : link("Countries for medicine", "global-medical-education.html"), link("Search MBBS", "study-abroad.html?find=MBBS#find")] };
     if (says("flights?", "tickets?", "ticketing", "air ?tickets?")) return { say: `Yes, we help with flight ticket booking. ${FREE}`, tips: ["Accommodation", "Visa"] };
     if (says("accommodation", "hostels?", "rooms?", "stay")) return { say: `Yes, we help with accommodation and hostel arrangements. ${FREE}`, tips: ["Flight tickets", "Visa"] };
     if (says("fees?", "prices?", "pricing", "costs?", "how much", "payments?", "pay", "installments?", "instalments?")) return { say: `Good question! Fees depend on the course and the level, so a counsellor will give you the right figure. Our own service is 100% free. ${human}`, tips: ["TPK Academy prices", "IELTS price"] };
@@ -374,12 +374,12 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     if (says("agent", "human", "person", "someone", "real")) return { say: `My answers are automatic, but our counsellors are real. ${human}` };
 
     /* countries without a page of their own. "UK" alone may also mean a UK diploma, so that is asked about further down */
-    const ask4 = c => ({ say: `A counsellor can go through your options in ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name}. ${human}`, links: [link(`About ${c.name}`, landUrl(c)), link("See all countries", "study-abroad.html#countries")] });
+    const ask4 = c => ({ say: `A counsellor can go through your options in ${c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : ""}${c.name}. ${human}`, links: [link(`About ${c.name}`, landUrl(c)), link("Top universities there", `study-abroad.html?land=${encodeURIComponent(c.name)}#universities`)] });
     const other = LANDS.find(c => !c.page && says(c.name.toLowerCase()));
     if (other) return ask4(other);
     /* a subject area with no course on this site yet, such as law */
     const bare = AREAS.find(x => x.also && says(x.also) && !COURSES.some(c => x.match.test(c.name)));
-    if (bare) return { say: `${bare.name} is one of our subject areas. ${human}`, links: [link("See all subject areas", "courses.html#subjects")] };
+    if (bare) return { say: `${bare.name} is one of our subject areas. ${human}`, links: [link("Find a course", "study-abroad.html#find")] };
 
     /* courses: what is left of the message once the small words, the country and the university are out */
     const skip = new Set([...NOT, ...(land ? [land.name.toLowerCase(), "america", "american", "united", "states", "uae", "emirates"] : []), ...(uni ? `${uni.name} ${uni.short}`.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/) : [])]);
@@ -391,13 +391,13 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
       const named = c => at.every(x => x.test(c.name.toLowerCase())), list = [...hits].sort((a, b) => named(b) - named(a)), few = [];
       list.forEach(c => { if (few.length < 4 && !few.some(x => x.name === c.name)) few.push(c); });
       const from = c => c.university || (c.place === "TPK" ? "TPK Academy" : c.place);
-      const more = land ? link(`Study in ${land.name}`, land.page) : link("Search all courses", "courses.html");
-      return { say: `I found ${hits.length} ${hits.length === 1 ? "course" : "courses"}${uni ? ` at ${uni.name}` : land ? ` in ${land.name}` : ""}.${hits.length > few.length ? " Here are some of them." : ""}`, links: [...few.map(c => ({ ...link(c.name, `courses.html?find=${encodeURIComponent(c.name)}`), small: from(c) })), ...(hits.length > few.length ? [more] : [])] };
+      const more = land ? link(`Study in ${land.name}`, land.page) : link("Search all courses", "study-abroad.html#find");
+      return { say: `I found ${hits.length} ${hits.length === 1 ? "course" : "courses"}${uni ? ` at ${uni.name}` : land ? ` in ${land.name}` : ""}.${hits.length > few.length ? " Here are some of them." : ""}`, links: [...few.map(c => ({ ...link(c.name, `study-abroad.html?find=${encodeURIComponent(c.name)}#find`), small: from(c) })), ...(hits.length > few.length ? [more] : [])] };
     }
     const near = LANDS.find(c => c.also && says(c.also));
     if (near) return ask4(near);
     const field = !land && !uni && AREAS.find(a => a.also && says(a.also));
-    if (field) return { say: `${field.name} is one of our subject areas. ${human}`, links: [link("See all subject areas", "courses.html#subjects")] };
+    if (field) return { say: `${field.name} is one of our subject areas. ${human}`, links: [link("Find a course", "study-abroad.html#find")] };
     if (uni) return { say: uni.about, links: [pool.length ? link(`See its ${pool.length} courses`, "study-in-india.html") : link("Open its book", "study-in-india.html#books")] };
     if (land) {
       const n = pool.length, unis = [...new Set(pool.map(c => c.university).filter(Boolean))];
@@ -407,7 +407,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     }
     if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#countries")] };
     if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. The certificates, diplomas and Mini Master's at TPK Academy can be studied online or physically.`, links: [link("See the countries", "study-abroad.html"), link("TPK Academy", "tpk-academy.html")] };
-    if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `We have 155+ degree programs: MBBS, B.Eng, B.Sc, MBA, M.Sc and PhD. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
+    if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `We have 155+ degree programs: MBBS, B.Eng, B.Sc, MBA, M.Sc and PhD. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "study-abroad.html#find")] };
     return { say: say("none", [`Sorry, I don't know that one yet. ${human}`, `I'm not sure about that. ${human}`]), tips: START };
   };
   const bubble = (cls, text) => { const p = document.createElement("p"); p.className = cls; p.textContent = text; talk.append(p); return p; };
@@ -501,7 +501,7 @@ else if ($("#route")) {
     title.style.setProperty("--f", `${Math.min(13, 118 / Math.max(...c.name.split(" ").map(w => w.length))).toFixed(1)}vw`);
     $("#to-lead").textContent = `Thinking about ${the}${c.name}? Tell us what you want to study and a counsellor will go through your options with you.`;
     $("#ask").dataset.country = the + c.name;
-    $("#to-note").textContent = `Universities and courses in ${the}${c.name} will be listed here once the academy confirms them.`;
+    $("#to-note").innerHTML = `<a class="btn line" href="study-abroad.html?land=${encodeURIComponent(c.name)}#universities">Top universities in ${the}${c.name}</a>`;
   }
 }
 
@@ -563,15 +563,6 @@ $$(".totals").forEach(box => {
     io.observe(row);
   });
 });
-
-/* Subject areas on the Courses page. Pressing one fills in the finder below */
-if ($("#areas")) {
-  $("#areas").innerHTML = AREAS.map((a, i) => {
-    const n = COURSES.filter(c => a.match.test(c.name)).length;
-    return `<li><button data-i="${i}"><b>${a.name}</b><span>${a.inside || ""}</span><em>${n ? `${n} ${n === 1 ? "course" : "courses"}` : "Ask us"}</em></button></li>`;
-  }).join("");
-  $("#areas").onclick = e => { const b = e.target.closest("button"); if (b) dispatchEvent(new CustomEvent("tpk-area", { detail: +b.dataset.i })); };
-}
 
 const PLANE = new Path2D("M21.5 12c0-.9-.9-1.500-2-1.500h-5L9.200 2.500H7l2.300 8H4.900L3.200 8.200H1.500L2.600 12l-1.100 3.800h1.700l1.700-2.300h4.400l-2.300 8h2.200l5.300-8h5c1.100 0 2-.6 2-1.500Z");
 /* The globe. Routes leave Sri Lanka; the globe turns to one country after another, or to the one you point at */
@@ -1195,34 +1186,20 @@ if ($("#pass")) {
     const k = order[i % order.length], a = AREAS[k], l = lands[i % lands.length], n = COURSES.filter(c => fits(c, { subject: k, country: spot(l), level: "" })).length;
     
     flip(flaps[0], `${flag(l.name)}${spot(l)}`); setTimeout(() => flip(flaps[1], a.name), calm ? 0 : 140); setTimeout(() => flip(flaps[2], n ? `${n} ${n === 1 ? "course" : "courses"}` : "Ask us"), calm ? 0 : 280);
-    link.href = `courses.html?subject=${k}&country=${encodeURIComponent(spot(l))}&level=`;
+    link.href = `study-abroad.html?subject=${k}&country=${encodeURIComponent(spot(l))}&level=#find`; link.pick = { subject: k, country: spot(l) };
     link.setAttribute("aria-label", `${a.name} in ${l.name}: open the course finder`);
     document.documentElement.style.setProperty("--tint", TINT[i % 4]);
     if (!calm) plane.animate([{ transform: "translateX(-40%)", opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { transform: "translateX(40%)", opacity: 0 }], { duration: 3600, easing: "cubic-bezier(.45,0,.4,1)" });
   };
   const label = () => { hold.classList.toggle("off", !play); hold.setAttribute("aria-label", play ? "Pause the boarding pass" : "Play the boarding pass"); };
   hold.onclick = () => { play = !play; label(); };
+  link.onclick = e => { e.preventDefault(); e.stopPropagation(); dispatchEvent(new CustomEvent("tpk-find", { detail: link.pick })); };
   show(0); label();
   /* it waits while the pointer rests on it, so that what is read is what opens */
   setInterval(() => { const r = box.getBoundingClientRect(); if (play && !document.hidden && (r.bottom > 80 && r.top < innerHeight) && !box.matches(":hover, :has(:focus-visible)") && (spent += 250) >= 4200) show(now + 1); }, 250);
 }
 
-/* The finder on the Study Abroad page: the answer is a few cards and a button to the full list */
-if ($("#find-home")) {
-  const box = $("#find-home"), f = blank(), out = $(".hits", box), none = $(".none", box), all = $(".all", box);
-  const draw = () => {
-    const hits = COURSES.filter(c => fits(c, f)), any = f.subject !== "" || f.country || f.level;
-    none.hidden = !!hits.length; out.hidden = !any || !hits.length;
-    if (hits.length) deal(out, any ? hits.slice(0, 3) : []); else nothing(none, f, () => { Object.assign(f, blank()); redo(); draw(); });
-    all.hidden = !hits.length;
-    all.textContent = any ? `See ${hits.length === 1 ? "this course" : `all ${hits.length} courses`}` : `See all ${COURSES.length} courses`;
-    all.href = `courses.html${any ? `?subject=${f.subject}&country=${encodeURIComponent(f.country)}&level=${encodeURIComponent(f.level)}` : ""}`;
-  };
-  const redo = seeker($(".seeker", box), f, draw);
-  draw();
-}
-
-/* The course list. <div class="course-list" data-place="India"> shows one country, without data-place it shows everything with the finder */
+/* The course list. <div class="course-list" data-place="India"> shows one country, without data-place it is the finder on the Study Abroad page, with every course. Its cards come out when something is chosen */
 $$(".course-list").forEach(box => {
   const place = box.dataset.place, all = COURSES.filter(c => !place || c.place === place), STEP = 12;
   const wrap = box.closest(".has-courses");
@@ -1245,7 +1222,7 @@ $$(".course-list").forEach(box => {
       && words.every(w => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "IT computing information technology" : ""} ${c.place} ${c.university || ""} ${c.level || ""} ${c.about || ""}`.toLowerCase().includes(w)));
     /* names that match come before courses that only mention the word */
     if (words.length) { const rank = c => { const n = c.name.toLowerCase(); return n === exact ? 0 : words.every(w => n.includes(w)) ? 1 : 2; }; hits.sort((a, b) => rank(a) - rank(b)); }
-    const list = full || mine ? hits : hits.slice(0, STEP);
+    const idle = !place && !full && !mine && !words.length && f.subject === "" && !f.country && !f.level, list = idle ? [] : full || mine ? hits : hits.slice(0, STEP);
     if (only) only.setAttribute("aria-pressed", mine);
     $("#count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "course" : "courses"}` : mine ? "Nothing saved yet. Tap the heart on a course to keep it here." : "";
     deal(hitsBox, list, () => { if (mine) draw(); });
@@ -1261,16 +1238,16 @@ $$(".course-list").forEach(box => {
     if (s && AREAS[s]) f.subject = +s;
     f.country = query.get("country") || ""; f.level = LEVELS.includes(query.get("level")) ? query.get("level") : "";
     redo = seeker($(".seeker", box), f, () => { full = mine = false; draw(); });
-    addEventListener("tpk-area", e => { Object.assign(f, blank(), { subject: e.detail }); q.value = ""; full = mine = false; redo(); draw(); $("#all").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); });
+addEventListener("tpk-find", e => { Object.assign(f, blank(), e.detail); q.value = ""; full = mine = false; redo(); draw(); box.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); });
   }
   q.oninput = () => { mine = false; draw(); };
   if (only) only.onclick = () => { mine = !mine; q.value = ""; Object.assign(f, blank()); redo(); draw(); };
-  every.onclick = () => { full = true; draw(); $$(".name", hitsBox)[STEP].focus({ preventScroll: true }); };
+  every.onclick = () => { const had = hitsBox.children.length; full = true; draw(); $$(".name", hitsBox)[had].focus({ preventScroll: true }); };
   if (uni) uni.onchange = () => { full = false; draw(); if (uni.value) window.girl?.meet(uni.value); };
   const wanted = !place && query.get("find");
   if (wanted) q.value = wanted;
   draw();
-  if (wanted || mine || !place && ["subject", "country", "level"].some(k => query.get(k))) $("#all").scrollIntoView({ block: "start", behavior: "instant" });
+  if (wanted || mine || !place && ["subject", "country", "level"].some(k => query.get(k))) box.scrollIntoView({ block: "start", behavior: "instant" });
   const exact = wanted && all.find(c => c.name === wanted);
   if (exact && !document.documentElement.classList.contains("look")) setTimeout(() => compare.open([exact]), 700);
 });
@@ -1549,10 +1526,38 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.docume
   $$(".panel").forEach(p => p.addEventListener("click", e => { if (!e.target.closest("a, button") && !String(getSelection())) $("a[href]", p)?.click(); }));
 }
 
-/* Staff: the counsellors come first. The rest of the team opens when it is asked for */
-if ($("#more-team")) {
-  const b = $("#more-team"), rest = $("#rest");
-  b.onclick = () => { const on = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", on); b.textContent = on ? "Show counsellors only" : "Meet the rest of the team"; rest.classList.toggle("open", on); rest.inert = !on; };
+/* Study Abroad: top universities. The flags choose a country, its universities come out as cards. India has a page of its own */
+if ($("#top-lands")) {
+  const row = $("#top-lands"), out = $("#top-unis"), wish = LANDS.find(l => l.name === query.get("land") && TOP[l.name]);
+  row.innerHTML = LANDS.map(l => TOP[l.name] ? `<button data-land="${l.name}" aria-pressed="false">${flag(l.name)}<span>${l.name.replace(" (Dubai)", "")}</span></button>` : `<a href="${l.page}">${flag(l.name)}<span>${l.name}</span></a>`).join("");
+  const show = (name, soft) => {
+    $$("button", row).forEach(b => b.setAttribute("aria-pressed", b.dataset.land === name));
+    out.innerHTML = TOP[name].map(([n, city, url, list], i) => `<article class="top-uni" style="--i:${i}"><div class="head"><h3>${n}</h3><p>${city}</p></div><ul>${list.split(";").map(x => x.split("~")).map(([a, b]) => `<li><b>${a}</b>${b ? `<span>${b}</span>` : ""}</li>`).join("")}</ul><a class="btn line" href="${url}" target="_blank" rel="noopener">Official website</a></article>`).join("");
+    if (soft && !calm) $$(".top-uni", out).forEach((x, i) => { x.animate([{ transform: "translateY(3rem)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 560, delay: i * 90, easing: "cubic-bezier(.22,.8,.2,1)", fill: "backwards" }); $$("li", x).forEach((li, k) => li.animate([{ transform: "translateX(-1.4rem)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, delay: 160 + i * 90 + k * 45, easing: "cubic-bezier(.22,.8,.2,1)", fill: "backwards" })); });
+  };
+  row.onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.land, true); };
+  show(wish ? wish.name : "United Kingdom");
+  if (wish) { const b = $("[aria-pressed=true]", row); row.scrollLeft = b.offsetLeft - row.offsetLeft - 16; }
+}
+
+/* Staff: the organization chart. A position opens the details of the people in it */
+if ($("#chart")) {
+  const PICS = { cap: "M2 9.500 12 5l10 4.500L12 14ZM6 11.500V16c3 2.600 9 2.600 12 0v-4.500M22 9.500V15", sheet: "M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6", gear: "M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100" };
+  const box = $("#chart"), all = [], face = k => `<img src="assets/img/${k}-300.webp" alt="">`;
+  const spot = p => `<button class="post${p.people ? " has" : ""}" data-p="${all.push(p) - 1}" aria-haspopup="dialog">${p.people ? `<i>${p.people.map(face).join("")}</i>` : ""}<b>${p.title}</b></button>`;
+  box.innerHTML = `<div class="trunk">${CHART.top.map(spot).join("")}</div><div class="arms">${CHART.parts.map((g, i) => `<section class="arm a${i}"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICS[g.icon]}"/></svg>${g.name}</h3>${g.list.map(spot).join("")}</section>`).join("")}</div>`;
+  $$(".post", box).forEach((x, i) => x.style.setProperty("--i", i));
+  new IntersectionObserver((e, me) => { if (e[0].isIntersecting) { box.classList.add("on"); me.disconnect(); } }, { threshold: .15 }).observe(box);
+  document.body.insertAdjacentHTML("beforeend", '<dialog class="window who"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div></div></dialog>');
+  const w = $(".who"), body = $("div", w);
+  $(".shut", w).onclick = () => w.close(); w.onclick = e => { if (e.target === w) w.close(); };
+  box.onclick = e => {
+    const b = e.target.closest(".post"); if (!b) return;
+    const p = all[b.dataset.p];
+    w.setAttribute("aria-label", p.title);
+    body.innerHTML = `<h2>${p.title}</h2>${p.people ? p.people.map(k => [k, TEAM[k]]).map(([k, t]) => `<article><img src="assets/img/${k}-700.webp" alt="${t.name}"><div><h3>${t.name}</h3><p>${t.role}</p>${t.about ? `<p>${t.about}</p>` : ""}</div></article>`).join("") : "<p>Details coming soon.</p>"}`;
+    w.showModal();
+  };
 }
 
 /* once the page has moved, the logo at the top folds down to TPK. On phones it steps aside while the visitor reads on */

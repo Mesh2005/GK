@@ -9,7 +9,7 @@ A static website. There is nothing to install or build: open `index.html` in a b
 - `css/style.css` holds the design, and `js/site.js` holds the floating menu, the motion, the boarding pass, the course finder and the forms.
 - `assets` holds the staff photos, logos, brochures and the small pictures of the pages. The client wants no stock photos.
 - To change a staff photo, save its `.webp` copies in the same widths as the old ones under a new name.
-- Courses are one list in `js/data.js`. A course can have a `university` and a `level`. The place buttons and the university menu on the Courses page come from that list by themselves.
+- Courses are one list in `js/data.js`. A course can have a `university` and a `level`. The place buttons and the university menu in the finder on the Study Abroad page come from that list by themselves.
 - `BOOKS` in `js/data.js` is the bookshelf on the India, Dubai and TPK Academy pages: one line is one book. A book with `brochure` opens the pictures in `assets/brochures`, made from the university PDFs. Pages with prices are left out on purpose.
 - The Menu button at the top opens the floating icons with their names. Pointing at one shows a small preview that scrolls by itself, and pressing it opens the page. After the top of a page changes, run `node .claude/previews.cjs` to make the preview pictures again.
 - The page motion is at the end of `js/site.js` and `css/style.css`. Motion that follows the scrolling is plain CSS, which keeps it smooth. The glowing wave, the loading screen, the cap pointer and the logo (`SITE.logo`: 3d is used now; both is the glass one that draws itself, draw and glass are the simpler two) are in `js/site.js` too. The site opens in dark mode; `SITE.startsDark` changes that.
