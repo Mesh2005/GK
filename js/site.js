@@ -810,6 +810,11 @@ if ($("#programs")) {
   const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
   const shut = () => { if (sheet.hidden || !sheet.classList.contains("lifted")) return; sheet.classList.remove("lifted"); document.documentElement.classList.remove("held"); ["#header", "#main", "#footer"].forEach(x => { $(x).inert = false; }); gone = setTimeout(() => { sheet.hidden = true; }, still ? 0 : 600); keep(sheet.dataset.group); from?.focus({ preventScroll: true }); };
   const waysOf = g => { const one = g.each ? "the whole program" : "the course"; return `<div class="ways">${[["Online", "Study from home, at your own pace, with the course materials and help with your studies.", 0], ["Physical", "Study in class with a teacher at TPK Academy.", 1]].map(([n, t, i]) => `<div><h3>${n}</h3><p class="sum"><strong>${usd(g.price[i])}</strong> for ${one}</p>${g.each ? `<p class="sum-one"><strong>${usd(g.each[i])}</strong> for each course</p>` : ""}<p>${t}</p></div>`).join("")}</div>`; };
+  /* the short facts on a course card */
+  const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}, sum = `<strong>${usd(g.price[0])}</strong> online, <strong>${usd(g.price[1])}</strong> physical`;
+    return (g.id === "certificates" ? ["2 weeks", d.facts ? d.facts.split(" | ")[0] : (d.hours || "14 to 28 hours of study in total").replace(/^.*?, /, ""), "Professional Certificate of Completion"]
+      : g.id === "diplomas" ? ["4 levels, from Foundation to Professional", "20 courses, 5 in each level", d.time, d.degree && "Can lead to a Bachelor's degree at IAU"]
+      : ["5 advanced courses", d.area, "At least one year of work experience"]).filter(Boolean).concat(sum); };
   const read = (g, c, by) => {
     const full = g.id === "certificates" ? c.name : g.pre + c.name;
     /* everything the institute's page says about the course, in DETAILS */
@@ -841,7 +846,7 @@ if ($("#programs")) {
     show(inner, !!g); if (!g) return;
     $("div", inner).innerHTML = `<div class="list-head">${logo}<div><h2>${g.name} at TPK Academy</h2><p>${g.more} Authorized by the ${PROGRAMS.by}.</p></div><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
       ${id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h3 class="mid">How a Mini Master's works</h3><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol><h3 class="mid">Two ways to study</h3>` : ""}${waysOf(g)}
-      ${id === "mini-masters" ? `<h3 class="mid">All ${g.list.length} programs</h3>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><button data-c="${i}" aria-haspopup="dialog"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span>${c.about}</span>${bothPrices(g.price)}<em class="btn">See details</em></button></li>`).join("")}</ul>
+      ${id === "mini-masters" ? `<h3 class="mid">All ${g.list.length} programs</h3>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><button data-c="${i}" aria-haspopup="dialog"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></button></li>`).join("")}</ul>
       ${id === "mini-masters" ? `<h3 class="mid">Good to know</h3><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}`;
     $$(".titles button", inner).forEach(x => { x.onclick = () => read(g, g.list[x.dataset.c], x); });
   };
