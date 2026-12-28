@@ -330,7 +330,7 @@ const COURSES = [
   { name: "UK Diploma in Psychology", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
 ];
 
-/* The TPK Academy page: a category in PROGRAMS opens its courses, a course opens its details.
+/* The TPK Academy page: a category in PROGRAMS with a price opens its courses, a course opens its details.
    The photos are in assets/courses and have the name of the course, in small letters with - between the words.
    Certificate courses: `learn` lists the topics. */
 const SHORT = [
@@ -395,7 +395,7 @@ const FIELDS = [
 ];
 /* `pre` goes before the course name in the application form. `price`: US dollars online and physical, `each`: the same for one course inside the program */
 const PROGRAMS = {
-  /* the five main courses, which have their own cards beside the first three categories. The other categories are behind "More courses" */
+  /* the five main courses, which have their own cards beside the first three categories */
   main: [
     { name: "OTHM Level 5 Extended Diploma in Tourism and Hospitality Management", facts: ["Level 5 Extended Diploma", "12 or 24 months", "240 credits"] },
     { name: "PMP (Project Management Professional)", facts: ["35 hours, 5 full days or weekends", "Prepares you for the 2026 PMP exam", "Certificate of completion"] },
@@ -410,91 +410,14 @@ const PROGRAMS = {
       about: "Go through one field step by step.", more: "Each diploma has 4 levels with 5 courses in each." },
     { id: "mini-masters", name: "Mini Master's Programs", open: "See Mini Master's", pre: "Mini Master's in ", kind: "Mini Master's", list: FIELDS.filter(f => !f.noMini), price: [500, 1500], each: [100, 300],
       about: "Go deeper into the field you work in. This is not a degree.", more: "Each program has 5 advanced courses in one field, for people with at least one year of work experience in it. It is not a degree." },
-    /* a course here can have its own price, and one without it says to ask us. Their details are in details-more.js */
-    { id: "uk-diplomas", name: "UK Diplomas", open: "See UK diplomas", pre: "", kind: "UK Diploma", list: [
+    /* the five main courses. These two have no page of their own, only the courses in them. Their details are in details-more.js */
+    { id: "uk-diplomas", name: "UK Diplomas", pre: "", kind: "UK Diploma", list: [
         { name: "OTHM Level 5 Extended Diploma in Business Management", price: [6050, 12500] },
         { name: "OTHM Level 5 Extended Diploma in Information Technology", price: [4750, 9500] },
-        { name: "OTHM Level 5 Extended Diploma in Tourism and Hospitality Management", price: [6050, 9050] },
-        { name: "OTHM Level 5 Extended Diploma in Accounting and Business" },
-        { name: "OTHM Level 5 Extended Diploma in Psychology" },
-        { name: "OTHM Level 5 Diploma in Education and Training" },
-        { name: "OTHM Level 3 Diploma in Business Management" },
-        { name: "OTHM Level 3 Foundation Diploma in Accountancy" },
-        { name: "OTHM Level 3 Foundation Diploma in Information Technology" },
-        { name: "OTHM Level 5 Extended Diploma in Health and Social Care Management" } ],
-      about: "Level 3 to Level 5 diplomas, awarded by OTHM in the UK.", more: "OTHM is an awarding organization in the UK. Level 3 is where you start, and the Level 5 Extended Diplomas can take you into the final year of a bachelor's degree." },
-    { id: "business-and-management", name: "Business and Management", open: "See business courses", pre: "", kind: "business course", list: [
+        { name: "OTHM Level 5 Extended Diploma in Tourism and Hospitality Management", price: [6050, 9050] } ] },
+    { id: "business-and-management", name: "Business and Management", pre: "", kind: "business course", list: [
         { name: "FIDIC Contracts (Contract Management)", price: [1800, 4500] },
-        { name: "PMP (Project Management Professional)", price: [1500, 4500] },
-        { name: "Contracts Management" },
-        { name: "Labor and Immigration Law in the UAE" },
-        { name: "Real Estate Management (RERA Exam Preparation)" },
-        { name: "NLP Training" },
-        { name: "Procurement Professional" },
-        { name: "Travel and Tourism Management" },
-        { name: "Certified Professional Contracts Management (CPCM) Exam Preparation" },
-        { name: "Certified Human Resource Professional (CHRP) Exam Preparation" },
-        { name: "Logistics and Supply Chain Management" },
-        { name: "Event Management" },
-        { name: "Train the Trainer" },
-        { name: "Business Administration and Management" },
-        { name: "Front Office Executive" },
-        { name: "Customer Care" } ],
-      about: "Projects, contracts, people, supply chains, events and service.", more: "Courses for work in projects, contracts, people and service. Some prepare you for an official exam." },
-    { id: "accounting-and-finance", name: "Accounting and Finance", open: "See finance courses", pre: "", kind: "finance course", list: [
-        { name: "VAT for Small and Medium Size Companies (UAE)" },
-        { name: "UAE Corporate Tax" },
-        { name: "Certified Anti-Money Laundering Specialist (CAMS) Exam Preparation" },
-        { name: "Corporate Tax Professional" },
-        { name: "ACCA Exam Preparation" },
-        { name: "SAP MM, Materials Management" },
-        { name: "SAP Business One (SAP B1)" },
-        { name: "Management Accounting" },
-        { name: "Cost Accounting" },
-        { name: "Certified Accounting Professional (CAP) Preparation" },
-        { name: "IFRS Training" },
-        { name: "Certified Management Accountant (CMA) Exam Preparation" },
-        { name: "Accounting for Non-Accountants" },
-        { name: "SAP FICO" } ],
-      about: "Accounting, tax, SAP and the big finance exams.", more: "Courses in accounting, tax and SAP, and preparation for exams such as ACCA and CMA." },
-    { id: "it-engineering-and-quality", name: "IT, Engineering and Quality", open: "See IT courses", pre: "", kind: "IT course", list: [
-        { name: "Building Information Modeling (BIM)" },
-        { name: "Microsoft Power BI" },
-        { name: "SEO Professional" },
-        { name: "Cyber Security Professional" },
-        { name: "Digital Marketing" },
-        { name: "Interior Design (AutoCAD and 3D Studio Max)" },
-        { name: "CISSP Exam Preparation" },
-        { name: "Aircraft Weight and Balance (Load Control)" },
-        { name: "AWS Certified SysOps Administrator Associate (SOA-C02) Preparation" },
-        { name: "Artificial Intelligence Professional" },
-        { name: "IT Security Professional" },
-        { name: "Advanced Microsoft Excel" },
-        { name: "Graphic Design" },
-        { name: "3D Studio Max" },
-        { name: "AWS Certified Developer Associate (DVA-C02) Preparation" },
-        { name: "Data Analyst and Data Visualization" },
-        { name: "Ethical Hacking Professional" },
-        { name: "R Programming" },
-        { name: "CSWIP Welding Inspector Exam Preparation" },
-        { name: "Quality Assurance and Quality Control (QA/QC)" },
-        { name: "BGAS-CSWIP Painting and Coating Inspector Exam Preparation" },
-        { name: "Medical Coding Certification" },
-        { name: "Quality Management" } ],
-      about: "Security, data, cloud, design, inspection and quality.", more: "Courses in security, data, cloud, marketing and design, and for quality and inspection work." },
-    { id: "languages-and-exams", name: "Languages and Exams", open: "See language courses", pre: "", kind: "language course", list: [
-        { name: "IELTS for Global Opportunities" },
-        { name: "Advanced Spoken English" },
-        { name: "OET Exam Preparation" },
-        { name: "PTE Academic Exam Preparation" },
-        { name: "Spanish Language" },
-        { name: "TOEFL iBT Exam Preparation" },
-        { name: "SAT Exam Preparation" },
-        { name: "Advanced Arabic Language" },
-        { name: "Public Speaking" },
-        { name: "Business English" },
-        { name: "German Language" } ],
-      about: "IELTS, OET, PTE, TOEFL and SAT, and new languages.", more: "Get ready for an English or university entry exam, learn a language, or speak better in front of people." }
+        { name: "PMP (Project Management Professional)", price: [1500, 4500] } ] }
   ]
 };
 /* About all the Mini Master's programs, shown when that category is open */

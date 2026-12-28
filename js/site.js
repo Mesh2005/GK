@@ -6,8 +6,8 @@ const page = document.body.dataset.page;
 const query = new URLSearchParams(location.search);
 /* The pages of the TPK Academy: tpk-courses.html?program=… has the courses of a category, and &course=… is one course */
 const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), academyUrl = (g, c) => `tpk-courses.html?program=${g.id}${c ? `&course=${slug(c)}` : ""}`;
-/* a category and a course by their names in the address. "uk-diplomas-pmp-fidic" was a category before */
-const placeOf = (id, name) => { const old = id === "uk-diplomas-pmp-fidic", all = PROGRAMS.groups, g = old ? all.find(g => g.list.some(c => c.price && slug(c) === name)) : all.find(g => g.id === id); return [g, g && name ? g.list.find(c => slug(c) === name) : undefined]; };
+/* a category and a course by their names in the address. "uk-diplomas-pmp-fidic" was a category before. The two without a price have only the pages of their courses */
+const placeOf = (id, name) => { const old = id === "uk-diplomas-pmp-fidic", all = PROGRAMS.groups, g = old ? all.find(g => g.list.some(c => c.price && slug(c) === name)) : all.find(g => g.id === id), c = g && name ? g.list.find(c => slug(c) === name) : undefined; return g && !g.price && !c ? [] : [g, c]; };
 /* the older addresses, tpk-academy.html#category/course */
 if (page === "tpk-academy.html") {
   const old = () => { const [id, name] = location.hash.slice(1).split("/"), [g, c] = placeOf(id, name); if (g) location.replace(academyUrl(g, c)); };
@@ -306,7 +306,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
   /* spelling: a word nobody knows becomes the known word that is one or two letters away */
   let words = null;
   const near2 = (a, b, max) => { if (Math.abs(a.length - b.length) > max) return 9; let p = Array.from({ length: b.length + 1 }, (_, i) => i), pp = null; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let k = 1; k <= b.length; k++) { c[k] = Math.min(p[k] + 1, c[k - 1] + 1, p[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)); if (pp && a[i - 1] === b[k - 2] && a[i - 2] === b[k - 1]) c[k] = Math.min(c[k], pp[k - 2] + 1); } pp = p; p = c; } return p[b.length]; };
-  const TOPICS = [["uk-diplomas", "othm|uk diplomas?|level 3|level 5|extended diplomas?"], ["business-and-management", "pmp|project management professional|fidic|contract management|cpcm|chrp|rera|nlp|procurement|supply chain|logistics|train the trainer|front office|customer care|event management|contracts management|labor and immigration law"], ["accounting-and-finance", "acca|cma|cams|anti money laundering|sap b1|sap fico|sap mm|sap|ifrs|vat|corporate tax|cost accounting|management accounting"], ["it-engineering-and-quality", "cissp|sysops|aws|bim|power bi|excel|seo|autocad|3d studio max|ethical hacking|graphic design|interior design|r programming|load control"], ["it-engineering-and-quality", "cswip|bgas|qa|qc|medical coding|welding|quality management"], ["languages-and-exams", "toefl|pte|oet|sat exam|sat test|sat course|german language|german course|spanish|arabic|spoken english|business english|public speaking"]];
+  const TOPICS = [["uk-diplomas", "othm|uk diplomas?|level 5|extended diplomas?"], ["business-and-management", "pmp|project management professional|fidic|contracts? management"]];
   const spell = t => {
     words ??= new Set([...NOT, ...Object.keys(SAME), ...TOPICS.flatMap(x => x[1].replace(/\?/g, "").split(/[| ]/)), ..."fees price cost payment scholarship scholarships visa accommodation hostel loan ielts medicine medical veterinary flight ticket tickets free charity service sponsor russia china philippines georgia ukraine latvia lithuania poland bangladesh portugal slovenia slovakia estonia bosnia herzegovina belgium hong kong price timing documents passport apply application register enroll admission level levels requirements qualified eligible phone call number contact whatsapp email hours open opening address location office branch accreditation accredited recognised approved staff team lecturer counsellor founder director intake intakes start month semester abroad overseas country countries working online distance subject subjects business engineering psychology hotel tourism law diploma certificate bachelor master doctorate morning afternoon evening thanks hello today things your name help".split(" "), ...[...COURSES.map(c => c.name), ...LANDS.map(c => c.name), ...AREAS.map(a => a.name)].join(" ").toLowerCase().split(/[^a-z]+/).filter(w => w.length > 3)]);
     return t.split(" ").map(w => { if (w.length < 4 || words.has(w) || /\d/.test(w)) return w; const max = w.length > 6 ? 2 : 1; let best = null, d = max + 1; for (const x of words) if (x.length > 3 && x[0] === w[0]) { const n = near2(w, x, max); if (n < d) { d = n; best = x; } } return best || w; }).join(" ");
@@ -330,22 +330,20 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     const land = COUNTRIES.find(c => t.includes(` ${c.name.toLowerCase()} `)) || (says("america", "american", "united states") ? COUNTRIES.find(c => c.name === "USA") : says("uae", "emirates") ? COUNTRIES.find(c => c.name === "Dubai") : null);
     const uni = BOOKS.find(b => b.place === "India" && says(b.short.toLowerCase()) );
     if (says("ielts")) return { say: says("fees?", "prices?", "costs?", "how much", "pay") ? "IELTS Training is USD 200 for each program: the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays)." : says("time", "timing", "when", "days?", "hours?", "duration", "long", "weekend", "schedule") ? "The Extensive Program is Monday to Friday, 12 pm to 1 pm, for 4 weeks. The Weekend Batch is on 6 Saturdays, 3 pm to 6 pm. Times are in IST." : "Yes, we have IELTS Training with expert guidance, mock tests and study materials. Choose the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays).", links: [link("IELTS Training", "ielts.html")], tips: ["IELTS price", "IELTS timing", "Study abroad"] };
-    /* the last five categories: a word of the course opens it, with its price if it has one */
-    const asks = says("fees?", "prices?", "pricing", "costs?", "how much", "pay", "payments?"), mine = c => `${c.name} at TPK Academy is ${usd(c.price[0])} online or ${usd(c.price[1])} physical.`, own = TOPICS.map(([id, w]) => [id, w.split("|").find(x => says(x))]).find(x => x[1]);
+    /* the five main courses: a word of the course opens it, with its price */
+    const mine = c => `${c.name} at TPK Academy is ${usd(c.price[0])} online or ${usd(c.price[1])} physical.`, own = TOPICS.map(([id, w]) => [id, w.split("|").find(x => says(x))]).find(x => x[1]);
     if (own && !(land && !says("tpk"))) {
-      const g = PROGRAMS.groups.find(x => x.id === own[0]), uk = g.id === "uk-diplomas";
-      const about = uk && [["Tourism", "tourism", "hospitality", "hotel"], ["Information Technology", "in it", "it diploma", "information technology", "computer", "computing"], ["Business Management", "business"], ["Psychology", "psychology"], ["Education", "education", "teaching", "teacher"], ["Health", "health", "social care"], ["Account", "accounting", "accountancy"]].find(([, ...w]) => says(...w));
-      const c = g.list.filter(x => uk ? (!about || x.name.includes(about[0])) && (!says("level 3") || x.name.includes("Level 3")) && (!says("level 5", "extended") || x.name.includes("Level 5")) : new RegExp(` ${own[1]} `).test(clean(x.name.replace(/[()/,]/g, " ")))), one = c.length === 1 && c[0], known = (c.length ? c : g.list).filter(x => x.price);
-      const rest = `A counsellor will give you the price of ${one ? "this course" : known.length ? "the others" : "these courses"}. Use the WhatsApp button below.`;
-      return { say: one ? one.price ? mine(one) : asks ? rest : `Yes, we have ${one.name} at TPK Academy. Open it to see what you learn, how long it takes and who it is for.` : asks ? [...known.map(mine), rest].join(" ") : `Yes, we have ${g.list.length} courses in ${g.name} at TPK Academy.`,
-        links: one ? [link(one.name, academyUrl(g, one))] : [...(asks ? known.map(x => link(x.name, academyUrl(g, x))) : []), link(`See ${g.name}`, academyUrl(g))], tips: ["TPK Academy", "How to apply"] };
+      const g = PROGRAMS.groups.find(x => x.id === own[0]);
+      const about = (g.id === "uk-diplomas" ? [["Tourism", "tourism", "hospitality", "hotel"], ["Information Technology", "in it", "it diploma", "information technology", "computer", "computing"], ["Business Management", "business"]] : [["PMP", "pmp", "project management professional"], ["FIDIC", "fidic", "contracts? management"]]).find(([, ...w]) => says(...w));
+      const c = g.list.filter(x => !about || x.name.includes(about[0]));
+      return { say: c.map(mine).join(" "), links: c.map(x => link(x.name, academyUrl(g, x))), tips: ["TPK Academy", "How to apply"] };
     }
     /* the prices of the TPK Academy courses: online and physical */
     const priced = says("mini", "mini ?masters?") ? "mini-masters" : says("diplomas?", "foundation") ? "diplomas" : says("certificates?", "certificate courses?", "short courses?") ? "certificates" : "";
     if (says("fees?", "prices?", "pricing", "costs?", "how much", "pay", "payments?") && (priced && !(land && !says("tpk")) || says("tpk"))) {
       const of = PROGRAMS.groups.filter(g => g.price && (!priced || g.id === priced)), sum = g => `${g.id === "certificates" ? "A Certificate Course" : `A ${g.kind}${g.id === "mini-masters" ? " program" : ""}`} at TPK Academy is ${usd(g.price[0])} online or ${usd(g.price[1])} physical.${g.each ? ` Each course in it is ${usd(g.each[0])} online or ${usd(g.each[1])} physical.` : ""}`;
       const extra = PROGRAMS.groups.flatMap(g => g.list.filter(c => c.price && (!priced || priced === "diplomas" && g.id === "uk-diplomas")).map(c => [g, c]));
-      return { say: [...of.map(sum), ...extra.map(x => mine(x[1])), ...(priced ? [] : ["For the other courses, a counsellor will give you the price on WhatsApp."])].join(" "), links: [...of, ...new Set(extra.map(x => x[0]))].map(g => link(g.name, academyUrl(g))), tips: ["Certificate course price", "Professional Diploma price", "Mini Master's price"].filter((x, i) => PROGRAMS.groups[i].id !== priced) };
+      return { say: [...of.map(sum), ...extra.map(x => mine(x[1]))].join(" "), links: [...of.map(g => link(g.name, academyUrl(g))), ...(extra.length ? [link("All programs", "tpk-academy.html")] : [])], tips: ["Certificate course price", "Professional Diploma price", "Mini Master's price"].filter((x, i) => PROGRAMS.groups[i].id !== priced) };
     }
     const FREE = "Our service is 100% free, sponsored by Ganesh Ullam Charity. You pay only the actual costs, such as tuition, visa fees, flight tickets and accommodation.";
     if (!says("feel free") && says("free", "charity", "sponsor\\w*", "ganesh", "ullam", "service charges?", "your charges?", "agent fees?", "consult\\w* fees?")) return { say: FREE, links: [link("About our free service", "index.html#free")], tips: ["Scholarships", "How to apply"] };
@@ -815,24 +813,23 @@ const usd = n => `USD ${n.toLocaleString("en-US")}`, bothPrices = p => `<span cl
 /* The TPK Academy page: the categories, each with its own page */
 /* the logo without a ground: `plain` in its own colours for a light picture, `bright` for a photo, and both for the page, which shows the one that suits its colours */
 const chip = (...looks) => looks.map(x => `<img class="tpk-chip ${x}" src="assets/img/logo-clear${x === "bright" ? "-light" : ""}.webp" alt="The Pacific Kalvin Academy" width="480" height="214">`).join("");
-/* a card: a category, or one of the five main courses */
+/* the card of a category */
 const kindCard = (g, i, price = "") => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${price}<em class="btn">${g.open}</em></span></a>`;
 /* the drawn pictures have a light ground, green or blue */
 const paleOf = c => /^(pmp|fidic)/.test(slug(c)) ? "pale blue" : /^othm/.test(slug(c)) ? "pale" : "";
-const MORE = "tpk-courses.html?program=more", isMain = c => PROGRAMS.main.some(m => m.name === c.name);
 if ($("#programs")) {
   const first = PROGRAMS.groups.filter(g => g.price), own = PROGRAMS.main.map((m, k) => { const g = PROGRAMS.groups.find(g => g.list.some(c => c.name === m.name)), c = g.list.find(c => c.name === m.name);
     return `<a class="kind one" style="--i:${(first.length + k) % 4}" href="${academyUrl(g, c)}"><span class="cover ${paleOf(c)}"><img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667" loading="lazy">${chip("plain")}</span><span class="about"><b>${c.name}</b><span class="ticked">${m.facts.map(x => `<span>${x}</span>`).join("")}</span>${bothPrices(c.price)}<em class="btn">See details</em></span></a>`; });
-  $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${first.map((g, i) => kindCard(g, i, bothPrices(g.price))).join("")}${own.join("")}</div><p class="to-more"><a href="${MORE}">More courses</a></p>`;
+  $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${first.map((g, i) => kindCard(g, i, bothPrices(g.price))).join("")}${own.join("")}</div>`;
 }
 /* The page of a category, and the page of one course */
 if ($("#program")) {
   const box = $("#program"), [g, c] = placeOf(query.get("program"), query.get("course"));
-  const more = query.get("program") === "more"; if (!g && !more) location.replace("tpk-academy.html");
+  if (!g) location.replace("tpk-academy.html");
   const back = (url, text) => `<a class="way-back" href="${url}">${text}</a>`;
   const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
   /* the picture of a course, or a cover with its short name */
-  const cover = (g, c, lazy = "") => { const d = DETAILS[g.id][slug(c)] || {}; return d.mark ? `<span class="plate" data-in="${g.id}"><span>${d.mark}</span></span>` : `<img src="assets/courses/${d.pic || slug(c)}.webp" alt="" width="1000" height="667"${lazy}>`; };
+  const cover = (c, lazy = "") => `<img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667"${lazy}>`;
   const sumOf = (g, c) => { const p = c.price || g.price; return p ? `<strong>${usd(p[0])}</strong> online, <strong>${usd(p[1])}</strong> physical` : ""; };
   /* the short facts on a course card */
   const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}, sum = sumOf(g, c); if (d.card) return [...d.card, sum].filter(Boolean);
@@ -873,24 +870,20 @@ if ($("#program")) {
     document.title = `${full} | TPK Academy`;
     /* the drawn pictures have a light ground */
     const pale = paleOf(c);
-    box.innerHTML = `<div class="ways-back">${isMain(c) ? back("tpk-academy.html", "TPK Academy") : back(academyUrl(g), g.name)}</div><div class="intro"><figure class="${pale || "shaded"}">${cover(g, c)}${chip(pale ? "plain" : "bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
+    box.innerHTML = `<div class="ways-back">${g.price ? back(academyUrl(g), g.name) : back("tpk-academy.html", "TPK Academy")}</div><div class="intro"><figure class="${pale || "shaded"}">${cover(c)}${chip(pale ? "plain" : "bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
       <div class="within">${inside}</div>
-      <div class="ways-back low">${isMain(c) ? "" : back(academyUrl(g), `All ${g.name}`)}${back("tpk-academy.html", "TPK Academy")}</div>`;
+      <div class="ways-back low">${g.price ? back(academyUrl(g), `All ${g.name}`) : ""}${back("tpk-academy.html", "TPK Academy")}</div>`;
   };
   const lay = g => {
     document.title = `${g.name} | TPK Academy`; $("#program-name").textContent = g.name;
-    $("#program-back").innerHTML = g.price ? back("tpk-academy.html", "TPK Academy") : back(MORE, "More courses");
+    $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
     box.innerHTML = `<div class="list-head"><span class="both">${chip("plain", "bright")}</span><p>${g.more}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
       ${g.id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h2 class="mid">How a Mini Master's works</h2><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol>` : ""}
-      ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}">${cover(g, c, ' loading="lazy"')}<b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></a></li>`).join("")}</ul>
+      ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}">${cover(c, ' loading="lazy"')}<b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></a></li>`).join("")}</ul>
       ${g.id === "mini-masters" ? `<h2 class="mid">Good to know</h2><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
-      <div class="ways-back low">${g.price ? "" : back(MORE, "More courses")}${back("tpk-academy.html", "TPK Academy")}</div>`;
+      <div class="ways-back low">${back("tpk-academy.html", "TPK Academy")}</div>`;
   };
   if (c) { $(".top").remove(); box.classList.add("alone"); read(g, c); } else if (g) lay(g);
-  else if (more) {
-    document.title = "More courses | TPK Academy"; $("#program-name").textContent = "More courses"; $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
-    box.innerHTML = `<div class="trio five shown">${PROGRAMS.groups.filter(g => !g.price).map((g, i) => kindCard(g, i)).join("")}</div>`;
-  }
 }
 
 /* the panels on the home page: rows of real course names, moving slowly */
