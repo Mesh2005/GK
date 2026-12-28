@@ -322,7 +322,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     if (says("ielts")) return { say: says("fees?", "prices?", "costs?", "how much", "pay") ? "IELTS Training is USD 200 for each program: the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays)." : says("time", "timing", "when", "days?", "hours?", "duration", "long", "weekend", "schedule") ? "The Extensive Program is Monday to Friday, 12 pm to 1 pm, for 4 weeks. The Weekend Batch is on 6 Saturdays, 3 pm to 6 pm. Times are in IST." : "Yes, we have IELTS Training with expert guidance, mock tests and study materials. Choose the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays).", links: [link("IELTS Training", "ielts.html")], tips: ["IELTS price", "IELTS timing", "Study abroad"] };
     /* the prices of the TPK Academy courses: online and physical */
     const priced = says("mini", "mini ?masters?") ? "mini-masters" : says("diplomas?", "foundation") ? "diplomas" : says("certificates?", "certificate courses?", "short courses?") ? "certificates" : "";
-    if (says("fees?", "prices?", "pricing", "costs?", "how much", "pay", "payments?") && (priced && !(land && !says("aies", "tpk", "american institute")) || says("tpk", "aies", "american institute", "extended studies"))) {
+    if (says("fees?", "prices?", "pricing", "costs?", "how much", "pay", "payments?") && (priced && !(land && !says("tpk")) || says("tpk"))) {
       const of = PROGRAMS.groups.filter(g => !priced || g.id === priced), sum = g => `${g.id === "certificates" ? "A Certificate Course" : `A ${g.kind}${g.id === "mini-masters" ? " program" : ""}`} at TPK Academy is ${usd(g.price[0])} online or ${usd(g.price[1])} physical.${g.each ? ` Each course in it is ${usd(g.each[0])} online or ${usd(g.each[1])} physical.` : ""}`;
       return { say: of.map(sum).join(" "), links: of.map(g => link(g.name, `tpk-academy.html#${g.id}`)), tips: ["Certificate course price", "Professional Diploma price", "Mini Master's price"].filter((x, i) => PROGRAMS.groups[i].id !== priced) };
     }
@@ -339,7 +339,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     }
     if (says("scholarships?", "financial", "discounts?")) return { say: QUESTIONS[2].a, links: [link("Ask about a scholarship", "contact.html?course=Scholarship")], tips: ["How to apply", "Opening hours"] };
     const kind = PROGRAMS.groups.find(g => g.id === (says("mini", "mini masters?") ? "mini-masters" : says("professional diplomas?") ? "diplomas" : says("certificate courses?", "short courses?") ? "certificates" : ""));
-    if (kind || says("aies", "american institute", "extended studies")) return { say: kind ? `We have ${kind.list.length} ${kind.name} at TPK Academy, authorized by the ${PROGRAMS.by}. ${kind.more}` : `TPK Academy has ${PROGRAMS.by} authorized courses in three groups.`, links: kind ? [link(`See ${kind.name}`, `tpk-academy.html#${kind.id}`)] : PROGRAMS.groups.map(g => link(g.name, `tpk-academy.html#${g.id}`)) };
+    if (kind) return { say: `We have ${kind.list.length} ${kind.name} at TPK Academy. ${kind.more}`, links: [link(`See ${kind.name}`, `tpk-academy.html#${kind.id}`)] };
     if (says("hybrid", "your academy", "physical academy", "tpk")) return { say: SITE.ownCourses, links: [link("TPK Academy", "tpk-academy.html")] };
     if (says("bridge", "bridging", "no a l", "without a l", "dont have a l", "failed a l", "after o l", "o l only", "only o l", "o l")) return { say: "No A/L? You can do a bridge course first and then start your degree.", links: [link("Ask a counsellor", "contact.html?course=Bridge%20course")], tips: ["Study abroad", "Scholarships"] };
     if (says("a l", "al", "advanced level", "entry", "qualifications?", "requirements?", "eligible", "eligibility", "passes")) return { say: QUESTIONS[0].a, links: [link("Ask a counsellor", "contact.html")], tips: ["Bridge course", "Study abroad"] };
@@ -386,7 +386,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
         : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
     }
     if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#countries")] };
-    if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. The ${PROGRAMS.by} authorized courses at TPK Academy can be studied online or physically.`, links: [link("See the countries", "study-abroad.html"), link("TPK Academy", "tpk-academy.html")] };
+    if (says("online", "distance", "work", "working", "job", "part time")) return { say: `We help you study at a physical university abroad. The certificates, diplomas and Mini Master's at TPK Academy can be studied online or physically.`, links: [link("See the countries", "study-abroad.html"), link("TPK Academy", "tpk-academy.html")] };
     if (says("courses?", "class", "classes", "programs?", "programmes?", "degrees?", "subjects?")) return { say: `We have 155+ degree programs: MBBS, B.Eng, B.Sc, MBA, M.Sc and PhD. Type a subject, such as business, or search the full list.`, links: [link("Search all courses", "courses.html")] };
     return { say: say("none", [`Sorry, I don't know that one yet. ${human}`, `I'm not sure about that. ${human}`]), tips: START };
   };
@@ -791,18 +791,16 @@ if ($("#clock")) {
 }
 $$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
 const usd = n => `USD ${n.toLocaleString("en-US")}`, bothPrices = p => `<span class="fee-line"><span>Online <strong>${usd(p[0])}</strong></span><span>Physical <strong>${usd(p[1])}</strong></span></span>`;
-/* The TPK Academy page: one big button opens three categories, a category opens its courses */
+/* The TPK Academy page: three categories, and a category opens its courses */
 if ($("#programs")) {
   const box = $("#programs"), logo = '<img class="tpk-chip" src="assets/img/logo-360.webp" alt="The Pacific Kalvin Academy" width="360" height="159">';
-  box.innerHTML = `<button class="gate" aria-expanded="false" aria-controls="kinds"><span class="names" aria-hidden="true" data-from="programs" data-rows="5"></span><span class="gate-logo" aria-hidden="true"><span class="three grand">${solidLogo(false)}</span><img class="aies-round" src="assets/img/aies-badge.webp" alt="" width="640" height="640"></span><b>${PROGRAMS.by} authorized Courses</b><i aria-hidden="true"></i></button>
-    <div class="unroll" id="kinds" inert><div><div class="with-badge"><h2>Choose a program</h2><img src="assets/img/aies-badge-wide.webp" alt="Authorized Education Agent, ${PROGRAMS.by}" width="1100" height="332"></div><div class="trio">${PROGRAMS.groups.map((g, i) => `<button class="kind" style="--i:${i}" aria-expanded="false" aria-controls="courses-in" data-id="${g.id}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${logo}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${bothPrices(g.price)}<em class="btn">${g.open}</em></span></button>`).join("")}</div>
+  box.innerHTML = `<div class="unroll shown" id="kinds"><div><h2>Choose a program</h2><div class="trio">${PROGRAMS.groups.map((g, i) => `<button class="kind" style="--i:${i}" aria-expanded="false" aria-controls="courses-in" data-id="${g.id}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${logo}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${bothPrices(g.price)}<em class="btn">${g.open}</em></span></button>`).join("")}</div>
     <div class="unroll" id="courses-in" inert><div aria-live="polite"></div></div></div></div>`;
-  const gate = $(".gate", box), fold = $("#kinds"), inner = $("#courses-in"), kinds = $$(".kind", box);
+  const inner = $("#courses-in"), kinds = $$(".kind", box);
   const still = document.documentElement.classList.contains("calm");
   const show = (f, on) => { f.classList.toggle("shown", on); f.inert = !on; };
   const keep = id => { try { history.replaceState(history.state, "", id ? `#${id}` : location.pathname + location.search); } catch {} };
   const go = x => setTimeout(() => scrollTo({ top: x.getBoundingClientRect().top + scrollY - 90, behavior: still ? "instant" : "smooth" }), still ? 0 : 260);
-  const door = on => { gate.setAttribute("aria-expanded", on); box.classList.toggle("opened", on); show(fold, on); };
   const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), shot = c => `assets/courses/${slug(c)}.webp`;
   /* one course: a sheet comes up with its photo and what is inside */
   const sheet = document.createElement("div"); sheet.className = "riser"; sheet.hidden = true; document.body.append(sheet);
@@ -813,18 +811,18 @@ if ($("#programs")) {
   /* the short facts on a course card */
   const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}, sum = `<strong>${usd(g.price[0])}</strong> online, <strong>${usd(g.price[1])}</strong> physical`;
     return (g.id === "certificates" ? ["2 weeks", d.facts ? d.facts.split(" | ")[0] : (d.hours || "14 to 28 hours of study in total").replace(/^.*?, /, ""), "Professional Certificate of Completion"]
-      : g.id === "diplomas" ? ["4 levels, from Foundation to Professional", "20 courses, 5 in each level", d.time, d.degree && "Can lead to a Bachelor's degree at IAU"]
+      : g.id === "diplomas" ? ["4 levels, from Foundation to Professional", "20 courses, 5 in each level", d.time]
       : ["5 advanced courses", d.area, "At least one year of work experience"]).filter(Boolean).concat(sum); };
   const read = (g, c, by) => {
     const full = g.id === "certificates" ? c.name : g.pre + c.name;
-    /* everything the institute's page says about the course, in DETAILS */
+    /* the details of the course, in DETAILS */
     const d = DETAILS[g.id][slug(c)] || {}, short = g.id === "certificates", mini = g.id === "mini-masters", part = (title, html) => html ? `<section><h3>${title}</h3>${html}</section>` : "", list = (t, k) => t ? rows(t).replace("<ul", `<ul class="${k}"`) : "";
     const coded = (t, codes) => { const k = (codes || "").split(" "); return `<ul>${t.split(" | ").map((x, i) => `<li>${x}${k[i] ? `<small>${k[i]}</small>` : ""}</li>`).join("")}</ul>`; };
     const steps = (all, k) => `<ol class="climbs ${k}">${all.map(([n, t, note], i) => `<li style="--i:${i}"><h4>${n}</h4>${note ? `<p>${note}</p>` : ""}${t}</li>`).join("")}</ol>`;
     const facts = short ? [["Length", "2 weeks"], ["Study time", d.hours || "1 to 2 hours a day, 14 to 28 hours in total"], ["You receive", "Professional Certificate of Completion"], ...(d.facts ? [["In the course", d.facts.replace(/ \| /g, "<br>")]] : [])] : mini ? [["Courses", "5 advanced courses"], ["Subject", d.area], ["You need", "At least one year of work experience in the field"], ["You receive", "Mini Master's credential, not a degree"]] : [["Levels", "4 levels, one after the other"], ["Courses", "20 courses, 5 in each level"], ...(d.time ? [["Length", d.time]] : []), ["You receive", "Professional Diploma, not a degree"]];
     const one = g.each && `<p class="per-one">Each course: ${bothPrices(g.each)}</p>`, five = d.five && `<ol class="fives">${c.mini.split(" | ").map((n, i) => { const x = d.five[i]; return `<li><div><h4>${n}</h4><small>${d.codes.split(" ")[i]}</small>${bothPrices(g.each)}</div><div><p>${x.over}</p>${list(x.can, "able")}<p class="use"><strong>Useful for:</strong> ${x.where.split(" | ").map((w, k) => k ? w[0].toLowerCase() + w.slice(1) : w).join(", ")}.</p></div></li>`; }).join("")}</ol>`;
     const taught = five || (d.weeks ? steps(d.weeks.map((t, i) => [`${d.parts || "Week"} ${i + 1}`, rows(t)]), "pair") : d.modules ? steps(d.modules.map(([n, t], i) => [`${i + 1}. ${n}`, rows(t)]), "trios") : g.id === "diplomas" ? steps([["Foundation Diploma", coded(FOUNDATION, "ENG101 MATH201 PSY201 POL101 CS101"), "General studies. These courses are optional support."], ["Diploma", coded(c.levels[0], d.codes?.[0]), "Finish all five to move up."], ["Advanced Diploma", coded(c.levels[1], d.codes?.[1]), "Finish all five to move up."], ["Professional Diploma", coded(c.levels[2], d.codes?.[2]), "Finish all five to complete the program."]], "") + one : `${list(d.topics, "topics")}<p class="ask-five">The program has 5 advanced courses. Each one is <strong>${usd(g.each[0])}</strong> online or <strong>${usd(g.each[1])}</strong> physical.<br><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, please send me the five courses of ${full} at TPK Academy.`)}">Ask for the list of the five courses on WhatsApp</a></p>`);
-    const jobs = "You can try virtual job simulations through The Forage. They copy real tasks from a workplace.", after = short ? ["The American Institute of Extended Studies issues your certificate when you have met all the course requirements.", jobs] : mini ? ["The American Institute of Extended Studies issues your credential when you have completed all five courses.", jobs, "The institute's Career Services help with job search, CVs, cover letters and internships."] : ["You can go on to a Mini Master's program.", ...(d.degree ? ["All 20 courses count towards a Bachelor's degree at International American University (IAU), under its agreement with the institute. IAU has campuses in Irvine, California, and Bordeaux, France. Its admission rules apply."] : []), jobs, "The institute's Career Services help with job search, CVs, cover letters and internships."];
+    const jobs = "You can try virtual job simulations through The Forage. They copy real tasks from a workplace.", after = short ? ["You receive your certificate when you have met all the course requirements.", jobs] : mini ? ["You receive your credential when you have completed all five courses.", jobs] : ["You can go on to a Mini Master's program.", jobs];
     const inside = `<dl class="facts-row">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       ${part("Two ways to study", waysOf(g))}
       ${part("What you will be able to do", list(d.can, "able"))}
@@ -833,7 +831,7 @@ if ($("#programs")) {
       ${part("Where you can use it", list(d.where, "topics"))}
       ${part("When you finish", `<ul class="plain">${after.map(x => `<li>${x}</li>`).join("")}</ul>`)}`;
     sheet.innerHTML = `<button class="behind" tabindex="-1" aria-hidden="true"></button><div class="page-up" role="dialog" aria-modal="true" aria-labelledby="sheet-name" tabindex="-1"><button class="shut-up" aria-label="Close"></button>
-      <div class="intro"><figure><img src="${shot(c)}" alt="" width="1000" height="667">${logo}</figure><div><h2 id="sheet-name">${full}</h2><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy, authorized by the ${PROGRAMS.by}.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
+      <div class="intro"><figure><img src="${shot(c)}" alt="" width="1000" height="667">${logo}</figure><div><h2 id="sheet-name">${full}</h2><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
       <div class="within">${inside}</div></div>`;
     clearTimeout(gone); from = by || from; sheet.dataset.group = g.id; sheet.hidden = false; sheet.offsetWidth; sheet.classList.add("lifted"); document.documentElement.classList.add("held");
     ["#header", "#main", "#footer"].forEach(x => { $(x).inert = true; });
@@ -844,16 +842,15 @@ if ($("#programs")) {
     const g = PROGRAMS.groups.find(x => x.id === id);
     kinds.forEach(k => { const on = k.dataset.id === id; k.classList.toggle("on", on); k.setAttribute("aria-expanded", on); });
     show(inner, !!g); if (!g) return;
-    $("div", inner).innerHTML = `<div class="list-head">${logo}<div><h2>${g.name} at TPK Academy</h2><p>${g.more} Authorized by the ${PROGRAMS.by}.</p></div><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
+    $("div", inner).innerHTML = `<div class="list-head">${logo}<div><h2>${g.name} at TPK Academy</h2><p>${g.more}</p></div><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
       ${id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h3 class="mid">How a Mini Master's works</h3><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol><h3 class="mid">Two ways to study</h3>` : ""}${waysOf(g)}
       ${id === "mini-masters" ? `<h3 class="mid">All ${g.list.length} programs</h3>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><button data-c="${i}" aria-haspopup="dialog"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></button></li>`).join("")}</ul>
       ${id === "mini-masters" ? `<h3 class="mid">Good to know</h3><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}`;
     $$(".titles button", inner).forEach(x => { x.onclick = () => read(g, g.list[x.dataset.c], x); });
   };
-  gate.onclick = () => { const on = !box.classList.contains("opened"); door(on); if (!on) pick(); keep(on ? "programs" : ""); if (on) go(gate); };
-  kinds.forEach(k => { k.onclick = () => { const id = k.classList.contains("on") ? "" : k.dataset.id; pick(id); keep(id || "programs"); if (id) go(inner); }; });
+  kinds.forEach(k => { k.onclick = () => { const id = k.classList.contains("on") ? "" : k.dataset.id; pick(id); keep(id); if (id) go(inner); }; });
   /* a link with the name of a category opens it, and so does coming back from the form */
-  const start = () => { const [id, name] = location.hash.slice(1).split("/"), g = PROGRAMS.groups.find(x => x.id === id), c = g && name && g.list.find(x => slug(x) === name); shut(); if (id === "programs" || g) { door(true); pick(id); if (g) go(inner); if (c) read(g, c, $(`[data-c="${g.list.indexOf(c)}"]`, inner)); } };
+  const start = () => { const [id, name] = location.hash.slice(1).split("/"), g = PROGRAMS.groups.find(x => x.id === id), c = g && name && g.list.find(x => slug(x) === name); shut(); if (g) { pick(id); go(inner); if (c) read(g, c, $(`[data-c="${g.list.indexOf(c)}"]`, inner)); } };
   start(); addEventListener("hashchange", start);
 }
 

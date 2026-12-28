@@ -347,7 +347,7 @@ const SHORT = [
   { name: "Sustainable Business Practices", about: "Run a business that is good for people and the planet, and still earns.", learn: "What sustainability means for a company | Climate, resources and waste | Fair work and ethics | A cleaner supply chain | Planning a sustainable business" }
 ];
 /* The fields of the Professional Diplomas and the Mini Master's. `levels`: the courses of levels 2, 3 and 4 (level 1, FOUNDATION, is the same for all).
-   `mini`: the five courses of the Mini Master's, where the institute shows them. `noMini`: there is no Mini Master's in this field. */
+   `mini`: the five courses of the Mini Master's, where we have the list. `noMini`: there is no Mini Master's in this field. */
 const FOUNDATION = "English Composition | College Algebra | Introduction to Psychology | Introduction to International Politics | Introduction to Computer Science";
 const FIELDS = [
   { name: "Accounting", about: "Read and prepare the numbers a business runs on, from the first ledger to cost control and professional ethics.",
@@ -395,7 +395,6 @@ const FIELDS = [
 ];
 /* `pre` goes before the course name in the application form. `price`: US dollars online and physical, `each`: the same for one course inside the program */
 const PROGRAMS = {
-  by: "American Institute of Extended Studies",
   groups: [
     { id: "certificates", name: "Certificate Courses", open: "See certificate courses", pre: "Certificate course: ", kind: "Certificate course", list: SHORT, price: [100, 300],
       about: "Learn one useful skill at a time.", more: "Each course teaches one skill and takes about 2 weeks." },
@@ -405,9 +404,9 @@ const PROGRAMS = {
       about: "Go deeper into the field you work in. This is not a degree.", more: "Each program has 5 advanced courses in one field, for people with at least one year of work experience in it. It is not a degree." }
   ]
 };
-/* What the institute says about all its Mini Master's programs, shown when that category is open */
+/* About all the Mini Master's programs, shown when that category is open */
 const MINI_INFO = {
   lead: "A Mini Master's is a short, demanding program for professionals, managers and anyone who wants to go further in their field. You widen what you know, get better at planning and practical work, and show that you keep learning.",
-  steps: [["Choose your field", "There are 18 programs in business, marketing, education, health, hospitality, science and technology. Pick the one that fits your work and your goals."], ["Study five advanced courses", "Each course has a clear structure, looks at real use in the workplace, and ends with required assessments."], ["Receive your credential", "Meet all the program requirements and the American Institute of Extended Studies issues your Mini Master's credential."]],
-  facts: [["Who can join", "People with at least one year of work experience in the field, who finished high school or have an equal qualification."], ["What to have ready", "Your highest qualification certificate, your academic transcript, and a valid ID or passport."], ["When you can start", "Online study is open all year. You start within 7 days after you are accepted. The institute answers an application within 5 working days."], ["Exams", "The institute's exam series are in March, June, September and December. For online study there is no fixed season."], ["How you are graded", "By the institute's official assessments: work during the course, such as quizzes, assignments and presentations, and a final exam or project."], ["What comes with it", "Course materials, learning resources and help with your studies, plus an academic transcript."], ["Practice with real tasks", "Virtual job simulations through The Forage, made by employers. You do them in your own time and practise decisions and tasks from a real workplace."], ["Help with your career", "The institute's Career Services help with job search, CVs, cover letters and internships."], ["Is it a degree?", "No. It is professional study and does not replace a Bachelor's, Master's or PhD."], ["Coming from a diploma?", "When you finish a Professional Diploma, you can go on to a Mini Master's."]]
+  steps: [["Choose your field", "There are 18 programs in business, marketing, education, health, hospitality, science and technology. Pick the one that fits your work and your goals."], ["Study five advanced courses", "Each course has a clear structure, looks at real use in the workplace, and ends with required assessments."], ["Receive your credential", "Meet all the program requirements and you receive your Mini Master's credential."]],
+  facts: [["Who can join", "People with at least one year of work experience in the field, who finished high school or have an equal qualification."], ["What to have ready", "Your highest qualification certificate, your academic transcript, and a valid ID or passport."], ["When you can start", "Online study is open all year."], ["Exams", "The exam series are in March, June, September and December. For online study there is no fixed season."], ["How you are graded", "By official assessments: work during the course, such as quizzes, assignments and presentations, and a final exam or project."], ["What comes with it", "Course materials, learning resources and help with your studies."], ["Practice with real tasks", "Virtual job simulations through The Forage, made by employers. You do them in your own time and practise decisions and tasks from a real workplace."], ["Is it a degree?", "No. It is professional study and does not replace a Bachelor's, Master's or PhD."], ["Coming from a diploma?", "When you finish a Professional Diploma, you can go on to a Mini Master's."]]
 };
