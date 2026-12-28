@@ -561,7 +561,7 @@ if ($("#globe") && typeof LAND !== "undefined") {
   const tellNow = () => { if (!box) return; const c = trips[now].c, n = COURSES.filter(x => x.place === spot(c)).length; box.innerHTML = `<p>${flag(c.name)}<b>${spot(c)}</b></p><p>Usual intake: ${monthsOf(c)}. ${n ? `${n} ${n === 1 ? "course" : "courses"} here.` : "Ask us for courses."}</p>`; };
   const pick = i => { if (i === now) return; now = i; since = performance.now(); rows.forEach((x, k) => x.classList.toggle("on", k === i)); tellNow(); };
   rows.forEach((x, i) => { x.onpointerenter = x.onfocus = () => { held = true; pick(i); }; x.onpointerleave = x.onblur = () => { held = false; since = performance.now(); }; });
-  rows[0].classList.add("on"); tellNow();
+  rows[0]?.classList.add("on"); tellNow();
   const sheet = document.createElement("canvas"), p = sheet.getContext("2d");
   const paint = (r, cx, cy, cl, sl, ct, st) => {
     if (sheet.width !== cv.width) sheet.width = sheet.height = cv.width;
