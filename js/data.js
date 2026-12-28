@@ -393,15 +393,21 @@ const FIELDS = [
   { name: "Tourism and Hospitality Management", about: "Travel, food, events and guest service, and how to manage them well.",
     levels: ["Orientation to the Hospitality Industry | Technology in the Tourism/Hospitality Industry | Hospitality Strategic Marketing | Human Resources Management in Service Organizations | Restaurant Management Operations", "Food Culture and Tourism | International Travel and Tourism | Dynamics of Tourism and Sustainability | Interpersonal Communication | Organizational Behavior", "Catering Management | Travel Writing and Destination Branding | Hospitality Leadership and Supervision | Hospitality Analytics and Revenue Management | Hospitality Law"] }
 ];
-/* `pre` goes before the course name in the application form */
+/* `pre` goes before the course name in the application form. `price`: US dollars online and physical, `each`: the same for one course inside the program */
 const PROGRAMS = {
   by: "American Institute of Extended Studies",
   groups: [
-    { id: "certificates", name: "Certificate Courses", open: "See certificate courses", pre: "Certificate course: ", kind: "Certificate course", list: SHORT,
+    { id: "certificates", name: "Certificate Courses", open: "See certificate courses", pre: "Certificate course: ", kind: "Certificate course", list: SHORT, price: [100, 300],
       about: "Learn one useful skill at a time.", more: "Each course teaches one skill and takes about 2 weeks." },
-    { id: "diplomas", name: "Professional Diplomas", open: "See diplomas", pre: "Professional Diploma in ", kind: "Professional Diploma", list: FIELDS,
+    { id: "diplomas", name: "Professional Diplomas", open: "See diplomas", pre: "Professional Diploma in ", kind: "Professional Diploma", list: FIELDS, price: [1400, 4200], each: [70, 210],
       about: "Go through one field step by step.", more: "Each diploma has 4 levels with 5 courses in each." },
-    { id: "mini-masters", name: "Mini Master's Programs", open: "See Mini Master's", pre: "Mini Master's in ", kind: "Mini Master's", list: FIELDS.filter(f => !f.noMini),
-      about: "Go deeper into the field you work in. This is not a degree.", more: "Each program has 5 advanced courses, for people with at least one year of work experience in the field. It is not a degree." }
+    { id: "mini-masters", name: "Mini Master's Programs", open: "See Mini Master's", pre: "Mini Master's in ", kind: "Mini Master's", list: FIELDS.filter(f => !f.noMini), price: [500, 1500], each: [100, 300],
+      about: "Go deeper into the field you work in. This is not a degree.", more: "Each program has 5 advanced courses in one field, for people with at least one year of work experience in it. It is not a degree." }
   ]
+};
+/* What the institute says about all its Mini Master's programs, shown when that category is open */
+const MINI_INFO = {
+  lead: "A Mini Master's is a short, demanding program for professionals, managers and anyone who wants to go further in their field. You widen what you know, get better at planning and practical work, and show that you keep learning.",
+  steps: [["Choose your field", "There are 18 programs in business, marketing, education, health, hospitality, science and technology. Pick the one that fits your work and your goals."], ["Study five advanced courses", "Each course has a clear structure, looks at real use in the workplace, and ends with required assessments."], ["Receive your credential", "Meet all the program requirements and the American Institute of Extended Studies issues your Mini Master's credential."]],
+  facts: [["Who can join", "People with at least one year of work experience in the field, who finished high school or have an equal qualification."], ["What to have ready", "Your highest qualification certificate, your academic transcript, and a valid ID or passport."], ["When you can start", "Online study is open all year. You start within 7 days after you are accepted. The institute answers an application within 5 working days."], ["Exams", "The institute's exam series are in March, June, September and December. For online study there is no fixed season."], ["How you are graded", "By the institute's official assessments: work during the course, such as quizzes, assignments and presentations, and a final exam or project."], ["What comes with it", "Course materials, learning resources and help with your studies, plus an academic transcript."], ["Practice with real tasks", "Virtual job simulations through The Forage, made by employers. You do them in your own time and practise decisions and tasks from a real workplace."], ["Help with your career", "The institute's Career Services help with job search, CVs, cover letters and internships."], ["Is it a degree?", "No. It is professional study and does not replace a Bachelor's, Master's or PhD."], ["Coming from a diploma?", "When you finish a Professional Diploma, you can go on to a Mini Master's."]]
 };
