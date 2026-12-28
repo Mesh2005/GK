@@ -330,7 +330,7 @@ const COURSES = [
   { name: "UK Diploma in Psychology", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
 ];
 
-/* The TPK Academy page: the big button opens the three categories in PROGRAMS, a category opens its courses, a course opens its details.
+/* The TPK Academy page: a category in PROGRAMS opens its courses, a course opens its details.
    The photos are in assets/courses and have the name of the course, in small letters with - between the words.
    Certificate courses: `learn` lists the topics. */
 const SHORT = [
@@ -401,7 +401,15 @@ const PROGRAMS = {
     { id: "diplomas", name: "Professional Diplomas", open: "See diplomas", pre: "Professional Diploma in ", kind: "Professional Diploma", list: FIELDS, price: [1400, 4200], each: [70, 210],
       about: "Go through one field step by step.", more: "Each diploma has 4 levels with 5 courses in each." },
     { id: "mini-masters", name: "Mini Master's Programs", open: "See Mini Master's", pre: "Mini Master's in ", kind: "Mini Master's", list: FIELDS.filter(f => !f.noMini), price: [500, 1500], each: [100, 300],
-      about: "Go deeper into the field you work in. This is not a degree.", more: "Each program has 5 advanced courses in one field, for people with at least one year of work experience in it. It is not a degree." }
+      about: "Go deeper into the field you work in. This is not a degree.", more: "Each program has 5 advanced courses in one field, for people with at least one year of work experience in it. It is not a degree." },
+    /* each course here has its own price. Their details are in details-more.js */
+    { id: "uk-diplomas-pmp-fidic", name: "UK Diplomas, PMP and FIDIC", open: "See these courses", pre: "", kind: "course", from: [1500, 4500], list: [
+        { name: "OTHM Level 5 Extended Diploma in Tourism and Hospitality Management", price: [6050, 9050] },
+        { name: "PMP (Project Management Professional)", price: [1500, 4500] },
+        { name: "OTHM Level 5 Extended Diploma in Information Technology", price: [4750, 9500] },
+        { name: "FIDIC Contracts (Contract Management)", price: [1800, 4500] },
+        { name: "OTHM Level 5 Extended Diploma in Business Management", price: [6050, 12500] } ],
+      about: "Three UK diplomas awarded by OTHM, and two courses for project work.", more: "Three Level 5 Extended Diplomas awarded by OTHM in the UK, and two courses for people who work on projects and contracts." }
   ]
 };
 /* About all the Mini Master's programs, shown when that category is open */
