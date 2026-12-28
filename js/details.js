@@ -1,4 +1,4 @@
-/* The full details of the TPK Academy courses, for the page tpk-academy.html.
+/* The full details of the TPK Academy courses, for the page tpk-courses.html.
    `over`: about the course, `can`: what you can do afterwards, `weeks` or `modules`: what is taught when, `test`: how it is graded, `where`: where the skills are used,
    `codes`: the course numbers, in the order of `levels` in data.js, `topics`: what the program covers, where there is no more,
    `five`: each of the five courses, `area`: the subject group */

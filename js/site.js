@@ -4,6 +4,13 @@ const waLink = text => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent
 const calm = document.documentElement.classList.contains("calm");
 const page = document.body.dataset.page;
 const query = new URLSearchParams(location.search);
+/* The pages of the TPK Academy: tpk-courses.html?program=… has the courses of a category, and &course=… is one course */
+const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), academyUrl = (g, c) => `tpk-courses.html?program=${g.id}${c ? `&course=${slug(c)}` : ""}`;
+/* the older addresses, tpk-academy.html#category/course */
+if (page === "tpk-academy.html") {
+  const old = () => { const [id, name] = location.hash.slice(1).split("/"), g = PROGRAMS.groups.find(x => x.id === id); if (g) location.replace(academyUrl(g, name && g.list.find(x => slug(x) === name))); };
+  old(); addEventListener("hashchange", old);
+}
 
 /* Every photo has lighter copies (name-500.webp and so on). The browser picks the one that fits the screen.
    A photo that is not in this list is simply loaded as it is, so give a new photo a new file name. */
@@ -51,7 +58,7 @@ const ICONS = {
 const icon = name => `<svg class="flat" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
 /* the countries belong to the Study Abroad icon */
 const ITEMS = PAGES.filter(p => !p.inside && !p.quiet);
-const itemOf = file => { const p = PAGES.find(p => p.page === file); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
+const itemOf = file => { const p = PAGES.find(p => p.page === (file === "tpk-courses.html" ? "tpk-academy.html" : file)); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
 const here = p => p === itemOf(page);
 /* The client's logo as sharp shapes. `draw`: a line of light draws TPK, then colour fills it. `glass`: clear letters with the blue and
    green wave moving inside. `both`: glass letters that draw themselves */
@@ -324,14 +331,14 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     /* the UK diplomas, PMP and FIDIC: each has its own price */
     const mine = c => `${c.name} at TPK Academy is ${usd(c.price[0])} online or ${usd(c.price[1])} physical.`, own = TOPICS.findIndex(x => says(...x.split("|")));
     if (own >= 0) {
-      const uk = OWN.list.filter(c => c.name.startsWith("OTHM")), one = own < 2 ? OWN.list.find(c => c.name.startsWith(["PMP", "FIDIC"][own])) : says("tourism", "hospitality", "hotel") ? uk[0] : says("in it", "it diploma", "information technology", "computer", "computing") ? uk[1] : says("business") ? uk[2] : null, page = c => link(c.name, `tpk-academy.html#${OWN.id}/${c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`);
-      return { say: (one ? [one] : uk).map(mine).join(" "), links: (one ? [one] : uk).map(page), tips: one ? ["UK diplomas", "How to apply"] : ["PMP", "FIDIC"] };
+      const uk = OWN.list.filter(c => c.name.startsWith("OTHM")), one = own < 2 ? OWN.list.find(c => c.name.startsWith(["PMP", "FIDIC"][own])) : says("tourism", "hospitality", "hotel") ? uk[0] : says("in it", "it diploma", "information technology", "computer", "computing") ? uk[1] : says("business") ? uk[2] : null, open = c => link(c.name, academyUrl(OWN, c));
+      return { say: (one ? [one] : uk).map(mine).join(" "), links: (one ? [one] : uk).map(open), tips: one ? ["UK diplomas", "How to apply"] : ["PMP", "FIDIC"] };
     }
     /* the prices of the TPK Academy courses: online and physical */
     const priced = says("mini", "mini ?masters?") ? "mini-masters" : says("diplomas?", "foundation") ? "diplomas" : says("certificates?", "certificate courses?", "short courses?") ? "certificates" : "";
     if (says("fees?", "prices?", "pricing", "costs?", "how much", "pay", "payments?") && (priced && !(land && !says("tpk")) || says("tpk"))) {
       const of = PROGRAMS.groups.filter(g => !priced || g.id === priced || g.from && priced === "diplomas"), sum = g => g.from ? g.list.filter(c => !priced || c.name.startsWith("OTHM")).map(mine).join(" ") : `${g.id === "certificates" ? "A Certificate Course" : `A ${g.kind}${g.id === "mini-masters" ? " program" : ""}`} at TPK Academy is ${usd(g.price[0])} online or ${usd(g.price[1])} physical.${g.each ? ` Each course in it is ${usd(g.each[0])} online or ${usd(g.each[1])} physical.` : ""}`;
-      return { say: of.map(sum).join(" "), links: of.map(g => link(g.name, `tpk-academy.html#${g.id}`)), tips: ["Certificate course price", "Professional Diploma price", "Mini Master's price"].filter((x, i) => PROGRAMS.groups[i].id !== priced) };
+      return { say: of.map(sum).join(" "), links: of.map(g => link(g.name, academyUrl(g))), tips: ["Certificate course price", "Professional Diploma price", "Mini Master's price"].filter((x, i) => PROGRAMS.groups[i].id !== priced) };
     }
     const FREE = "Our service is 100% free, sponsored by Ganesh Ullam Charity. You pay only the actual costs, such as tuition, visa fees, flight tickets and accommodation.";
     if (!says("feel free") && says("free", "charity", "sponsor\\w*", "ganesh", "ullam", "service charges?", "your charges?", "agent fees?", "consult\\w* fees?")) return { say: FREE, links: [link("About our free service", "index.html#free")], tips: ["Scholarships", "How to apply"] };
@@ -346,7 +353,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     }
     if (says("scholarships?", "financial", "discounts?")) return { say: QUESTIONS[2].a, links: [link("Ask about a scholarship", "contact.html?course=Scholarship")], tips: ["How to apply", "Opening hours"] };
     const kind = PROGRAMS.groups.find(g => g.id === (says("mini", "mini masters?") ? "mini-masters" : says("professional diplomas?") ? "diplomas" : says("certificate courses?", "short courses?") ? "certificates" : ""));
-    if (kind) return { say: `We have ${kind.list.length} ${kind.name} at TPK Academy. ${kind.more}`, links: [link(`See ${kind.name}`, `tpk-academy.html#${kind.id}`)] };
+    if (kind) return { say: `We have ${kind.list.length} ${kind.name} at TPK Academy. ${kind.more}`, links: [link(`See ${kind.name}`, academyUrl(kind))] };
     if (says("hybrid", "your academy", "physical academy", "tpk")) return { say: SITE.ownCourses, links: [link("TPK Academy", "tpk-academy.html")] };
     if (says("bridge", "bridging", "no a l", "without a l", "dont have a l", "failed a l", "after o l", "o l only", "only o l", "o l")) return { say: "No A/L? You can do a bridge course first and then start your degree.", links: [link("Ask a counsellor", "contact.html?course=Bridge%20course")], tips: ["Study abroad", "Scholarships"] };
     if (says("a l", "al", "advanced level", "entry", "qualifications?", "requirements?", "eligible", "eligibility", "passes")) return { say: QUESTIONS[0].a, links: [link("Ask a counsellor", "contact.html")], tips: ["Bridge course", "Study abroad"] };
@@ -715,7 +722,7 @@ if (page === "index.html" && matchMedia("(hover: hover) and (pointer: fine)").ma
    Drawn by the graphics chip, only while it can be seen. Where that is not possible, the page keeps a still glow from the style sheet */
 /* it starts right after the page has been shown, so that it does not hold the page up */
 if ($("#ribbon")) requestAnimationFrame(() => setTimeout(() => {
-  const cv = $("#ribbon"), gl = cv.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
+  const cv = $("#ribbon"); if (!cv) return; const gl = cv.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
   const page = cv.parentNode.classList.contains("top");
   const FRAG = `precision highp float; uniform vec2 size; uniform float t, dark, tall; uniform vec4 hand;
     float g(float d, float w) { return exp(-d * d / (w * w)); }
@@ -798,22 +805,15 @@ if ($("#clock")) {
 }
 $$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
 const usd = n => `USD ${n.toLocaleString("en-US")}`, bothPrices = (p, w = "") => `<span class="fee-line"><span>Online${w} <strong>${usd(p[0])}</strong></span><span>Physical${w} <strong>${usd(p[1])}</strong></span></span>`;
-/* The TPK Academy page: the categories, and a category opens its courses */
-if ($("#programs")) {
-  const box = $("#programs"), logo = '<img class="tpk-chip" src="assets/img/logo-360.webp" alt="The Pacific Kalvin Academy" width="360" height="159">';
-  box.innerHTML = `<div class="unroll shown" id="kinds"><div><h2>Choose a program</h2><div class="trio">${PROGRAMS.groups.map((g, i) => `<button class="kind" style="--i:${i}" aria-expanded="false" aria-controls="courses-in" data-id="${g.id}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${logo}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${bothPrices(g.price || g.from, g.from ? " from" : "")}<em class="btn">${g.open}</em></span></button>`).join("")}</div>
-    <div class="unroll" id="courses-in" inert><div aria-live="polite"></div></div></div></div>`;
-  const inner = $("#courses-in"), kinds = $$(".kind", box);
-  const still = document.documentElement.classList.contains("calm");
-  const show = (f, on) => { f.classList.toggle("shown", on); f.inert = !on; };
-  const keep = id => { try { history.replaceState(history.state, "", id ? `#${id}` : location.pathname + location.search); } catch {} };
-  const go = x => setTimeout(() => scrollTo({ top: x.getBoundingClientRect().top + scrollY - 90, behavior: still ? "instant" : "smooth" }), still ? 0 : 260);
-  const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), shot = c => `assets/courses/${slug(c)}.webp`;
-  /* one course: a sheet comes up with its photo and what is inside */
-  const sheet = document.createElement("div"); sheet.className = "riser"; sheet.hidden = true; document.body.append(sheet);
-  let from = null, gone = 0;
+/* The TPK Academy page: the categories, each with its own page */
+const chip = '<img class="tpk-chip" src="assets/img/logo-360.webp" alt="The Pacific Kalvin Academy" width="360" height="159">';
+if ($("#programs")) $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${PROGRAMS.groups.map((g, i) => `<a class="kind" style="--i:${i}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${bothPrices(g.price || g.from, g.from ? " from" : "")}<em class="btn">${g.open}</em></span></a>`).join("")}</div>`;
+/* The page of a category, and the page of one course */
+if ($("#program")) {
+  const box = $("#program"), logo = chip, g = PROGRAMS.groups.find(x => x.id === query.get("program")), c = g?.list.find(x => slug(x) === query.get("course"));
+  if (!g) location.replace("tpk-academy.html");
+  const shot = c => `assets/courses/${slug(c)}.webp`, back = (url, text) => `<a class="way-back" href="${url}">${text}</a>`;
   const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
-  const shut = () => { if (sheet.hidden || !sheet.classList.contains("lifted")) return; sheet.classList.remove("lifted"); document.documentElement.classList.remove("held"); ["#header", "#main", "#footer"].forEach(x => { $(x).inert = false; }); gone = setTimeout(() => { sheet.hidden = true; }, still ? 0 : 600); keep(sheet.dataset.group); from?.focus({ preventScroll: true }); };
   const waysOf = (g, price = g.price) => { if (!price) return ""; const one = g.each ? "the whole program" : "the course"; return `<div class="ways">${[["Online", "Study from home, at your own pace, with the course materials and help with your studies.", 0], ["Physical", "Study in class with a teacher at TPK Academy.", 1]].map(([n, t, i]) => `<div><h3>${n}</h3><p class="sum"><strong>${usd(price[i])}</strong> for ${one}</p>${g.each ? `<p class="sum-one"><strong>${usd(g.each[i])}</strong> for each course</p>` : ""}<p>${t}</p></div>`).join("")}</div>`; };
   /* the short facts on a course card */
   const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}, p = c.price || g.price, sum = `<strong>${usd(p[0])}</strong> online, <strong>${usd(p[1])}</strong> physical`; if (d.card) return [...d.card, sum];
@@ -834,7 +834,7 @@ if ($("#programs")) {
       ${part("Where it can take you", mixed(d.jobs, "topics"))}
       ${part("When you finish", pairs(d.next) || items(d.after, "plain"))}
       ${part("Questions and answers", pairs(d.faq))}`; };
-  const read = (g, c, by) => {
+  const read = (g, c) => {
     const full = g.id === "certificates" ? c.name : g.pre + c.name;
     /* the details of the course, in DETAILS */
     const d = DETAILS[g.id][slug(c)] || {}, short = g.id === "certificates", mini = g.id === "mini-masters", part = (title, html) => html ? `<section><h3>${title}</h3>${html}</section>` : "", list = (t, k) => t ? rows(t).replace("<ul", `<ul class="${k}"`) : "";
@@ -853,28 +853,21 @@ if ($("#programs")) {
       ${part("Where you can use it", list(d.where, "topics"))}
       ${part("When you finish", `<ul class="plain">${after.map(x => `<li>${x}</li>`).join("")}</ul>`)}`; };
     const inside = g.price ? priced() : plainOf(g, c, d);
-    sheet.innerHTML = `<button class="behind" tabindex="-1" aria-hidden="true"></button><div class="page-up" role="dialog" aria-modal="true" aria-labelledby="sheet-name" tabindex="-1"><button class="shut-up" aria-label="Close"></button>
-      <div class="intro"><figure><img src="${shot(c)}" alt="" width="1000" height="667">${logo}</figure><div><h2 id="sheet-name">${full}</h2><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
-      <div class="within">${inside}</div></div>`;
-    clearTimeout(gone); from = by || from; sheet.dataset.group = g.id; sheet.hidden = false; sheet.offsetWidth; sheet.classList.add("lifted"); document.documentElement.classList.add("held");
-    ["#header", "#main", "#footer"].forEach(x => { $(x).inert = true; });
-    $(".behind", sheet).onclick = $(".shut-up", sheet).onclick = shut; $(".page-up", sheet).focus({ preventScroll: true }); keep(`${g.id}/${slug(c)}`);
+    document.title = `${full} | TPK Academy`;
+    box.innerHTML = `<div class="ways-back">${back(academyUrl(g), g.name)}</div><div class="intro"><figure><img src="${shot(c)}" alt="" width="1000" height="667">${logo}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
+      <div class="within">${inside}</div>
+      <div class="ways-back low">${back(academyUrl(g), `All ${g.name}`)}${back("tpk-academy.html", "TPK Academy")}</div>`;
   };
-  addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
-  const pick = id => {
-    const g = PROGRAMS.groups.find(x => x.id === id);
-    kinds.forEach(k => { const on = k.dataset.id === id; k.classList.toggle("on", on); k.setAttribute("aria-expanded", on); });
-    show(inner, !!g); if (!g) return;
-    $("div", inner).innerHTML = `<div class="list-head">${logo}<div><h2>${g.name} at TPK Academy</h2><p>${g.more}</p></div><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
-      ${id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h3 class="mid">How a Mini Master's works</h3><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol><h3 class="mid">Two ways to study</h3>` : ""}${waysOf(g)}
-      ${id === "mini-masters" ? `<h3 class="mid">All ${g.list.length} programs</h3>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><button data-c="${i}" aria-haspopup="dialog"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></button></li>`).join("")}</ul>
-      ${id === "mini-masters" ? `<h3 class="mid">Good to know</h3><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}`;
-    $$(".titles button", inner).forEach(x => { x.onclick = () => read(g, g.list[x.dataset.c], x); });
+  const lay = g => {
+    document.title = `${g.name} | TPK Academy`; $("#program-name").textContent = g.name;
+    $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
+    box.innerHTML = `<div class="list-head">${logo}<p>${g.more}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
+      ${g.id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h2 class="mid">How a Mini Master's works</h2><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol><h2 class="mid">Two ways to study</h2>` : ""}${waysOf(g)}
+      ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}"><img src="${shot(c)}" alt="" width="1000" height="667" loading="lazy"><b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></a></li>`).join("")}</ul>
+      ${g.id === "mini-masters" ? `<h2 class="mid">Good to know</h2><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
+      <div class="ways-back low">${back("tpk-academy.html", "All programs")}</div>`;
   };
-  kinds.forEach(k => { k.onclick = () => { const id = k.classList.contains("on") ? "" : k.dataset.id; pick(id); keep(id); if (id) go(inner); }; });
-  /* a link with the name of a category opens it, and so does coming back from the form */
-  const start = () => { const [id, name] = location.hash.slice(1).split("/"), g = PROGRAMS.groups.find(x => x.id === id), c = g && name && g.list.find(x => slug(x) === name); shut(); if (g) { pick(id); go(inner); if (c) read(g, c, $(`[data-c="${g.list.indexOf(c)}"]`, inner)); } };
-  start(); addEventListener("hashchange", start);
+  if (c) { $(".top").remove(); box.classList.add("alone"); read(g, c); } else if (g) lay(g);
 }
 
 /* the panels on the home page: rows of real course names, moving slowly */
