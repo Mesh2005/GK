@@ -182,10 +182,6 @@ const BOOKS = [
   { place: "India", name: "Illinois Tech, Mumbai", short: "Illinois Tech", brochure: ["illinois-tech", 28], where: "Vikhroli, Mumbai", about: "An American university founded in Chicago in 1890. You can apply to spend a term or two on the Chicago campus." },
   { place: "India", name: "Victoria University, Delhi", short: "Victoria", brochure: ["victoria", 15], where: "Sector 21, Gurugram, near Delhi", about: "An Australian university from Melbourne. Its campus near Delhi opened in 2026." },
   { place: "Dubai", name: "Vibe Education", short: "Vibe Education", where: "Dubai", about: "UK Level 4 and Level 5 diplomas, which match the first two years of a bachelor's degree. Take one or two years." },
-  { place: "TPK", name: "Nursing", short: "Nursing", where: "Certificate to Ph.D.", about: "From healthcare assistant to registered nurse, specialist and researcher." },
-  { place: "TPK", name: "IT", title: "Information technology", short: "IT", where: "Certificate to Ph.D.", about: "Start with computer basics and build towards software, networks, data or security." },
-  { place: "TPK", name: "Business", title: "Business management", short: "Business", where: "Certificate to doctorate", about: "Office skills first, then marketing, finance, people and strategy." },
-  { place: "TPK", name: "Early Childhood", title: "Early childhood education", short: "Childhood", where: "Certificate to doctorate", about: "Learn to care for, teach and support children from birth to age 8." }
 ];
 
 /* Every course, one line each.
@@ -333,3 +329,72 @@ const COURSES = [
   { name: "UK Diploma in Education and Training", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
   { name: "UK Diploma in Psychology", time: "1 or 2 years", place: "Dubai", university: "Vibe Education", level: "UK Level 4 and 5 Diploma" },
 ];
+
+/* The TPK Physical Academy page: the big button opens these three categories, and each category opens its courses.
+   `pre` goes before the course name in the application form. */
+const PROGRAMS = {
+  by: "American Institute of Extended Studies",
+  groups: [
+    { id: "certificates", name: "Certificate Courses", open: "See certificate courses", icon: "certificate", pre: "Certificate course: ",
+      about: "Learn one useful skill at a time.", more: "Each course teaches one skill and takes about 2 weeks.", list: [
+      "Cybersecurity Basics",
+      "Data Analytics for Beginners",
+      "Digital Marketing Fundamentals",
+      "Emotional Intelligence in the Workplace",
+      "Financial Literacy and Budgeting",
+      "Introduction to Artificial Intelligence",
+      "Introduction to User Experience (UX)",
+      "Professional Communication and AI",
+      "Project Management Essentials",
+      "Remote Work and Team Collaboration Tools",
+      "Sustainable Business Practices"] },
+    { id: "diplomas", name: "Professional Diplomas", open: "See diplomas", icon: "levels", pre: "Professional Diploma in ",
+      about: "Go through one field step by step.", more: "Each diploma has 4 levels with 5 courses in each.", list: [
+      "AI Application Development",
+      "Accounting",
+      "Agribusiness Management",
+      "Business Administration",
+      "Community Development",
+      "Computer Information Systems",
+      "Computer Science",
+      "Early Childhood Education",
+      "Education",
+      "Environmental Science",
+      "HIV and AIDS Management",
+      "Healthcare Administration",
+      "Hotel Management",
+      "Human Resource Management",
+      "Information and Communication Technology",
+      "Nutrition and Food Science",
+      "Project Management",
+      "Psychosocial Support",
+      "Public Health",
+      "Public Health Management",
+      "Strategic Marketing",
+      "Tourism and Hospitality Management"] },
+    { id: "mini-masters", name: "Mini Master's Programs", open: "See Mini Master's", icon: "cap", pre: "Mini Master's in ",
+      about: "Go deeper into the field you work in. This is not a degree.", more: "Each program has 5 advanced courses, for people with at least one year of work experience in the field. It is not a degree.", list: [
+      "AI Application Development",
+      "Accounting",
+      "Agribusiness Management",
+      "Business Administration",
+      "Community Development",
+      "Computer Information Systems",
+      "Computer Science",
+      "Early Childhood Education",
+      "Education",
+      "Environmental Science",
+      "HIV and AIDS Management",
+      "Healthcare Administration",
+      "Hotel Management",
+      "Human Resource Management",
+      "Information and Communication Technology",
+      "Nutrition and Food Science",
+      "Project Management",
+      "Psychosocial Support",
+      "Public Health",
+      "Public Health Management",
+      "Strategic Marketing",
+      "Tourism and Hospitality Management"] }
+  ]
+};
