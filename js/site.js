@@ -813,11 +813,14 @@ if ($("#clock")) {
 $$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
 const usd = n => `USD ${n.toLocaleString("en-US")}`, bothPrices = p => `<span class="fee-line"><span>Online <strong>${usd(p[0])}</strong></span><span>Physical <strong>${usd(p[1])}</strong></span></span>`;
 /* The TPK Academy page: the categories, each with its own page */
-const chip = '<img class="tpk-chip" src="assets/img/logo-360.webp" alt="The Pacific Kalvin Academy" width="360" height="159">';
-if ($("#programs")) $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${PROGRAMS.groups.map((g, i) => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${g.price ? bothPrices(g.price) : `<span class="many">${g.list.length} courses</span>`}<em class="btn">${g.open}</em></span></a>`).join("")}</div>`;
+/* the logo without a ground: `plain` in its own colours for a light picture, `bright` for a photo, and both for the page, which shows the one that suits its colours */
+const chip = (...looks) => looks.map(x => `<img class="tpk-chip ${x}" src="assets/img/logo-clear${x === "bright" ? "-light" : ""}.webp" alt="The Pacific Kalvin Academy" width="480" height="214">`).join("");
+/* a category where each course has its own price: the lowest ones, or "Ask us" when no course has a price yet */
+const lowest = g => { const all = g.list.filter(c => c.price).map(c => c.price), row = (n, i) => `<span>${n}${all.length ? " from" : ""} <strong>${all.length ? usd(Math.min(...all.map(p => p[i]))) : "Ask us"}</strong></span>`; return `<span class="fee-line">${row("Online", 0)}${row("Physical", 1)}</span>`; };
+if ($("#programs")) $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${PROGRAMS.groups.map((g, i) => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${g.price ? bothPrices(g.price) : lowest(g)}<em class="btn">${g.open}</em></span></a>`).join("")}</div>`;
 /* The page of a category, and the page of one course */
 if ($("#program")) {
-  const box = $("#program"), logo = chip, [g, c] = placeOf(query.get("program"), query.get("course"));
+  const box = $("#program"), [g, c] = placeOf(query.get("program"), query.get("course"));
   if (!g) location.replace("tpk-academy.html");
   const back = (url, text) => `<a class="way-back" href="${url}">${text}</a>`;
   const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
@@ -861,14 +864,16 @@ if ($("#program")) {
       ${part("When you finish", `<ul class="plain">${after.map(x => `<li>${x}</li>`).join("")}</ul>`)}`; };
     const inside = g.price ? priced() : plainOf(g, c, d);
     document.title = `${full} | TPK Academy`;
-    box.innerHTML = `<div class="ways-back">${back(academyUrl(g), g.name)}</div><div class="intro"><figure>${cover(g, c)}${logo}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.price || g.price ? "" : "the price of "}${full} at TPK Academy.`)}">${c.price || g.price ? "Ask on WhatsApp" : "Ask for the price on WhatsApp"}</a></p></div></div>
+    /* the drawn pictures have a light ground */
+    const pale = !d.mark && /^(othm|pmp|fidic)/.test(slug(c));
+    box.innerHTML = `<div class="ways-back">${back(academyUrl(g), g.name)}</div><div class="intro"><figure${pale ? "" : ' class="shaded"'}>${cover(g, c)}${chip(pale ? "plain" : "bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.price || g.price ? "" : "the price of "}${full} at TPK Academy.`)}">${c.price || g.price ? "Ask on WhatsApp" : "Ask for the price on WhatsApp"}</a></p></div></div>
       <div class="within">${inside}</div>
       <div class="ways-back low">${back(academyUrl(g), `All ${g.name}`)}${back("tpk-academy.html", "TPK Academy")}</div>`;
   };
   const lay = g => {
     document.title = `${g.name} | TPK Academy`; $("#program-name").textContent = g.name;
     $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
-    box.innerHTML = `<div class="list-head">${logo}<p>${g.more}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
+    box.innerHTML = `<div class="list-head"><span class="both">${chip("plain", "bright")}</span><p>${g.more}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
       ${g.id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h2 class="mid">How a Mini Master's works</h2><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol>` : ""}
       ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}">${cover(g, c, ' loading="lazy"')}<b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></a></li>`).join("")}</ul>
       ${g.id === "mini-masters" ? `<h2 class="mid">Good to know</h2><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
