@@ -7,7 +7,7 @@ const query = new URLSearchParams(location.search);
 /* The pages of the TPK Academy: tpk-courses.html?program=… has the courses of a category, and &course=… is one course */
 const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), academyUrl = (g, c) => `tpk-courses.html?program=${g.id}${c ? `&course=${slug(c)}` : ""}`;
 /* a category and a course by their names in the address. "uk-diplomas-pmp-fidic" was a category before */
-const placeOf = (id, name) => { const old = id === "uk-diplomas-pmp-fidic", all = PROGRAMS.groups, g = old ? all.find(g => g.list.some(c => c.price && slug(c) === name)) || all.find(g => g.id === "uk-diplomas") : all.find(g => g.id === id); return [g, g && name ? g.list.find(c => slug(c) === name) : undefined]; };
+const placeOf = (id, name) => { const old = id === "uk-diplomas-pmp-fidic", all = PROGRAMS.groups, g = old ? all.find(g => g.list.some(c => c.price && slug(c) === name)) : all.find(g => g.id === id); return [g, g && name ? g.list.find(c => slug(c) === name) : undefined]; };
 /* the older addresses, tpk-academy.html#category/course */
 if (page === "tpk-academy.html") {
   const old = () => { const [id, name] = location.hash.slice(1).split("/"), [g, c] = placeOf(id, name); if (g) location.replace(academyUrl(g, c)); };
@@ -815,27 +815,34 @@ const usd = n => `USD ${n.toLocaleString("en-US")}`, bothPrices = p => `<span cl
 /* The TPK Academy page: the categories, each with its own page */
 /* the logo without a ground: `plain` in its own colours for a light picture, `bright` for a photo, and both for the page, which shows the one that suits its colours */
 const chip = (...looks) => looks.map(x => `<img class="tpk-chip ${x}" src="assets/img/logo-clear${x === "bright" ? "-light" : ""}.webp" alt="The Pacific Kalvin Academy" width="480" height="214">`).join("");
-/* a category where each course has its own price: the lowest ones, or "Ask us" when no course has a price yet */
-const lowest = g => { const all = g.list.filter(c => c.price).map(c => c.price), row = (n, i) => `<span>${n}${all.length ? " from" : ""} <strong>${all.length ? usd(Math.min(...all.map(p => p[i]))) : "Ask us"}</strong></span>`; return `<span class="fee-line">${row("Online", 0)}${row("Physical", 1)}</span>`; };
-if ($("#programs")) $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${PROGRAMS.groups.map((g, i) => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${g.price ? bothPrices(g.price) : lowest(g)}<em class="btn">${g.open}</em></span></a>`).join("")}</div>`;
+/* a card: a category, or one of the five main courses */
+const kindCard = (g, i, price = "") => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${price}<em class="btn">${g.open}</em></span></a>`;
+/* the drawn pictures have a light ground, green or blue */
+const paleOf = c => /^(pmp|fidic)/.test(slug(c)) ? "pale blue" : /^othm/.test(slug(c)) ? "pale" : "";
+const MORE = "tpk-courses.html?program=more", isMain = c => PROGRAMS.main.some(m => m.name === c.name);
+if ($("#programs")) {
+  const first = PROGRAMS.groups.filter(g => g.price), own = PROGRAMS.main.map((m, k) => { const g = PROGRAMS.groups.find(g => g.list.some(c => c.name === m.name)), c = g.list.find(c => c.name === m.name);
+    return `<a class="kind one" style="--i:${(first.length + k) % 4}" href="${academyUrl(g, c)}"><span class="cover ${paleOf(c)}"><img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667" loading="lazy">${chip("plain")}</span><span class="about"><b>${c.name}</b><span class="ticked">${m.facts.map(x => `<span>${x}</span>`).join("")}</span>${bothPrices(c.price)}<em class="btn">See details</em></span></a>`; });
+  $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${first.map((g, i) => kindCard(g, i, bothPrices(g.price))).join("")}${own.join("")}</div><p class="to-more"><a href="${MORE}">More courses</a></p>`;
+}
 /* The page of a category, and the page of one course */
 if ($("#program")) {
   const box = $("#program"), [g, c] = placeOf(query.get("program"), query.get("course"));
-  if (!g) location.replace("tpk-academy.html");
+  const more = query.get("program") === "more"; if (!g && !more) location.replace("tpk-academy.html");
   const back = (url, text) => `<a class="way-back" href="${url}">${text}</a>`;
   const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
   /* the picture of a course, or a cover with its short name */
   const cover = (g, c, lazy = "") => { const d = DETAILS[g.id][slug(c)] || {}; return d.mark ? `<span class="plate" data-in="${g.id}"><span>${d.mark}</span></span>` : `<img src="assets/courses/${d.pic || slug(c)}.webp" alt="" width="1000" height="667"${lazy}>`; };
-  const sumOf = (g, c) => { const p = c.price || g.price; return p ? `<strong>${usd(p[0])}</strong> online, <strong>${usd(p[1])}</strong> physical` : "Ask us for the price"; };
+  const sumOf = (g, c) => { const p = c.price || g.price; return p ? `<strong>${usd(p[0])}</strong> online, <strong>${usd(p[1])}</strong> physical` : ""; };
   /* the short facts on a course card */
-  const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}, sum = sumOf(g, c); if (d.card) return [...d.card, sum];
+  const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}, sum = sumOf(g, c); if (d.card) return [...d.card, sum].filter(Boolean);
     return (g.id === "certificates" ? ["2 weeks", d.facts ? d.facts.split(" | ")[0] : (d.hours || "14 to 28 hours of study in total").replace(/^.*?, /, ""), "Professional Certificate of Completion"]
       : g.id === "diplomas" ? ["4 levels, from Foundation to Professional", "20 courses, 5 in each level", d.time]
       : ["5 advanced courses", d.area, "At least one year of work experience"]).filter(Boolean).concat(sum); };
   /* the details of a course with its own price */
   const pairs = all => all && `<dl class="know">${all.map(([k, v]) => `<div><dt>${k}</dt>${v ? `<dd>${v}</dd>` : ""}</div>`).join("")}</dl>`, items = (all, k) => all && `<ul class="${k}">${all.map(x => `<li>${x}</li>`).join("")}</ul>`;
   const plainOf = (g, c, d) => { const part = (title, html) => html ? `<section><h3>${title}</h3>${html}</section>` : "", mixed = (all, k) => all && (Array.isArray(all[0]) ? pairs(all) : items(all, k));
-    return `<dl class="facts-row">${d.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div></dl>
+    return `<dl class="facts-row">${d.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}${sumOf(g, c) && `<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div>`}</dl>
       ${part("What you learn", (d.learn || d.modules) && `${d.intro ? `<p class="before">${d.intro}</p>` : ""}${items(d.learn, "able") || pairs(d.modules)}`)}
       ${part("What you will be able to do", mixed(d.can, "able"))}
       ${part("What you need", pairs(d.need))}
@@ -856,7 +863,7 @@ if ($("#program")) {
     const one = g.each && `<p class="per-one">Each course: ${bothPrices(g.each)}</p>`, five = d.five && `<ol class="fives">${c.mini.split(" | ").map((n, i) => { const x = d.five[i]; return `<li><div><h4>${n}</h4><small>${d.codes.split(" ")[i]}</small>${bothPrices(g.each)}</div><div><p>${x.over}</p>${list(x.can, "able")}<p class="use"><strong>Useful for:</strong> ${x.where.split(" | ").map((w, k) => k ? w[0].toLowerCase() + w.slice(1) : w).join(", ")}.</p></div></li>`; }).join("")}</ol>`;
     const taught = five || (d.weeks ? steps(d.weeks.map((t, i) => [`${d.parts || "Week"} ${i + 1}`, rows(t)]), "pair") : d.modules ? steps(d.modules.map(([n, t], i) => [`${i + 1}. ${n}`, rows(t)]), "trios") : g.id === "diplomas" ? steps([["Foundation Diploma", coded(FOUNDATION, "ENG101 MATH201 PSY201 POL101 CS101"), "General studies. These courses are optional support."], ["Diploma", coded(c.levels[0], d.codes?.[0]), "Finish all five to move up."], ["Advanced Diploma", coded(c.levels[1], d.codes?.[1]), "Finish all five to move up."], ["Professional Diploma", coded(c.levels[2], d.codes?.[2]), "Finish all five to complete the program."]], "") + one : `${list(d.topics, "topics")}<p class="ask-five">The program has 5 advanced courses. Each one is <strong>${usd(g.each[0])}</strong> online or <strong>${usd(g.each[1])}</strong> physical.<br><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, please send me the five courses of ${full} at TPK Academy.`)}">Ask for the list of the five courses on WhatsApp</a></p>`);
     const jobs = "You can try virtual job simulations through The Forage. They copy real tasks from a workplace.", after = short ? ["You receive your certificate when you have met all the course requirements.", jobs] : mini ? ["You receive your credential when you have completed all five courses.", jobs] : ["You can go on to a Mini Master's program.", jobs];
-    return `<dl class="facts-row">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div></dl>
+    return `<dl class="facts-row">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}${sumOf(g, c) && `<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div>`}</dl>
       ${part("What you will be able to do", list(d.can, "able"))}
       ${part(d.weeks ? "What you learn, week by week".replace(/, week by week/, d.parts ? ", module by module" : ", week by week") : d.modules ? "What you learn, module by module" : g.id === "diplomas" ? "Four levels, 20 courses" : c.mini ? "Five advanced courses" : "What the program covers", taught)}
       ${d.test || d.tools || d.need || d.who ? `<div class="duo-list">${part("How you are graded", list(d.test, "plain"))}${part("Tools you use", list(d.tools, "plain"))}${part("Who it is for", list(d.who, "plain"))}${part("What you need", d.need ? `<p>${d.need}.</p>` : "")}</div>` : ""}
@@ -865,21 +872,25 @@ if ($("#program")) {
     const inside = g.price ? priced() : plainOf(g, c, d);
     document.title = `${full} | TPK Academy`;
     /* the drawn pictures have a light ground */
-    const pale = !d.mark && /^(othm|pmp|fidic)/.test(slug(c));
-    box.innerHTML = `<div class="ways-back">${back(academyUrl(g), g.name)}</div><div class="intro"><figure${pale ? "" : ' class="shaded"'}>${cover(g, c)}${chip(pale ? "plain" : "bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${c.price || g.price ? "" : "the price of "}${full} at TPK Academy.`)}">${c.price || g.price ? "Ask on WhatsApp" : "Ask for the price on WhatsApp"}</a></p></div></div>
+    const pale = paleOf(c);
+    box.innerHTML = `<div class="ways-back">${isMain(c) ? back("tpk-academy.html", "TPK Academy") : back(academyUrl(g), g.name)}</div><div class="intro"><figure class="${pale || "shaded"}">${cover(g, c)}${chip(pale ? "plain" : "bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
       <div class="within">${inside}</div>
-      <div class="ways-back low">${back(academyUrl(g), `All ${g.name}`)}${back("tpk-academy.html", "TPK Academy")}</div>`;
+      <div class="ways-back low">${isMain(c) ? "" : back(academyUrl(g), `All ${g.name}`)}${back("tpk-academy.html", "TPK Academy")}</div>`;
   };
   const lay = g => {
     document.title = `${g.name} | TPK Academy`; $("#program-name").textContent = g.name;
-    $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
+    $("#program-back").innerHTML = g.price ? back("tpk-academy.html", "TPK Academy") : back(MORE, "More courses");
     box.innerHTML = `<div class="list-head"><span class="both">${chip("plain", "bright")}</span><p>${g.more}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
       ${g.id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h2 class="mid">How a Mini Master's works</h2><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol>` : ""}
       ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}">${cover(g, c, ' loading="lazy"')}<b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></a></li>`).join("")}</ul>
       ${g.id === "mini-masters" ? `<h2 class="mid">Good to know</h2><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
-      <div class="ways-back low">${back("tpk-academy.html", "All programs")}</div>`;
+      <div class="ways-back low">${g.price ? "" : back(MORE, "More courses")}${back("tpk-academy.html", "TPK Academy")}</div>`;
   };
   if (c) { $(".top").remove(); box.classList.add("alone"); read(g, c); } else if (g) lay(g);
+  else if (more) {
+    document.title = "More courses | TPK Academy"; $("#program-name").textContent = "More courses"; $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
+    box.innerHTML = `<div class="trio five shown">${PROGRAMS.groups.filter(g => !g.price).map((g, i) => kindCard(g, i)).join("")}</div>`;
+  }
 }
 
 /* the panels on the home page: rows of real course names, moving slowly */

@@ -395,6 +395,14 @@ const FIELDS = [
 ];
 /* `pre` goes before the course name in the application form. `price`: US dollars online and physical, `each`: the same for one course inside the program */
 const PROGRAMS = {
+  /* the five main courses, which have their own cards beside the first three categories. The other categories are behind "More courses" */
+  main: [
+    { name: "OTHM Level 5 Extended Diploma in Tourism and Hospitality Management", facts: ["Level 5 Extended Diploma", "12 or 24 months", "240 credits"] },
+    { name: "PMP (Project Management Professional)", facts: ["35 hours, 5 full days or weekends", "Prepares you for the 2026 PMP exam", "Certificate of completion"] },
+    { name: "OTHM Level 5 Extended Diploma in Information Technology", facts: ["Level 5 Extended Diploma", "12 or 24 months", "240 credits"] },
+    { name: "FIDIC Contracts (Contract Management)", facts: ["24 to 30 contact hours", "Contract administration and claims", "Certificate of completion"] },
+    { name: "OTHM Level 5 Extended Diploma in Business Management", facts: ["Level 5 Extended Diploma", "12 or 24 months", "240 credits"] }
+  ],
   groups: [
     { id: "certificates", name: "Certificate Courses", open: "See certificate courses", pre: "Certificate course: ", kind: "Certificate course", list: SHORT, price: [100, 300],
       about: "Learn one useful skill at a time.", more: "Each course teaches one skill and takes about 2 weeks." },
