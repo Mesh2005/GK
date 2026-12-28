@@ -101,7 +101,7 @@ const TOTALS = [
   { number: "1,30,000+", what: "programs in total", note: "Bachelor's, master's, PhD and diplomas" }
 ];
 
-/* IELTS Training: the points on its page, which also drift behind its panel on the home page. The programs and prices are in ielts.html */
+/* IELTS Training: the points that drift behind its panel on the home page. The page itself, with programs and prices, is ielts.html */
 const IELTS = ["In-house IELTS training programs", "Dedicated expert counsellor guidance", "Mock tests and study materials", "Integrated IELTS preparation with admission counselling", "Helps students meet international admission requirements"];
 
 /* Global Medical Education: its page and its panel on the home page. MEDICINE_AT is where each country is on the map (longitude, latitude) */

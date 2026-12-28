@@ -509,7 +509,8 @@ else if ($("#route")) {
 $$(".pile > *").forEach((x, i) => { x.style.setProperty("--n", i); new ResizeObserver(() => x.style.setProperty("--tall", `${x.offsetHeight}px`)).observe(x); });
 
 /* IELTS Training and the countries for medicine. A country opens the question form with the subject filled in */
-if ($("#support")) $("#support").innerHTML = IELTS.map(x => `<li>${x}</li>`).join("");
+/* the line icons draw themselves when they come into view */
+$$(".aids, .path, .batches").forEach(x => new IntersectionObserver((e, me) => { if (e[0].isIntersecting) { x.classList.add("drawn"); me.disconnect(); } }, { threshold: .2 }).observe(x));
 /* The logo of Ganesh Ullam Charity in 3D: the hands and the name are stacks of the same picture, the butterfly flies in front and beats its wings.
    It turns by itself and towards the mouse. The pictures are assets/img/charity-*.webp; without JavaScript the flat logo stays */
 $$(".gift figure").forEach(box => {
