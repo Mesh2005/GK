@@ -114,6 +114,10 @@
       const text = `This is ${name.replace(/^The /, "the ").replace(/^(?=University of|Technical University|Massachusetts)/, "the ")}.`;
       hiUntil = 0; talk(text, false, SOUND.reduce((t, [a, b]) => t.replace(a, b), text)); mood = from === undefined || Math.abs(from - x) < H ? { name: "happy", until: now + 3000 } : { name: from > x ? "curiousr" : "curiousl", until: now + 3600 }; rest = 0;
     };
+    /* what a part of the page is about, while the mouse rests on it. `hush`: the mouse has moved on */
+    let telling = false;
+    const tell = text => { if (!on || box.hidden || show || agent && !agent.hidden || performance.now() < hiUntil) return false; talk(text, false, text.replace(/A\/L/g, "A level").replace(/100%/g, "100 percent").replace(/IELTS/g, "I E L T S").replace(/Ph\.D\./g, "P H D").replace(/Dilushani/g, "Dee loo shaanee")); telling = words.textContent; feel("happy", 2600); lastLook = performance.now(); rest = 0; return true; };
+    const hush = () => { if (!telling || words.textContent !== telling) return; telling = false; quiet(); clearTimeout(talk.t); talk.t = setTimeout(() => says.classList.remove("on"), 250); };
     const greet = (then, say = "Hii!", ms = say.length > 9 ? 1500 : 1700) => { hiUntil = performance.now() + ms; talk(say); feel("happy", say.length > 9 ? 4200 : 3000); after = null; if (then) setTimeout(then, 1150); wake(); };
     const chat = () => { const a = document.querySelector("#agent"); if (a && a.hidden) document.querySelector(".wa")?.click(); };
 
@@ -288,7 +292,7 @@
       set(); y = ty = low(); tx = home();
       if (get("tpk-girl") === "off") hide(); else box.hidden = false;
       if (!fresh || calm || box.hidden) x = tx; else if (ready()) enterShow(); else { x = tx; box.classList.add("pops"); after = () => { greet(null, HELLO); invite(); }; }
-      last = performance.now(); wake(); window.girl = { go, greet, come, stay, talk, meet, feel, say: text => { feel("happy", 1500); speak(text); }, tire: () => { ran = 99; lastRest = -1e9; }, line: () => line, box, at: () => [x, y, H], state: () => state };
+      last = performance.now(); wake(); window.girl = { go, greet, come, stay, talk, meet, tell, hush, feel, say: text => { feel("happy", 1500); speak(text); }, tire: () => { ran = 99; lastRest = -1e9; }, line: () => line, box, at: () => [x, y, H], state: () => state };
       setTimeout(async () => { for (const n of ["face", "run_l", "run_r", ...later]) if (sheets.includes(n)) await E.load(n).catch(() => {}); }, calm ? 4000 : 600);
     }, () => box.remove());
   };

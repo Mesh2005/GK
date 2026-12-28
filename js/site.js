@@ -556,7 +556,15 @@ if ($("#globe") && typeof LAND !== "undefined") {
   for (let i = 0; i < LAND.length; i += small ? 4 : 2) dots.push(vec(LAND[i] / 10, LAND[i + 1] / 10));
   const home = vec(79.9, 6.9), trips = LANDS.map(c => {
     const to = vec(...c.at), far = Math.acos(home[0] * to[0] + home[1] * to[1] + home[2] * to[2]), mid = mix(home, to, .5);
-    return { c, far, lon: Math.atan2(mid[0], mid[2]), lat: Math.max(-.2, Math.min(1.2, Math.asin(mid[1]))), zoom: Math.max(1, Math.min(1.55, .9 / far)), path: Array.from({ length: 41 }, (_, k) => { const lift = 1 + Math.sin(k / 40 * Math.PI) * Math.min(.42, far * .3); return mix(home, to, k / 40).map(v => v * lift); }) };
+    /* seen from straight above, a route over a ball is a straight line. So the globe is turned a little to the side of the route, and the route shows as an arc */
+    let side = [home[1] * to[2] - home[2] * to[1], home[2] * to[0] - home[0] * to[2], home[0] * to[1] - home[1] * to[0]]; const long = Math.hypot(...side) * (side[1] > 0 ? -1 : 1), tilt = .3 + Math.min(.22, far * .1), eye = mid.map((v, i) => v * Math.cos(tilt) + side[i] / long * Math.sin(tilt));
+    return { c, far, to, lon: Math.atan2(eye[0], eye[2]), lat: Math.asin(eye[1]), zoom: Math.max(1, Math.min(2.1, .9 / far)), path: Array.from({ length: 65 }, (_, k) => { const lift = 1 + Math.sin(k / 64 * Math.PI) * Math.min(.3, far * .4); return mix(home, to, k / 64).map(v => v * lift); }), ground: Array.from({ length: 41 }, (_, k) => mix(home, to, k / 40)) };
+  });
+  /* the other countries that have room for their small plane in the view of a trip: away from its route, its names and each other */
+  trips.forEach(tr => {
+    const cl = Math.cos(tr.lon), sl = Math.sin(tr.lon), ct = Math.cos(tr.lat), st = Math.sin(tr.lat), at = v => { const z = v[0] * sl + v[2] * cl; return [(v[0] * cl - v[2] * sl) * tr.zoom, (v[1] * ct - z * st) * tr.zoom, v[1] * st + z * ct]; };
+    const kept = tr.path.map(at), ends = [at(home), at(tr.to)], near = (a, b, d) => Math.hypot(a[0] - b[0], a[1] - b[1]) < d;
+    tr.beside = trips.filter(o => { if (o === tr) return false; const p = at(o.to); if (p[2] < .25 || Math.hypot(p[0], p[1]) > .88 || kept.some(q => near(p, q, .15)) || ends.some(q => near(p, q, .34))) return false; kept.push(p); return true; });
   });
   let size = 0, dpr = 1, now = 0, lon = trips[0].lon - 2.4, lat = .3, zoom = .9, since = performance.now(), seen = false, drag = null, held = false, raf = 0;
   const box = $("#now");
@@ -607,29 +615,34 @@ if ($("#globe") && typeof LAND !== "undefined") {
     g.lineCap = "round";
     /* a place is marked by a small plane, and its name if it is the start or the end of the trip */
     const fly = (x, y, turn, s, colour) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(s / 24, s / 24); g.translate(-12, -12); g.fillStyle = colour; g.fill(PLANE); g.restore(); };
-    const sign = (x, y, name, main) => {
+    const sign = (x, y, name, main, above) => {
       const fs = Math.max(13, size * .042); g.font = `600 ${fs}px "Satoshi","Segoe UI",sans-serif`;
-      const tw = g.measureText(name).width + fs * 1.3, up = main ? y < cy : y >= cy, ty = y + (main ? up ? -fs * 2.4 : fs * .8 : up ? fs * 1.1 : -fs * 2.7), tx = Math.max(size * .04, Math.min(size * .96 - tw, x - tw / 2));
+      const tw = g.measureText(name).width + fs * 1.3, ty = y + (above ? -fs * 2.35 : fs * .75), tx = Math.max(size * .04, Math.min(size * .96 - tw, x - tw / 2));
       g.fillStyle = main ? "#9fe8c9" : "#fff"; g.beginPath(); g.roundRect(tx, ty, tw, fs * 1.6, fs * .8); g.fill();
       g.fillStyle = "#06281f"; g.textBaseline = "middle"; g.fillText(name, tx + fs * .65, ty + fs * .84);
     };
     const seenAt = v => { const q = put(v); return q[2] > .05 && Math.hypot(q[0] - cx, q[1] - cy) < size * .47 && q; };
     let top = null;
-    trips.forEach((tr, i) => {
-      const on = i === now, grow = on ? Math.min(1, Math.max(0, (t - since - 350) / 1100)) : 1, n = Math.round(40 * grow);
-      g.strokeStyle = on ? "#9fe8c9" : "rgba(255,255,255,.22)"; g.lineWidth = on ? Math.max(2, size * .007) : 1; g.setLineDash(on ? [] : [3, 5]);
-      g.beginPath(); let pen = false;
-      for (let k = 0; k <= n; k++) { const [x, y, z] = put(tr.path[k]); if (z < 0) { pen = false; continue; } if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true; }
-      g.stroke(); g.setLineDash([]);
-      const end = seenAt(vec(...tr.c.at)), before = put(tr.path[36]);
-      if (!on) { if (end) fly(end[0], end[1], Math.atan2(end[1] - before[1], end[0] - before[0]), Math.max(9, size * .034), "rgba(255,255,255,.75)"); return; }
-      const q = calm ? 40 : grow < 1 ? 40 * grow : (1 - Math.cos(Math.min(1, ((t - since - 1450) / 2600) % 1.25) * Math.PI)) * 20, k = Math.min(39, Math.floor(q)), a = put(tr.path[k]), b = put(tr.path[k + 1]), f = q - k;
-      top = { end, at: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], turn: Math.atan2(b[1] - a[1], b[0] - a[0]), front: a[2] > 0, name: spot(tr.c) };
+    const trace = (path, n, hide) => { g.beginPath(); let pen = false; for (let k = 0; k <= n; k++) { const [x, y, z] = put(path[k]); if (z < 0 && (hide || Math.hypot(x - cx, y - cy) < r)) { pen = false; continue; } if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true; } g.stroke(); };
+    /* the others stay on the ground and come in softly once the globe has turned */
+    g.save(); g.beginPath(); g.arc(cx, cy, size * .485, 0, 7); g.clip(); g.globalAlpha = calm ? 1 : Math.min(1, Math.max(0, (t - since - 500) / 900));
+    trip.beside.forEach(tr => {
+      const end = seenAt(tr.to); if (!end) return;
+      const before = put(tr.ground[37]), turn = Math.atan2(end[1] - before[1], end[0] - before[0]), s = Math.max(10, size * .036);
+      g.strokeStyle = "rgba(255,255,255,.26)"; g.lineWidth = Math.max(1, size * .0028); g.setLineDash([size * .008, size * .016]); trace(tr.ground, 38, true); g.setLineDash([]);
+      fly(end[0], end[1], turn, s, "rgba(255,255,255,.8)");
     });
+    g.restore();
+    { const grow = calm ? 1 : Math.min(1, Math.max(0, (t - since - 350) / 1100)), end = seenAt(trip.to);
+      g.strokeStyle = "#9fe8c9"; g.lineWidth = Math.max(2, size * .0075); g.lineJoin = "round"; trace(trip.path, Math.round(64 * grow));
+      const q = calm ? 32 : grow < 1 ? 64 * grow : (1 - Math.cos(Math.min(1, ((t - since - 1450) / 2600) % 1.25) * Math.PI)) * 32, k = Math.min(63, Math.floor(q)), a = put(trip.path[k]), b = put(trip.path[k + 1]), f = q - k;
+      top = { end, at: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], turn: Math.atan2(b[1] - a[1], b[0] - a[0]), front: a[2] > 0, name: spot(trip.c) }; }
+    /* a ring where the route starts and where it ends */
+    const ring = q => { g.fillStyle = "#0b2a6e"; g.strokeStyle = "#fff"; g.lineWidth = Math.max(2, size * .007); g.beginPath(); g.arc(q[0], q[1], Math.max(3.5, size * .0125), 0, 7); g.fill(); g.stroke(); };
     const h0 = seenAt(home);
-    if (h0) sign(h0[0], h0[1], "Sri Lanka", true);
-    if (top?.end) sign(top.end[0], top.end[1], top.name, false);
-    if (top?.front) fly(top.at[0], top.at[1], top.turn, Math.max(22, size * .1), "#fff");
+    if (h0) { ring(h0); sign(h0[0], h0[1], "Sri Lanka", true); }
+    if (top.end) { ring(top.end); sign(top.end[0], top.end[1], top.name, false, h0 && h0[1] > top.end[1] && Math.hypot(h0[0] - top.end[0], h0[1] - top.end[1]) < size * .24); }
+    if (top.front) fly(top.at[0], top.at[1], top.turn, Math.max(22, size * .1), "#fff");
     if (!calm || Math.abs(zoom - trip.zoom) > .01) raf = requestAnimationFrame(draw);
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
@@ -640,6 +653,49 @@ if ($("#globe") && typeof LAND !== "undefined") {
   cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, lon, lat }; cv.setPointerCapture(e.pointerId); };
   cv.onpointermove = e => { if (!drag) return; const k = 2.2 / size / zoom; lon = drag.lon - (e.clientX - drag.x) * k; lat = Math.max(-1, Math.min(1, drag.lat + (e.clientY - drag.y) * k)); };
   cv.onpointerup = cv.onpointercancel = () => { drag = null; since = performance.now(); };
+}
+
+/* Home page: rest the mouse on a part and the counsellor says what it is about. The first line that fits the part, or what is around it, counts.
+   true: she reads the words that stand there */
+if (page === "index.html" && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const SAYS = [
+    [".mark", x => { const t = $("p", x).textContent; return t === "University Grants Commission, Sri Lanka" ? "This opens the website of the University Grants Commission of Sri Lanka." : t; }],
+    [".step", x => { const l = STEPS[[...x.parentNode.children].indexOf(x)]; return `${l.name}. It takes ${l.time}. ${l.focus}`; }],
+    [".way li", x => `${$("h3", x).textContent}. ${$("p", x).textContent}`],
+    [".faq details", x => `${$("summary", x).textContent} ${$("p", x).textContent}`],
+    [".routes .yes", "With three A/L passes you can go straight to your degree."],
+    [".routes .no", "No A/L yet? Take a bridge course first, and then start your degree."],
+    [".offer .fact", "We have more than 155 degree programs."],
+    [".hero", "Welcome to The Pacific Kalvin Academy. Join today, and unlock your dream tomorrow."],
+    [".deck .panel:nth-child(1)", "This is our own academy in Sri Lanka. We offer bridge courses, certificates, diplomas and Mini Master's programs."],
+    [".deck .panel:nth-child(2)", "Take your degree in India. You can choose from seven universities there."],
+    [".deck .panel:nth-child(3)", "Study human or veterinary medicine abroad, in Russia, China, Georgia and many more countries."],
+    [".deck .panel:nth-child(4)", "This is our IELTS training. Choose four weeks, or six Saturdays."],
+    ["#places", "Here are four ways to start with us."],
+    [".upto", "You can get a scholarship of up to 100% of your tuition fee. Ask us about it."],
+    [".gift", "Our service is 100% free for you. It is sponsored by Ganesh Ullam Charity."],
+    [".helps > div", "We help you with admission, visa, costs, scholarships, flight tickets and accommodation."],
+    [".entry", "With three A/L passes, you can start a degree."],
+    [".earth", () => { const b = $("#now b"); return `You can study abroad from Sri Lanka.${b ? ` The plane is flying to ${/^(United|Netherlands)/.test(b.textContent) ? "the " : ""}${b.textContent} now.` : ""}`; }],
+    ["#intake", "Here you can see in which month universities take new students. Move along the months."],
+    [".certs", "Our academy is recognized and certified in international student counseling."],
+    ["#recognition", "Here are our accreditations and recognitions."],
+    [".tile.chat", "Talk to our counsellors, Kusala and Dilushani, before you choose."],
+    [".rise-card", "Climb one level at a time, from a certificate to a Ph.D. Point at a step, and I will explain it."],
+    [".story", "These are the steps from applying to graduating."],
+    [".ask", "Ask us anything on WhatsApp, or give us a call."]
+  ].filter(([q]) => $(q));
+  let now = null, wait = 0, told = null, toldAt = -1e9, last = null;
+  addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse" || e.target === last) return; last = e.target;
+    let el = null, line = null;
+    if (!last.closest?.("#uni-rows")) for (let n = last; n && n.id !== "main" && n !== document.body && !line; n = n.parentElement) { const f = SAYS.find(([q]) => n.matches?.(q)); if (f) { el = n; line = f[1]; } }
+    if (el === now) return;
+    if (now) window.girl?.hush?.();
+    now = el; clearTimeout(wait);
+    if (el) wait = setTimeout(() => { const t = performance.now(); if (el === told && t - toldAt < 9000) return; if (window.girl?.tell?.(typeof line === "function" ? line(el) : line)) { told = el; toldAt = t; } }, 550);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { clearTimeout(wait); now = last = null; window.girl?.hush?.(); });
 }
 
 /* The wave of light at the top of every page: a bundle of fine bright lines in a blue glow, crossed by a softer dark green one.
@@ -748,9 +804,21 @@ if ($("#programs")) {
   const shut = () => { if (sheet.hidden || !sheet.classList.contains("lifted")) return; sheet.classList.remove("lifted"); document.documentElement.classList.remove("held"); ["#header", "#main", "#footer"].forEach(x => { $(x).inert = false; }); gone = setTimeout(() => { sheet.hidden = true; }, still ? 0 : 600); keep(sheet.dataset.group); from?.focus({ preventScroll: true }); };
   const read = (g, c, by) => {
     const full = g.id === "certificates" ? c.name : g.pre + c.name;
-    const inside = g.id === "certificates" ? `<h3>What you will learn</h3>${rows(c.learn).replace("<ul", '<ul class="topics"')}` : g.id === "diplomas" ? `<h3>Four levels, 20 courses</h3><ol class="climbs">${[["Foundation", FOUNDATION], ["Diploma", c.levels[0]], ["Advanced Diploma", c.levels[1]], ["Professional Diploma", c.levels[2]]].map(([n, t], i) => `<li style="--i:${i}"><h4>${n}</h4>${rows(t)}</li>`).join("")}</ol>` : c.mini ? `<h3>Five advanced courses</h3>${rows(c.mini).replace("<ul", '<ul class="topics"')}` : "";
+    /* everything the institute's page says about the course, in DETAILS */
+    const d = DETAILS[g.id][slug(c)] || {}, short = g.id === "certificates", mini = g.id === "mini-masters", part = (title, html) => html ? `<section><h3>${title}</h3>${html}</section>` : "", list = (t, k) => t ? rows(t).replace("<ul", `<ul class="${k}"`) : "";
+    const coded = (t, codes) => { const k = (codes || "").split(" "); return `<ul>${t.split(" | ").map((x, i) => `<li>${x}${k[i] ? `<small>${k[i]}</small>` : ""}</li>`).join("")}</ul>`; };
+    const steps = (all, k) => `<ol class="climbs ${k}">${all.map(([n, t, note], i) => `<li style="--i:${i}"><h4>${n}</h4>${note ? `<p>${note}</p>` : ""}${t}</li>`).join("")}</ol>`;
+    const facts = short ? [["Length", "2 weeks"], ["Study time", d.hours || "1 to 2 hours a day, 14 to 28 hours in total"], ["You receive", "Professional Certificate of Completion"], ...(d.facts ? [["In the course", d.facts.replace(/ \| /g, "<br>")]] : [])] : mini ? [["Courses", "5 advanced courses"], ["You need", "At least one year of work experience in the field"], ["You receive", "Mini Master's credential, not a degree"]] : [["Levels", "4 levels, one after the other"], ["Courses", "20 courses, 5 in each level"], ...(d.time ? [["Length", d.time]] : []), ["You receive", "Professional Diploma, not a degree"]];
+    const taught = d.weeks ? steps(d.weeks.map((t, i) => [`${d.parts || "Week"} ${i + 1}`, rows(t)]), "pair") : d.modules ? steps(d.modules.map(([n, t], i) => [`${i + 1}. ${n}`, rows(t)]), "trios") : g.id === "diplomas" ? steps([["Foundation Diploma", coded(FOUNDATION, "ENG101 MATH201 PSY201 POL101 CS101"), "General studies. These courses are optional support."], ["Diploma", coded(c.levels[0], d.codes?.[0]), "Finish all five to move up."], ["Advanced Diploma", coded(c.levels[1], d.codes?.[1]), "Finish all five to move up."], ["Professional Diploma", coded(c.levels[2], d.codes?.[2]), "Finish all five to complete the program."]], "") : c.mini ? coded(c.mini, d.codes).replace("<ul", '<ul class="topics"') : list(d.topics, "topics");
+    const jobs = "You can try virtual job simulations through The Forage. They copy real tasks from a workplace.", after = short ? ["The American Institute of Extended Studies issues your certificate when you have met all the course requirements.", jobs] : mini ? ["The American Institute of Extended Studies issues your credential when you have completed all five courses.", jobs] : ["You can go on to a Mini Master's program.", ...(d.degree ? ["All 20 courses count towards a Bachelor's degree at International American University (IAU), under its agreement with the institute. IAU has campuses in Irvine, California, and Bordeaux, France. Its admission rules apply."] : []), jobs, "The institute's Career Services help with job search, CVs, cover letters and internships."];
+    const inside = `<dl class="facts-row">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      ${part("What you will be able to do", list(d.can, "able"))}
+      ${part(d.weeks ? "What you learn, week by week".replace(/, week by week/, d.parts ? ", module by module" : ", week by week") : d.modules ? "What you learn, module by module" : g.id === "diplomas" ? "Four levels, 20 courses" : c.mini ? "Five advanced courses" : "What the program covers", taught)}
+      ${d.test || d.tools || d.need || d.who ? `<div class="duo-list">${part("How you are graded", list(d.test, "plain"))}${part("Tools you use", list(d.tools, "plain"))}${part("Who it is for", list(d.who, "plain"))}${part("What you need", d.need ? `<p>${d.need}.</p>` : "")}</div>` : ""}
+      ${part("Where you can use it", list(d.where, "topics"))}
+      ${part("When you finish", `<ul class="plain">${after.map(x => `<li>${x}</li>`).join("")}</ul>`)}`;
     sheet.innerHTML = `<button class="behind" tabindex="-1" aria-hidden="true"></button><div class="page-up" role="dialog" aria-modal="true" aria-labelledby="sheet-name" tabindex="-1"><button class="shut-up" aria-label="Close"></button>
-      <div class="intro"><figure><img src="${shot(c)}" alt="" width="1000" height="667">${logo}</figure><div><h2 id="sheet-name">${full}</h2><p class="lead">${c.about}</p><p>${g.more}</p><p class="byline">At TPK Academy, authorized by the ${PROGRAMS.by}.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
+      <div class="intro"><figure><img src="${shot(c)}" alt="" width="1000" height="667">${logo}</figure><div><h2 id="sheet-name">${full}</h2><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy, authorized by the ${PROGRAMS.by}.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
       <div class="within">${inside}</div></div>`;
     clearTimeout(gone); from = by || from; sheet.dataset.group = g.id; sheet.hidden = false; sheet.offsetWidth; sheet.classList.add("lifted"); document.documentElement.classList.add("held");
     ["#header", "#main", "#footer"].forEach(x => { $(x).inert = true; });
