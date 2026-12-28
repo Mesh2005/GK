@@ -107,7 +107,7 @@
       const wide = H * VIEW[0], l = x - wide / 2, b = says.offsetWidth, over = show === "in" || l + wide * .64 + b > innerWidth - 8 && l + wide * .34 - b < 8;
       says.classList.toggle("mid", over); says.classList.toggle("left", !over && l + wide * .64 + b > innerWidth - 8); says.style.setProperty("--to", over ? `${clamp(x, b / 2 + 8, innerWidth - b / 2 - 8) - x}px` : "0px"); says.classList.add("on"); clearTimeout(talk.t); talk.t = setTimeout(() => says.classList.remove("on"), (button ? 4200 : 1800) + say.length * 55); speak(aloud || say); wake(); };
     /* the name of a university the visitor points at or opens. `SOUND`: how the voice says the names it would get wrong */
-    const SOUND = [["ETH", "E T H"], ["KTH", "K T H"], ["KAIST", "Kyst"], ["McGill", "Muh Gill"], ["Politecnico di Milano", "Polly teck nico dee Milahno"], ["Aalto", "Ahlto"], ["Otago", "Oh tahgo"], ["Adichunchanagiri", "Aadi chunchana giri"], ["Bengaluru", "Bengalooroo"], ["Illinois", "Illinoy"], ["Sorbonne", "Sorbon"]];
+    const SOUND = [["ETH", "E T H"], ["KTH", "K T H"], ["KAIST", "Kyst"], ["McGill", "Muh Gill"], ["Politecnico di Milano", "Polly teck nico dee Milahno"], ["Aalto", "Ahlto"], ["Otago", "Oh tahgo"], ["Adichunchanagiri", "Aadi chunchana giri"], ["Acharya", "Aachaarya"], ["Bengaluru", "Bengalooroo"], ["Illinois", "Illinoy"], ["Sorbonne", "Sorbon"]];
     let met = "", metAt = 0;
     const meet = (name, from) => {
       const now = performance.now(); if (!on || box.hidden || show || tired() || agent && !agent.hidden || name === met && now - metAt < 9000) return; met = name; metAt = lastLook = now;

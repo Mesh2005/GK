@@ -32,16 +32,16 @@ const QUESTIONS = [
 const PAGES = [
   { name: "Home", page: "index.html" },
   { name: "TPK Academy", page: "tpk-academy.html" },
-  { name: "Courses", page: "courses.html" },
+  { name: "Study in India", page: "study-in-india.html" },
+  { name: "Study MBBS", page: "global-medical-education.html" },
+  { name: "IELTS Training", page: "ielts.html" },
   { name: "Study Abroad", page: "study-abroad.html" },
   { name: "Country", page: "country.html", inside: true },
-  { name: "India", page: "study-in-india.html", inside: true },
   { name: "Dubai", page: "study-in-dubai.html", inside: true },
   { name: "USA", page: "study-in-usa.html", inside: true },
   { name: "Canada", page: "study-in-canada.html", inside: true },
   { name: "Malaysia", page: "study-in-malaysia.html", inside: true },
-  { name: "Global Medical Education", page: "global-medical-education.html", quiet: true },
-  { name: "IELTS Training", page: "ielts.html", quiet: true },
+  { name: "Courses", page: "courses.html", quiet: true },
   { name: "About", page: "about.html" },
   { name: "Staff", page: "staff.html" },
   { name: "Contact", page: "contact.html" },
@@ -152,7 +152,8 @@ const UNIS = [
   ["liverpool", "University of Liverpool", "https://www.liverpool.ac.uk/"],
   ["york", "University of York", "https://www.york.ac.uk/"],
   ["aberdeen", "University of Aberdeen", "https://www.abdn.ac.uk/"],
-  ["illinois", "Illinois Tech", "https://www.iit.edu/"]
+  ["illinois", "Illinois Tech", "https://www.iit.edu/"],
+  ["acharya", "Acharya", "https://www.acharya.ac.in/"]
 ];
 
 /* Subject areas: the boarding pass on the home page (`job` is the word in its headline), the Courses page and the finder. `match` finds their courses in COURSES by name, `also` holds words people type in the chat */
@@ -170,7 +171,7 @@ const AREAS = [
 ];
 
 /* A book with `brochure: [folder, pages]` opens the real brochure: the pictures 01.webp, 02.webp ... in assets/brochures/<folder>.
-   `start` is the page it opens at. A book without a brochure shows its text and its courses. */
+   `start` is the page it opens at. `wide` is for a brochure with wide pages: they are shown one at a time. `count` is the number on the book when its courses are not in COURSES. A book without a brochure shows its text and its courses. */
 /* The bookshelves. One line is one book: `place` says which page's shelf it stands on, and the courses inside are the ones
    whose `university` or `level` has the same name (for "TPK", the subject with that name). */
 const BOOKS = [
@@ -181,6 +182,7 @@ const BOOKS = [
   { place: "India", name: "University of Aberdeen, Mumbai", short: "Aberdeen", brochure: ["aberdeen", 17], where: "Andheri East, Mumbai", about: "A Scottish university. The four-year honours degrees follow the same structure as in the UK." },
   { place: "India", name: "Illinois Tech, Mumbai", short: "Illinois Tech", brochure: ["illinois-tech", 28], where: "Vikhroli, Mumbai", about: "An American university founded in Chicago in 1890. You can apply to spend a term or two on the Chicago campus." },
   { place: "India", name: "Victoria University, Delhi", short: "Victoria", brochure: ["victoria", 15], where: "Sector 21, Gurugram, near Delhi", about: "An Australian university from Melbourne. Its campus near Delhi opened in 2026." },
+  { place: "India", name: "Acharya, Bengaluru", short: "Acharya", brochure: ["acharya", 7], wide: true, count: "100+", where: "Soladevanahalli, Bengaluru", about: "Established in 1990, with 11 institutions, more than 100 programs and students of more than 75 nationalities on a campus of over 120 acres. It holds an A+ grade from India's NAAC." },
   { place: "Dubai", name: "Vibe Education", short: "Vibe Education", where: "Dubai", about: "UK Level 4 and Level 5 diplomas, which match the first two years of a bachelor's degree. Take one or two years." },
 ];
 

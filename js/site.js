@@ -50,7 +50,9 @@ const line = name => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><p
 const ICONS = {
   Home: '<path class="b" d="M21.500 5h4v6.500l-4-3.400Z"/><path class="a" d="M14.700 4.300a2 2 0 0 1 2.600 0l11.200 9.600c.9.800.4 2.100-.8 2.100H26v10.500a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V16H4.300c-1.200 0-1.700-1.300-.8-2.100Z"/><path class="b" d="M13 28.500V21a3 3 0 0 1 6 0v7.500Z"/>',
   "TPK Academy": '<path class="a" d="M14.900 3.600a2.300 2.300 0 0 1 2.200 0l11 5.900c.6.300.9.800.9 1.400V13H3v-2.100c0-.6.3-1.100.9-1.400Z"/><path class="b" d="M6 15h4v8.500H6ZM14 15h4v8.500h-4ZM22 15h4v8.500h-4Z"/><path class="a" d="M4.500 25.500h23A1.500 1.500 0 0 1 29 27v1.500H3V27a1.500 1.500 0 0 1 1.500-1.500Z"/>',
-  Courses: '<path class="a" d="M15.200 8.200C12.300 6 8.700 5.100 4.500 5A1.500 1.500 0 0 0 3 6.500v16A1.500 1.500 0 0 0 4.500 24c4 .1 7.600.9 10.700 3Z"/><path class="b" d="M16.800 8.200C19.700 6 23.300 5.100 27.500 5A1.500 1.500 0 0 1 29 6.500v16a1.500 1.500 0 0 1-1.500 1.500c-4 .1-7.600.9-10.700 3Z"/><path class="l" d="M6.500 11.200c2 .2 3.800.6 5.500 1.300M6.500 15.700c2 .2 3.800.6 5.500 1.300"/>',
+  "Study in India": '<path class="a" d="M16 2.500c.5 1.700 1.100 2.500 2.600 3.900 2.500 2.200 4.100 4 4.100 6.600 0 1.500-.5 2.700-1.400 3.700H10.700c-.9-1-1.400-2.200-1.400-3.700 0-2.600 1.600-4.400 4.100-6.600 1.500-1.400 2.100-2.200 2.600-3.900Z"/><path class="a" d="M7.500 18h17v8.500H20V24.500a4 4 0 0 0-8 0v2H7.500Z"/><path class="b" d="M2 12.500 4 9l2 3.500v14H2ZM26 12.500 28 9l2 3.500v14h-4Z"/><path class="a" d="M2 28h28v1.700H2Z"/>',
+  "Study MBBS": '<path class="a" d="M11.500 8V6A3 3 0 0 1 14.500 3h3a3 3 0 0 1 3 3v2h-2.300V6.200a.9.900 0 0 0-.9-.9h-2.600a.9.900 0 0 0-.9.900V8Z"/><rect class="a" x="2.500" y="8" width="27" height="20.500" rx="4"/><path class="b" d="M13.900 11.800h4.200v4.300h4.300v4.200h-4.300v4.300h-4.200v-4.300H9.600v-4.200h4.300Z"/>',
+  "IELTS Training": '<path class="a" d="M16 3.500A12.800 12.800 0 0 0 3.200 16.300V21h3.600v-4.700a9.200 9.200 0 0 1 18.400 0V21h3.600v-4.700A12.800 12.800 0 0 0 16 3.500Z"/><rect class="b" x="2.500" y="17.500" width="7.500" height="11.500" rx="3"/><rect class="b" x="22" y="17.500" width="7.500" height="11.500" rx="3"/>',
   "Study Abroad": '<circle class="a" cx="14.500" cy="17.500" r="11.500"/><path class="l" d="M3 17.500h23M14.500 6c-6.500 7-6.500 16 0 23M14.500 6c6.500 7 6.500 16 0 23"/><path class="t" d="M23.500 1.500a6.500 6.500 0 0 1 6.500 6.500c0 4.500-6.500 10-6.500 10S17 12.500 17 8a6.500 6.500 0 0 1 6.500-6.500Z"/><path class="b" d="M23.500 3a5 5 0 0 1 5 5c0 3.500-5 8-5 8s-5-4.500-5-8a5 5 0 0 1 5-5Z"/><circle class="w" cx="23.500" cy="8" r="1.900"/>',
   About: '<path class="b" d="M9.500 18 7.300 29.300 16 25.500l8.700 3.800L22.500 18Z"/><circle class="a" cx="16" cy="12.500" r="9.500"/><path class="w" d="m16 6.700 1.800 3.700 4 .5-3 2.800.8 4-3.600-2-3.600 2 .8-4-3-2.800 4-.5Z"/>',
   Staff: '<circle class="b" cx="22.500" cy="11" r="4.500"/><path class="b" d="M20.500 27.500H28a2 2 0 0 0 2-2.200c-.5-4.800-3.200-7.800-7.500-7.800-1.500 0-2.800.4-3.900 1Z"/><circle class="t" cx="12" cy="10" r="7"/><path class="t" d="M0 28.500C0 21 4.500 16 12 16s12 5 12 12.500Z"/><circle class="a" cx="12" cy="10" r="5.500"/><path class="a" d="M4 27.500a2 2 0 0 1-2-2.300C2.700 20.300 6.400 17.500 12 17.500s9.300 2.800 10 7.700a2 2 0 0 1-2 2.300Z"/>',
@@ -86,8 +88,7 @@ $("#header").innerHTML = `${LOGO}
   <div class="side"><a class="kept" href="courses.html?saved=1" hidden></a><button class="lamp"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="rays" d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100"/><circle class="disc" cx="12" cy="12" r="4.600"/><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button>
     <button class="btn go-chat">Chat with Agent</button><button class="menu-btn" aria-expanded="false" aria-label="Open the menu"><b>Menu</b><i></i></button></div>
   <div class="veil"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>
-    <div class="veil-in"><div><h2><a href="study-abroad.html">Study Abroad</a></h2>${COUNTRIES.map(c => `<a href="${c.page}">${c.name}</a>`).join("")}</div>
-    <div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours}</p></div></div></div>
+    <div class="veil-in"><div><h2>Talk to us</h2><a href="${SITE.phoneLink}">${SITE.phone}</a><a href="https://wa.me/${SITE.whatsapp}">WhatsApp</a><p>${SITE.hours}</p></div></div></div>
   <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " last" : ""}" style="--i:${i}" href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i><b>${p.name}</b></a>`).join("")}</nav>`;
 saved.show();
 
@@ -269,7 +270,7 @@ if (document.documentElement.classList.contains("loading")) {
   addEventListener("pageshow", e => { if (!e.persisted) return; reset(); root.classList.remove("landing", "lifting"); });
 }
 /* the footer: one line, one row of links, the name of the academy across the page melting away, and a thin bar */
-$("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global opportunities. Limitless future.</p><nav class="foot" aria-label="Footer">${PAGES.filter(p => p.name !== "Home" && !p.inside).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</nav></div>
+$("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global opportunities. Limitless future.</p><nav class="foot" aria-label="Footer">${PAGES.filter(p => p.name !== "Home" && !p.inside && !p.quiet).map(p => `<a href="${p.page}">${p.name}</a>`).join("")}</nav></div>
   <div class="melt" aria-hidden="true"><svg viewBox="0 0 1000 176" preserveAspectRatio="none"><defs><linearGradient id="fg" x1="0" x2="1"><stop offset="0" stop-color="#1b3fd0"/><stop offset=".34" stop-color="#2f7bff"/><stop offset=".62" stop-color="#17a08a"/><stop offset="1" stop-color="#0c6b49"/></linearGradient></defs><text x="-11" y="146" textLength="1013" lengthAdjust="spacingAndGlyphs" fill="url(#fg)">Pacific Kalvin</text></svg><i></i><i></i><i></i><i></i></div>
   <div class="legal"><span>© 2026 The Pacific Kalvin Academy, part of GK Vector Prime Enterprises Pvt Ltd.</span><a href="credits.html">Credits</a></div>`;
 /* Chat with Agent: a chat box that answers by keyword, only with what is written in data.js. Anything else goes to WhatsApp */
@@ -329,7 +330,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     const says = (...w) => w.some(x => new RegExp(`\\b(?:${x})\\b`).test(t));
     const land = COUNTRIES.find(c => t.includes(` ${c.name.toLowerCase()} `)) || (says("america", "american", "united states") ? COUNTRIES.find(c => c.name === "USA") : says("uae", "emirates") ? COUNTRIES.find(c => c.name === "Dubai") : null);
     const uni = BOOKS.find(b => b.place === "India" && says(b.short.toLowerCase()) );
-    if (says("ielts")) return { say: says("fees?", "prices?", "costs?", "how much", "pay") ? "IELTS Training is USD 200 for each program: the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays)." : says("time", "timing", "when", "days?", "hours?", "duration", "long", "weekend", "schedule") ? "The Extensive Program is Monday to Friday, 12 pm to 1 pm, for 4 weeks. The Weekend Batch is on 6 Saturdays, 3 pm to 6 pm. Times are in IST." : "Yes, we have IELTS Training with expert guidance, mock tests and study materials. Choose the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays).", links: [link("IELTS Training", "ielts.html")], tips: ["IELTS price", "IELTS timing", "Study abroad"] };
+    if (says("ielts")) return { say: says("fees?", "prices?", "costs?", "how much", "pay") ? "IELTS Training is 200$ for each program: the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays)." : says("time", "timing", "when", "days?", "hours?", "duration", "long", "weekend", "schedule") ? "The Extensive Program is Monday to Friday, 12 pm to 1 pm, for 4 weeks. The Weekend Batch is on 6 Saturdays, 3 pm to 6 pm. Times are in IST." : "Yes, we have IELTS Training with expert guidance, mock tests and study materials. Choose the Extensive Program (4 weeks) or the Weekend Batch (6 Saturdays).", links: [link("IELTS Training", "ielts.html")], tips: ["IELTS price", "IELTS timing", "Study abroad"] };
     /* the five main courses: a word of the course opens it, with its price */
     const mine = c => `${c.name} at TPK Academy is ${usd(c.price[0])} online or ${usd(c.price[1])} physical.`, own = TOPICS.map(([id, w]) => [id, w.split("|").find(x => says(x))]).find(x => x[1]);
     if (own && !(land && !says("tpk"))) {
@@ -397,11 +398,11 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     if (near) return ask4(near);
     const field = !land && !uni && AREAS.find(a => a.also && says(a.also));
     if (field) return { say: `${field.name} is one of our subject areas. ${human}`, links: [link("See all subject areas", "courses.html#subjects")] };
-    if (uni) return { say: uni.about, links: [link(`See its ${pool.length} courses`, "study-in-india.html")] };
+    if (uni) return { say: uni.about, links: [pool.length ? link(`See its ${pool.length} courses`, "study-in-india.html") : link("Open its book", "study-in-india.html#books")] };
     if (land) {
       const n = pool.length, unis = [...new Set(pool.map(c => c.university).filter(Boolean))];
       if (keys.length && n) return { say: `I found no course like that in ${land.name}, but we have ${n} others there.`, links: [link(`See ${land.name}`, land.page)] };
-      return n ? { say: `We have ${n} courses for ${land.name}${unis.length > 1 ? ` at ${unis.length} universities: ${BOOKS.filter(b => b.place === land.name).map(b => b.short).join(", ")}` : ""}.`, links: [link(`See ${land.name}`, land.page)] }
+      return n ? { say: `We have ${n} courses for ${land.name}${unis.length > 1 ? `. The universities there are ${BOOKS.filter(b => b.place === land.name).map(b => b.short).join(", ")}` : ""}.`, links: [link(`See ${land.name}`, land.page)] }
         : { say: `A counsellor can tell you about studying in ${land.name}. ${human}`, links: [link(`See ${land.name}`, land.page)] };
     }
     if (says("abroad", "overseas", "foreign", "country", "countries")) return { say: `You can ask us about ${LANDS.length} countries. These have their own page.`, links: [...COUNTRIES.map(c => link(c.name, c.page)), link("See all countries", "study-abroad.html#countries")] };
@@ -694,7 +695,7 @@ if (page === "index.html" && matchMedia("(hover: hover) and (pointer: fine)").ma
     [".offer .fact", "We have more than 155 degree programs."],
     [".hero", "Welcome to The Pacific Kalvin Academy. Join today, and unlock your dream tomorrow."],
     [".deck .panel:nth-child(1)", "This is our own academy in Sri Lanka. We offer bridge courses, certificates, diplomas and Mini Master's programs."],
-    [".deck .panel:nth-child(2)", "Take your degree in India. You can choose from seven universities there."],
+    [".deck .panel:nth-child(2)", "Take your degree in India. You can choose from eight universities there."],
     [".deck .panel:nth-child(3)", "Study abroad. You can choose from more than 150 countries and 30,000 universities."],
     [".deck .panel:nth-child(4)", "Study MBBS abroad. You can choose human or veterinary medicine in Russia, China, Georgia and many more countries."],
     [".deck .panel:nth-child(5)", "This is our IELTS training. Choose four weeks, or six Saturdays."],
@@ -1000,8 +1001,8 @@ if ($("#chat")) {
 const brochure = (box, b) => {
   const [dir, n] = b.brochure, name = b.title || b.name, src = i => `assets/brochures/${dir}/${String(i).padStart(2, "0")}.webp`;
   const img = i => i > 0 && i <= n ? `<img src="${src(i)}" alt="${name}, brochure page ${i}" draggable="false">` : "";
-  const two = matchMedia("(min-width: 901px)"), arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 4 7 12l8 8" : "m9 4 8 8-8 8"}"/></svg>`;
-  box.innerHTML = `<div class="leaves" tabindex="0" role="group" aria-label="${name}: brochure"></div>
+  const two = b.wide ? { matches: false, addEventListener() {} } : matchMedia("(min-width: 901px)"), arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 4 7 12l8 8" : "m9 4 8 8-8 8"}"/></svg>`;
+  box.innerHTML = `<div class="leaves${b.wide ? " broad" : ""}" tabindex="0" role="group" aria-label="${name}: brochure"></div>
     <div class="bar"><button class="turn-to" data-d="-1" aria-label="Previous page">${arrow(-1)}</button><span role="status"></span><button class="turn-to" data-d="1" aria-label="Next page">${arrow(1)}</button>
       <button class="bigger">Read bigger</button><a class="ask-book" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${name}.`)}">Ask about this</a></div>`;
   const flip = $(".leaves", box), say = $(".bar span", box);
@@ -1034,7 +1035,7 @@ const brochure = (box, b) => {
   };
   const read = i => {
     const d = document.createElement("dialog");
-    d.className = "reading"; d.setAttribute("aria-label", `${name}: brochure`);
+    d.className = b.wide ? "reading broad" : "reading"; d.setAttribute("aria-label", `${name}: brochure`);
     d.innerHTML = `<div class="desk" tabindex="0"></div><div class="bar"><button class="turn-to" data-d="-1" aria-label="Previous page">${arrow(-1)}</button><span role="status"></span><button class="turn-to" data-d="1" aria-label="Next page">${arrow(1)}</button><button class="bigger">Close</button></div>`;
     const paper = $(".desk", d), draw = k => { if (!fits(k)) return; i = k; paper.innerHTML = img(i); paper.scrollTop = 0; $("span", d).textContent = `${i} of ${n}`; $$(".turn-to", d).forEach(x => { x.disabled = !fits(i + +x.dataset.d); }); };
     $$(".turn-to", d).forEach(x => { x.onclick = () => draw(i + +x.dataset.d); });
@@ -1061,7 +1062,7 @@ $$(".shelf").forEach(box => {
   box.style.setProperty("--n", books.length);
   box.innerHTML = books.map((b, i) => {
     const list = inside(b), times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
-    return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${list.length}</span></button>
+    return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${b.count || list.length}</span></button>
       ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "TPK" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
       <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
   }).join("");
