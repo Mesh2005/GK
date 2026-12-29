@@ -369,7 +369,7 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
     if (says("levels?", "a l", "o l", "after al", "after ol", "qualified", "eligible", "eligibility", "requirements?", "start at")) return { say: QUESTIONS[1].a, links: [link("Ask a counsellor", "contact.html")] };
     if (says("phone", "call", "number", "contact", "whatsapp", "email", "hours", "opening hours", "open", "opening", "timing")) return { say: `Call ${SITE.phone}, ${SITE.hours}, or send a message on WhatsApp.`, links: [link("Contact page", "contact.html")] };
     if (says("address", "location", "located", "office", "branch", "visit")) return { say: "For more info, message us on WhatsApp with the button below." };
-    if (says("accredit\\w*", "recogni\\w*", "ugc", "approved", "genuine", "valid")) return { say: "The About page shows our accreditations and recognitions.", links: [link("Accreditations and recognitions", "about.html#recognition")] };
+    if (says("accredit\\w*", "recogni\\w*", "ugc", "approved", "genuine", "valid")) return { say: "The home page shows our accreditations and recognitions.", links: [link("Accreditations and recognitions", "index.html#recognition")] };
     if (says("staff", "team", "lecturers?", "ceo", "director", "founder", "counsell?ors?")) return { say: "You can meet the team on the Staff page.", links: [link("Staff", "staff.html")] };
     if (says("agent", "human", "person", "someone", "real")) return { say: `My answers are automatic, but our counsellors are real. ${human}` };
 
@@ -1071,9 +1071,9 @@ const levelOf = c => {
   if (/Mini|Short/.test(c.level || "")) return LEVELS[0];
   if (/Diploma|Midwifery|^D\. Pharm/.test(n)) return LEVELS[2];
   if (/Certificate/.test(n)) return LEVELS[1];
-  if (/Ph\.D|Doctorate/.test(n)) return LEVELS[5];
+  if (/Ph\.D|Doctor|Pharm\.? ?D\b/.test(n)) return LEVELS[5];
   if (/\(Hons\)/.test(n)) return LEVELS[3];
-  return /^(M\.|MSc|MBA|MD$|MS$|MA\b|Master|General MBA)/.test(n) ? LEVELS[4] : LEVELS[3];
+  return /^(M\.|MSc|MBA|MCA|MSW|MD$|MS$|MA\b|Master|General MBA)/.test(n) ? LEVELS[4] : LEVELS[3];
 };
 const whereOf = c => c.place === "TPK" ? "TPK Academy" : c.place;
 /* what is chosen in the finder: { subject: number in AREAS, country, level }, each may be empty */
@@ -1210,7 +1210,7 @@ $$(".course-list").forEach(box => {
   box.innerHTML = `${place ? "" : '<div class="seeker"></div>'}
     <div class="tools"><label class="sr" for="q">Search by name</label><input class="search" id="q" type="search" placeholder="Or search by name" autocomplete="off">
     ${place ? "" : `<button class="only" aria-pressed="false">${HEART}Saved</button>`}</div>
-    ${place && unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option>${x}</option>`).join("")}</select></label>` : ""}
+    ${place && unis.length > 1 ? `<label class="uni">University <select><option value="">All universities</option>${unis.map(x => `<option value="${x}">${BOOKS.find(b => b.name === x)?.full || x}</option>`).join("")}</select></label>` : ""}
     <p id="count" role="status"></p><div class="hits"></div><div class="none" hidden></div><button class="btn line all">Show all</button><a class="btn send" target="_blank" rel="noopener" hidden>Ask about these on WhatsApp</a>`;
   const q = $(".search", box), hitsBox = $(".hits", box), none = $(".none", box), only = $(".only", box), every = $(".all", box), send = $(".send", box), uni = $(".uni select", box);
   const f = blank();
@@ -1251,6 +1251,14 @@ addEventListener("tpk-find", e => { Object.assign(f, blank(), e.detail); q.value
   const exact = wanted && all.find(c => c.name === wanted);
   if (exact && !document.documentElement.classList.contains("look")) setTimeout(() => compare.open([exact]), 700);
 });
+
+/* About us: the drawing beside the five points is the one of the point in the middle of the screen, or under the mouse */
+if ($(".why")) {
+  const points = $$(".why li"), signs = $$(".why-sign svg"), show = i => { points.forEach((x, k) => x.classList.toggle("on", k === i)); signs.forEach((x, k) => x.classList.toggle("on", k === i)); };
+  points.forEach((x, i) => { x.prepend(signs[i].cloneNode(true)); x.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") show(i); }); });
+  const near = () => { const mid = innerHeight * .5, far = points.map(x => { const r = x.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid); }); show(far.indexOf(Math.min(...far))); };
+  addEventListener("scroll", near, { passive: true }); near();
+}
 
 $$("#main .chat-now, .go-chat").forEach(b => { b.onclick = () => $(".wa").click(); });
 /* names offered while typing in the forms */
