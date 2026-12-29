@@ -1593,7 +1593,7 @@ if ($("#top-lands")) {
 if ($("#chart")) {
   const PICS = { cap: "M2 9.500 12 5l10 4.500L12 14ZM6 11.500V16c3 2.600 9 2.600 12 0v-4.500M22 9.500V15", sheet: "M6 3h8l4 4v14H6ZM14 3v4h4M9 12h6M9 16h6", gear: "M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100" };
   const box = $("#chart"), all = [], face = k => `<img src="assets/img/${k}-300.webp" alt="">`;
-  const spot = p => `<button class="post${p.people ? " has" : ""}" data-p="${all.push(p) - 1}" aria-haspopup="dialog">${p.people ? `<i>${p.people.map(face).join("")}</i>` : ""}<b>${p.title}</b></button>`;
+  const spot = p => `<button class="post${p.people ? " has" : ""}" data-p="${all.push(p) - 1}" aria-haspopup="dialog"><b>${p.title}</b>${p.people ? `<i>${p.people.map(face).join("")}</i>` : ""}</button>`;
   box.innerHTML = `<div class="trunk">${CHART.top.map(spot).join("")}</div><div class="arms">${CHART.parts.map((g, i) => `<section class="arm a${i}"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICS[g.icon]}"/></svg>${g.name}</h3>${g.list.map(spot).join("")}</section>`).join("")}</div>`;
   $$(".post", box).forEach((x, i) => x.style.setProperty("--i", i));
   new IntersectionObserver((e, me) => { if (e[0].isIntersecting) { box.classList.add("on"); me.disconnect(); } }, { threshold: .15 }).observe(box);

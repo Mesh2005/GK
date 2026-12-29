@@ -872,3 +872,5 @@ html:not(.calm) .kind-art .drawn { animation: sketch-in 1.8s calc(var(--k, 0) * 
 @media (max-width: 900px) { .deck .panel.aid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; min-height: 0; } .panel.aid .says { padding-bottom: 2rem; } }
 @media (max-width: 480px) { .panel.aid .gift-top { grid-template-columns: minmax(0, 1fr) 7.5rem; gap: .9rem; } }
 #free { scroll-margin-top: 7.5rem; }
+/* staff chart: the name of the position, and under it the photo of each person in it */
+.post.has { flex-direction: column; gap: .8rem; padding: 1rem 1.6rem 1.2rem; } .post.has i { justify-content: center; gap: .7rem; } .post.has img, .trunk .post.has img { width: 5rem; height: 5rem; } .trunk .post.has img { width: 6rem; height: 6rem; } .post.has img + img { margin-left: 0; }
