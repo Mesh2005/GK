@@ -92,13 +92,13 @@ $("#header").innerHTML = `${LOGO}
   <nav class="dock" aria-label="Main">${ITEMS.map((p, i) => `<a class="dot${here(p) ? " here" : ""}${p.name === "Apply" ? " last" : ""}" style="--i:${i}" href="${p.page}"${p.page === page ? ' aria-current="page"' : ""}><i>${icon(p.name)}</i><b>${p.name}</b></a>`).join("")}</nav>`;
 saved.show();
 
-/* The loading screen, only for the first page of a visit: the parts of the logo rise one after the other, a number counts to 100,
+/* The loading screen, only for the first page of a visit: the 3D logo of the home page in the middle, a number counts to 100,
    and then the green sheet and the blue one behind it lift. It waits for the letters and the first pictures, never longer than 2.6 seconds */
 if (document.documentElement.classList.contains("loading")) {
   const root = document.documentElement, t0 = performance.now(), x = document.createElement("div");
   try { sessionStorage.setItem("tpk-seen", 1); } catch {}
   x.className = "loader"; x.setAttribute("role", "status"); x.setAttribute("aria-label", "Loading");
-  x.innerHTML = ["blue", "green"].map(c => `<div class="${c}"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>${c === "green" ? `${drawLogo("both")}<b aria-hidden="true">0%</b>` : ""}</div>`).join("");
+  x.innerHTML = ["blue", "green"].map(c => `<div class="${c}"><svg viewBox="0 0 1440 164" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V4Q720 164 0 4Z"/></svg>${c === "green" ? `<span class="three mark3">${solidLogo(true)}</span><b aria-hidden="true">0%</b>` : ""}</div>`).join("");
   document.body.append(x); root.classList.replace("loading", "loaded");
   const num = $("b", x), parts = [document.fonts.ready, new Promise(ok => document.readyState === "complete" ? ok() : addEventListener("load", ok))];
   let done = 0, shown = 0, over = false;
@@ -690,10 +690,10 @@ if (page === "index.html" && matchMedia("(hover: hover) and (pointer: fine)").ma
     [".deck .panel:nth-child(3)", "Study abroad. You can choose from more than 150 countries and 30,000 universities."],
     [".deck .panel:nth-child(4)", "Study MBBS abroad. You can choose human or veterinary medicine in Russia, China, Georgia and many more countries."],
     [".deck .panel:nth-child(5)", "This is our IELTS training. Choose four weeks, or six Saturdays."],
-    ["#places", "Here are five ways to start with us."],
+    ["#places", "Here are the ways to start with us."],
     [".upto", "You can get a scholarship of up to 100% of your tuition fee. Ask us about it."],
     [".gift", "Our service is 100% free for you. It is sponsored by Ganesh Ullam Charity."],
-    [".helps > div", "We help you with admission, visa, costs, scholarships, flight tickets and accommodation."],
+    [".help-list", "We help you with admission, visa, costs, scholarships, flight tickets and accommodation."],
     [".entry", "With three A/L passes, you can start a degree."],
     [".earth", () => { const b = $("#now b"); return `You can study abroad from Sri Lanka.${b ? ` The plane is flying to ${/^(United|Netherlands)/.test(b.textContent) ? "the " : ""}${b.textContent} now.` : ""}`; }],
     ["#intake", "Here you can see in which month universities take new students. Move along the months."],
@@ -1534,7 +1534,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.docume
     if (!el || !el.closest) m = "none";
     else if (el.closest("input:not([type=checkbox], [type=file]), textarea, iframe")) m = "type";
     else {
-      const hit = el.closest("a, button, summary, select, label, [role=button], .frame"), slide = el.closest(".globe canvas, .reel, .world"), book = el.closest(".leaves"), card = el.closest(".panel");
+      const hit = el.closest("a, button, summary, select, label, [role=button], .frame"), slide = el.closest(".globe canvas, .reel, .world"), book = el.closest(".leaves"), card = el.closest(".panel:not(.aid)");
       if (hit) { const r = hit.getBoundingClientRect(); m = "press"; if (!hit.matches("button, summary, label, select, .rows a") && r.height > 90 && r.width > 200 || hit.matches(".frame")) { m = "card"; text = hit.matches(".frame") ? "Open" : "View"; } }
       else if (book) { m = "card"; text = "Turn"; }
       else if (slide) { m = "card"; text = "Drag"; }
@@ -1572,7 +1572,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.docume
   /* a dialog lies above everything else, so the two move into it while it is open */
   new MutationObserver(() => { const d = $("dialog[open]") || document.body; if (halo.parentNode !== d) d.append(halo, cap, tas); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
   /* a panel opens its page wherever it is pressed */
-  $$(".panel").forEach(p => p.addEventListener("click", e => { if (!e.target.closest("a, button") && !String(getSelection())) $("a[href]", p)?.click(); }));
+  $$(".panel:not(.aid)").forEach(p => p.addEventListener("click", e => { if (!e.target.closest("a, button") && !String(getSelection())) $("a[href]", p)?.click(); }));
 }
 
 /* Study Abroad: top universities. The flags choose a country, its universities come out as cards. India has a page of its own */
