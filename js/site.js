@@ -673,10 +673,63 @@ if ($("#globe") && typeof LAND !== "undefined") {
   cv.onpointerup = cv.onpointercancel = () => { drag = null; since = performance.now(); };
 }
 
-/* Home page: rest the mouse on a part and the counsellor says what it is about. The first line that fits the part, or what is around it, counts.
-   true: she reads the words that stand there */
-if (page === "index.html" && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  const SAYS = [
+/* Every page: rest the mouse on a part and the counsellor says what it is about. The first line that fits the part, or what is around it, counts.
+   The lines of the home page are written here. On the other pages she reads the words that stand in the part, cut to a short line. On a touch screen a tap on words does the same */
+if (!document.documentElement.classList.contains("look")) {
+  /* the words inside x, or inside the first `q` in it */
+  const read = (x, q) => { const el = q ? $(q, x) : x; if (!el) return ""; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), out = []; while (w.nextNode()) if (!w.currentNode.parentElement.closest("svg, option, [hidden], .sr, .huge")) out.push(w.currentNode.data); return out.join(" ").replace(/\s+/g, " ").replace(/ ([.,:;!?)])/g, "$1").replace(/([(]) /g, "$1").trim(); };
+  /* whole sentences, up to about `max` letters. A longer one ends at a comma, or is left out */
+  const cut = (t, max = 120) => {
+    let out = ""; for (const p of t.match(/[^.!?]+(?:[.!?]+(?=\s|$)|[.!?](?=\S)[^.!?]*)*[.!?]*/g) || []) { if (out && (out + p).length > max) break; out += p; }
+    if (out.length > max + 15) { const c = out.slice(0, max), k = Math.max(c.lastIndexOf(","), c.lastIndexOf("\u2014")); out = k > 50 && !/\b(a|an|the|and|or) [\w-]+$/.test(c.slice(0, k)) ? c.slice(0, k) : out.length < 170 ? out : ""; }
+    return out.trim();
+  };
+  const stop = t => t && t.replace(/[\s:,;\u2014]+$/, "").replace(/([^.!?])$/, "$1."), line = (...all) => all.map(x => stop(String(x || "").trim())).filter(Boolean).join(" ");
+  const names = (list, n = 3) => { const all = [...list].map(x => read(x).replace(/[.;,]+$/, "")).filter(Boolean), a = all.slice(0, n); if (a.some(x => x.length > 32)) return cut(a.join(". "), 130); return all.length > n ? `${a.join(", ")} and more` : a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || ""; };
+  const price = x => { const p = [...x.querySelectorAll(".fee-line > span")].map(y => read(y)); return p.length ? p.join(", ") : ""; };
+  const pack = (head, q) => x => line(read(x, head), cut(q ? read(x, q) : read(x).replace(read(x, head), "").trim()));
+  const the = n => /^(United|Netherlands|Philippines)/.test(n) ? `the ${n}` : n;
+  const READ = [
+    [".course", x => { const c = x.course; return line(`${c.name}${c.university ? ` at ${c.university}` : ""}, ${whereOf(c)}`, `${levelOf(c)}${c.time ? `, ${c.time}` : ""}`); }],
+    [".kind", x => line(read(x, ".about > b"), cut($(".ticked", x) ? names($$(".ticked > span", x), 4) : read(x, ".about > span:not(.fee-line)")), price(x))],
+    [".titles li", x => line(read(x, "b"), names($$(".ticked > span", x), 3), price(x))],
+    [".top-uni", x => line(`${read(x, "h3")}, ${read(x, ".head p")}`, `Courses such as ${names($$("li b", x))}`)],
+    [".lands a", x => `Study in ${the(read(x, "span"))}.`],
+    [".medic a:not(.else)", x => `Study medicine in ${the(read(x, "span"))}.`],
+    [".medic .else", "There are more countries. Ask us about them."],
+    [".top-lands :is(button, a)", x => `See universities in ${the(read(x, "span"))}.`],
+    ["#india-list li", x => line(`In ${$("h3", x).firstChild.data.trim()} you can choose ${names($$("button", x), 9)}`)],
+    [".kinds > a", x => line(read(x, "h2"), read(x, "p"))],
+    [".post", x => { const who = $$("img", x).map(y => TEAM[y.src.match(/([a-z]+)-300/)?.[1]]?.name).filter(Boolean), arm = x.closest(".arm"); return line(who.length ? `${read(x, "b")}: ${who.join(" and ")}` : read(x, "b"), !who.length && arm ? read(arm, "h3") : ""); }],
+    [".arm h3", x => line(read(x), names($$(".post b", x.parentElement), 4))],
+    [".pass", x => line(...$$(".flap", x).map(y => { const d = document.createElement("i"); d.innerHTML = y.dataset.now || ""; return read(d); }))],
+    [".seeker, .course-list .tools", () => read($("#main"), ".finder .lead")],
+    [".batch", x => line(read(x, "h3"), $$("dl > div", x).slice(0, 3).map(d => `${read(d, "dt")}: ${read(d, "dd")}`).join(", "), read(x, ".cost").replace(/^Pricing (\d+)\$/, "The price is $1 dollars"))],
+    [".facts-row > div, .facts > div", x => { const k = read(x, "dt"); return line(k, $(".fee-line", x) ? [...x.querySelectorAll(".fee-line > span")].map(y => read(y)).join(", ") : read(x, "dd")); }],
+    [".fives > li", x => line(read(x, "h4"), cut(read(x, "div + div > p")), price(x))],
+    [".climbs > li", x => line(read(x, "h4"), names($$("li", x), 4))],
+    [".know > div", pack("dt", "dd")],
+    [".per-one, .ask-five", x => line(read(x).match(/^.*?Price of each course/)?.[0], price(x))],
+    [".intro", x => line(read(x, "h1"), cut(read(x, ".lead")))],
+    [".mini-lead, .list-head", x => cut(read(x, "p") || read(x))],
+    [".book .page", x => { const b = x.closest(".book"); return line(read(b, "h3"), cut(read(b, ".page > p:not(.at)"))); }],
+    [".spine", x => line(read(x, "b"))],
+    ["#steps li", x => `Step ${[...x.parentElement.children].indexOf(x) + 1}. ${line(read(x))}`],
+    [".drop", x => line(read(x, "h3"), read(x, "small"))],
+    ["#application .field", x => line(read(x, "label"), read(x, "small"))],
+    [".faq details", x => line(read(x, "summary"), cut(read(x, "p")))],
+    [".mark, .aids li, .path li, .three-steps li, .tile, .why li, .sheet > div, .credits dl > div", x => { const h = $("h3, h4, b, dt", x); return h ? line(read(h), cut(read(x).replace(read(h), "").trim())) : cut(line(read(x))); }],
+    [".toolset", x => line("Tools you use", names($$("li", x), 4))],
+    [".within section", x => line(read(x, "h3"), $("h4", x) ? names($$("h4", x), 4) : $("li", x) ? names($$("li", x), 3) : $("dt", x) ? names($$("dt", x), 3) : cut(read(x, "p")))],
+    [".write-us", x => line(read(x))],
+    [".panel", x => line(read(x, "h2, h3"), cut(read(x, ".says > p:not(.tags):not(.program):not(.under)")))],
+    [".ask", () => "Ask us anything on WhatsApp, or give us a call."],
+    [".route", x => line(read(x, "h2") || read(document, "#main h1"))],
+    [".top", x => line(read(x, "h1"), read(x, ".under-title"), cut(read(x, ".lead")))],
+    [".about-in", x => cut(read(x, ".lead") || read(x, "p")) || line(read(x, "h2"))],
+    ["#main .sec, #main .finder, #main .programs, #main .band", x => line(read(x, "h2"), cut(read(x, ".lead, h2 + p")))]
+  ];
+  const SAYS = page !== "index.html" ? READ : [
     [".mark", x => { const t = $("p", x).textContent; return t === "University Grants Commission, Sri Lanka" ? "This opens the website of the University Grants Commission of Sri Lanka." : t; }],
     [".step", x => { const l = STEPS[[...x.parentNode.children].indexOf(x)]; return `${l.name}. It takes ${l.time}. ${l.focus}`; }],
     [".way li", x => `${$("h3", x).textContent}. ${$("p", x).textContent}`],
@@ -704,17 +757,21 @@ if (page === "index.html" && matchMedia("(hover: hover) and (pointer: fine)").ma
     [".story", "These are the steps from applying to graduating."],
     [".ask", "Ask us anything on WhatsApp, or give us a call."]
   ].filter(([q]) => $(q));
-  let now = null, wait = 0, told = null, toldAt = -1e9, last = null;
+  const find = el => { if (!el.closest?.("#uni-rows, dialog, .loader")) for (let n = el; n && n.id !== "main" && n !== document.body; n = n.parentElement) { const f = SAYS.find(([q]) => n.matches?.(q)); if (f) return [n, f[1]]; } return [null]; };
+  /* each part once in a while, not every time the mouse passes */
+  const told = new WeakMap(), say = (el, text, again) => { const t = performance.now(); if (t - (told.get(el) ?? -1e9) < again) return; const words = typeof text === "function" ? text(el) : text; if (words && window.girl?.tell?.(words)) told.set(el, t); };
+  let now = null, wait = 0, last = null;
   addEventListener("pointerover", e => {
     if (e.pointerType !== "mouse" || e.target === last) return; last = e.target;
-    let el = null, line = null;
-    if (!last.closest?.("#uni-rows")) for (let n = last; n && n.id !== "main" && n !== document.body && !line; n = n.parentElement) { const f = SAYS.find(([q]) => n.matches?.(q)); if (f) { el = n; line = f[1]; } }
+    const [el, text] = find(last);
     if (el === now) return;
     if (now) window.girl?.hush?.();
     now = el; clearTimeout(wait);
-    if (el) wait = setTimeout(() => { const t = performance.now(); if (el === told && t - toldAt < 9000) return; if (window.girl?.tell?.(typeof line === "function" ? line(el) : line)) { told = el; toldAt = t; } }, 550);
+    if (el) wait = setTimeout(() => say(el, text, 40000), 550);
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { clearTimeout(wait); now = last = null; window.girl?.hush?.(); });
+  /* a tap on something that opens or moves only does that */
+  addEventListener("click", e => { if (e.pointerType !== "touch" || e.defaultPrevented || e.target.closest("a, button, input, select, textarea, label, summary, canvas, .girl, .agent, .panel:not(.aid), .atlas, .reel")) return; const [el, text] = find(e.target); if (el) say(el, text, 4000); });
 }
 
 /* The wave of light at the top of every page: a bundle of fine bright lines in a blue glow, crossed by a softer dark green one.
