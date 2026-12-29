@@ -12,11 +12,11 @@
 <meta property="og:description" content="Apply to The Pacific Kalvin Academy in Sri Lanka. Choose your course, add your passport or NIC and results sheet, and check your answers.">
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest-96.png">
-<script src="js/data.js?v=90"></script>
+<script src="js/data.js?v=91"></script>
 <script>document.documentElement.classList.add("js"); let look = null; try { look = localStorage.getItem("tpk-colours"); } catch {} if (look ? look === "dark" : SITE.startsDark) document.documentElement.classList.add("dark"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); else if (performance.getEntriesByType("navigation")[0]?.type === "reload" || !sessionStorage.getItem("tpk-seen")) document.documentElement.classList.add("loading"); sessionStorage.setItem("tpk-seen", 1); } catch {}</script>
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap">
-<link rel="stylesheet" href="css/style.css?v=90">
+<link rel="stylesheet" href="css/style.css?v=91">
 </head>
 <body data-page="apply.html">
 <a class="skip" href="#main">Skip to content</a>
@@ -24,19 +24,11 @@
 <main id="main">
 <div class="app-page"><section class="top"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas><h1 style="--f:20vw">Apply</h1><div><p class="lead">It takes a few minutes. Have a photo or scan of your passport or NIC and your results sheet ready. You can also send them later.</p></div></section>
 <section class="sec two near">
-  <div class="app-side"><ol id="steps" aria-label="Steps"><li>Your details</li><li>Your course</li><li>Documents</li><li>Check</li></ol></div>
+  <div class="app-side"><ol id="steps" aria-label="Steps"><li>Your course</li><li>Your details</li><li>Documents</li><li>Check</li></ol></div>
   <div class="app-col">
     <p id="app-preview" hidden>Preview version. This form does not send applications yet.</p>
     <form id="application" class="box" novalidate>
-      <fieldset><legend tabindex="-1">Your details</legend>
-        <div class="field"><label for="a-name">Full name</label><small id="h-name">As it appears on your passport or NIC</small><input id="a-name" name="fullname" autocomplete="name" aria-describedby="h-name" required pattern=".*\S.*"></div>
-        <div class="pair">
-          <div class="field"><label for="a-phone">Phone or WhatsApp number</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+\(\) \-]{9,20}" title="Enter a phone number, such as 071 234 5678"></div>
-          <div class="field"><label for="a-email">Email (optional)</label><input id="a-email" name="email" type="email" autocomplete="email"></div>
-        </div>
-        <div class="moves"><button class="btn">Next: your course</button></div>
-      </fieldset>
-      <fieldset hidden><legend tabindex="-1">Your course</legend>
+      <fieldset><legend tabindex="-1">Your course</legend>
         <div class="field"><label for="a-course">Which course?</label><small id="h-course">Start typing to see the list. Leave it empty if you are not sure.</small><input id="a-course" name="course" list="course-names" autocomplete="off" placeholder="" aria-describedby="h-course"><datalist id="course-names"></datalist></div>
         <div class="pair">
           <div class="field"><label for="a-place">Where do you want to study?</label><select id="a-place" name="place"><option>TPK Academy, Sri Lanka</option></select></div>
@@ -44,6 +36,14 @@
         </div>
         <label class="tick"><input type="checkbox" name="scholarship"><span>Check if I qualify for a scholarship</span></label>
         <div class="field"><label for="a-note">Message (optional)</label><textarea id="a-note" name="note" rows="3"></textarea></div>
+        <div class="moves"><button class="btn">Next: your details</button></div>
+      </fieldset>
+      <fieldset hidden><legend tabindex="-1">Your details</legend>
+        <div class="field"><label for="a-name">Full name</label><small id="h-name">As it appears on your passport or NIC</small><input id="a-name" name="fullname" autocomplete="name" aria-describedby="h-name" required pattern=".*\S.*"></div>
+        <div class="pair">
+          <div class="field"><label for="a-phone">Phone or WhatsApp number</label><input id="a-phone" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+\(\) \-]{9,20}" title="Enter a phone number, such as 071 234 5678"></div>
+          <div class="field"><label for="a-email">Email (optional)</label><input id="a-email" name="email" type="email" autocomplete="email"></div>
+        </div>
         <div class="moves"><button type="button" class="btn plain" data-go="0">Back</button><button class="btn">Next: documents</button></div>
       </fieldset>
       <fieldset hidden><legend tabindex="-1">Documents</legend>
@@ -53,8 +53,8 @@
         <div class="moves"><button type="button" class="btn plain" data-go="1">Back</button><button class="btn">Next: check your answers</button></div>
       </fieldset>
       <fieldset hidden><legend tabindex="-1">Check your answers</legend>
-        <div class="check"><div><h3>Your details</h3><button type="button" data-go="0" aria-label="Change your details">Change</button></div><dl class="sheet"></dl></div>
-        <div class="check"><div><h3>Your course</h3><button type="button" data-go="1" aria-label="Change your course">Change</button></div><dl class="sheet"></dl></div>
+        <div class="check"><div><h3>Your course</h3><button type="button" data-go="0" aria-label="Change your course">Change</button></div><dl class="sheet"></dl></div>
+        <div class="check"><div><h3>Your details</h3><button type="button" data-go="1" aria-label="Change your details">Change</button></div><dl class="sheet"></dl></div>
         <div class="check"><div><h3>Documents</h3><button type="button" data-go="2" aria-label="Change your documents">Change</button></div><dl class="sheet"></dl></div>
         <label class="tick"><input type="checkbox" name="agree" required><span>My details are correct, and the academy may contact me about this application.</span></label>
         <p id="app-problem" role="alert"></p>
@@ -70,7 +70,7 @@
 </section></div>
 </main>
 <footer id="footer"></footer>
-<script src="js/site.js?v=90"></script>
-<script src="js/girl.js?v=90" defer></script>
+<script src="js/site.js?v=91"></script>
+<script src="js/girl.js?v=91" defer></script>
 </body>
 </html>

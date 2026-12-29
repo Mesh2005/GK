@@ -803,7 +803,31 @@ if ($("#clock")) {
   tick(); setInterval(tick, 1000);
 }
 $$("[data-own]").forEach(x => { x.textContent = SITE.ownCourses; });
-const usd = n => `USD ${n.toLocaleString("en-US")}`, bothPrices = p => `<span class="fee-line"><span>Online <strong>${usd(p[0])}</strong></span><span>Physical <strong>${usd(p[1])}</strong></span></span>`;
+const usd = n => `USD\u00a0${n.toLocaleString("en-US")}`, lines = all => `<span class="fee-line">${all.map(([k, v]) => `<span>${k} <strong>${v}</strong></span>`).join("")}</span>`, bothPrices = p => lines([["Online", usd(p[0])], ["Physical", usd(p[1])]]);
+/* a fact with more than one value: a short name on the left, its value on the right */
+const factOf = v => {
+  let m;
+  if (m = /^(.+?) a day, (.+) in total$/.exec(v)) return lines([["Per day", m[1]], ["In total", m[2]]]);
+  if (m = /^(.+) in total$/.exec(v)) return lines([["In total", m[1]]]);
+  if (m = /^(.+?) \((.+?)\) or (.+?) \((.+?)\)$/.exec(v)) return lines([[m[2], m[1]], [m[4], m[3]]].map(([k, x]) => [k[0].toUpperCase() + k.slice(1), x]));
+  if (m = /^(\d+) modules, (\d+) lessons \| Level: (.+?) \| Language: (.+)$/.exec(v)) return lines([["Modules", m[1]], ["Lessons", m[2]], ["Level", m[3][0].toUpperCase() + m[3].slice(1)], ["Language", m[4]]]);
+  if (m = /^(\d+ courses), (\d+) in each level$/.exec(v)) return lines([["In total", m[1]], ["In each level", `${m[2]} courses`]]);
+  return v;
+};
+/* the tools of a course: each product with its own logo, anything general with a line drawing */
+const LOGOS = { "Excel": "excel.svg", "Google Sheets": "sheets.svg", "Power BI": "powerbi.svg", "Microsoft Teams": "teams.svg", "Microsoft Project": "project.svg", "Slack": "slack.svg", "Figma": "figma.svg", "Adobe XD": "xd.svg", "TensorFlow": "tensorflow.svg", "Scikit-learn": "scikit.svg", "ChatGPT": "chatgpt.svg", "VeraCrypt": "veracrypt.svg", "Google Workspace": "google.svg", "Zoom": "zoom.svg", "Trello": "trello.svg", "Asana": "asana.svg", "Jira": "jira.svg", "Avast": "avast.svg", "Norton": "norton.svg", "LastPass": "lastpass.svg", "Mint": "mint.png", "YNAB": "ynab.png", "UserTesting": "usertesting.png", "Maze": "maze.png" };
+const DRAWN = [[/test/i, "M9 4h6v3H9zM15 5.500h3V20H6V5.500h3M9 13.500l2 2 4-4"], [/case|role/i, "M4 5h12v8H9l-4 3v-3H4zM19 9h1v8h-1v3l-4-3h-4"], [/journal/i, "M6 4h12v16H6zM9 4v16M12 9h3M12 12.500h3"], [/calculator/i, "M6 3.500h12v17H6zM9 7h6v3H9zM9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01"], [/spreadsheet/i, "M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14"], [/./, "M12 4a8 8 0 1 1-8 8M4 12a8 8 0 0 1 3-6.200M4 5h3.500v3.500M12 8v4l3 2"]];
+const toolList = t => {
+  const all = t.split(" | ").map(x => [x, Object.keys(LOGOS).filter(k => x.includes(k)).sort((a, b) => x.indexOf(a) - x.indexOf(b))]);
+  return `<ul class="plain tools">${all.map(([x, have]) => `<li><span class="brands">${have.length ? have.map(k => `<i><img src="assets/tools/${LOGOS[k]}" alt="" loading="lazy"></i>`).join("") : `<i class="drawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DRAWN.find(d => d[0].test(x))[1]}"/></svg></i>`}</span><span>${x}</span></li>`).join("")}</ul>`;
+};
+/* rows of boxes that always fill the width: 7 becomes 4 and 3, 11 becomes 4, 4 and 3 */
+const evenRows = root => $$(".topics", root).forEach(box => {
+  const n = box.children.length, c = n < 6 ? n : n === 6 || n === 9 ? 3 : n % 5 === 0 ? 5 : 4, last = n % c || c;
+  let t = c; while (t % last) t += c;
+  box.style.setProperty("--t", t);
+  [...box.children].forEach((x, i) => x.style.setProperty("--s", i >= n - last ? t / last : t / c));
+});
 /* The TPK Academy page: the categories, each with its own page */
 /* the logo without a ground: `plain` in its own colours for a light picture, `bright` for a photo, and both for the page, which shows the one that suits its colours */
 const chip = (...looks) => looks.map(x => `<img class="tpk-chip ${x}" src="assets/img/logo-clear${x === "bright" ? "-light" : ""}.webp" alt="The Pacific Kalvin Academy" width="480" height="214">`).join("");
@@ -824,16 +848,16 @@ if ($("#program")) {
   const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
   /* the picture of a course, or a cover with its short name */
   const cover = (c, lazy = "") => `<img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667"${lazy}>`;
-  const sumOf = (g, c) => { const p = c.price || g.price; return p ? `<strong>${usd(p[0])}</strong> online, <strong>${usd(p[1])}</strong> physical` : ""; };
+  const sumOf = (g, c) => { const p = c.price || g.price; return p ? bothPrices(p) : ""; };
   /* the short facts on a course card */
-  const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}, sum = sumOf(g, c); if (d.card) return [...d.card, sum].filter(Boolean);
+  const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}; if (d.card) return d.card;
     return (g.id === "certificates" ? ["2 weeks", d.facts ? d.facts.split(" | ")[0] : (d.hours || "14 to 28 hours of study in total").replace(/^.*?, /, ""), "Professional Certificate of Completion"]
       : g.id === "diplomas" ? ["4 levels, from Foundation to Professional", "20 courses, 5 in each level", d.time]
-      : ["5 advanced courses", d.area, "At least one year of work experience"]).filter(Boolean).concat(sum); };
+      : ["5 advanced courses", d.area, "At least one year of work experience"]).filter(Boolean); };
   /* the details of a course with its own price */
   const pairs = all => all && `<dl class="know">${all.map(([k, v]) => `<div><dt>${k}</dt>${v ? `<dd>${v}</dd>` : ""}</div>`).join("")}</dl>`, items = (all, k) => all && `<ul class="${k}">${all.map(x => `<li>${x}</li>`).join("")}</ul>`;
   const plainOf = (g, c, d) => { const part = (title, html) => html ? `<section><h3>${title}</h3>${html}</section>` : "", mixed = (all, k) => all && (Array.isArray(all[0]) ? pairs(all) : items(all, k));
-    return `<dl class="facts-row">${d.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}${sumOf(g, c) && `<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div>`}</dl>
+    return `<dl class="facts-row">${d.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${factOf(v)}</dd></div>`).join("")}${sumOf(g, c) && `<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div>`}</dl>
       ${part("What you learn", (d.learn || d.modules) && `${d.intro ? `<p class="before">${d.intro}</p>` : ""}${items(d.learn, "able") || pairs(d.modules)}`)}
       ${part("What you will be able to do", mixed(d.can, "able"))}
       ${part("What you need", pairs(d.need))}
@@ -850,14 +874,14 @@ if ($("#program")) {
     const priced = () => {
     const coded = (t, codes) => { const k = (codes || "").split(" "); return `<ul>${t.split(" | ").map((x, i) => `<li>${x}${k[i] ? `<small>${k[i]}</small>` : ""}</li>`).join("")}</ul>`; };
     const steps = (all, k) => `<ol class="climbs ${k}">${all.map(([n, t, note], i) => `<li style="--i:${i}"><h4>${n}</h4>${note ? `<p>${note}</p>` : ""}${t}</li>`).join("")}</ol>`;
-    const facts = short ? [["Length", "2 weeks"], ["Study time", d.hours || "1 to 2 hours a day, 14 to 28 hours in total"], ["You receive", "Professional Certificate of Completion"], ...(d.facts ? [["In the course", d.facts.replace(/ \| /g, "<br>")]] : [])] : mini ? [["Courses", "5 advanced courses"], ["Subject", d.area], ["You need", "At least one year of work experience in the field"], ["You receive", "Mini Master's credential, not a degree"]] : [["Levels", "4 levels, one after the other"], ["Courses", "20 courses, 5 in each level"], ...(d.time ? [["Length", d.time]] : []), ["You receive", "Professional Diploma, not a degree"]];
-    const one = g.each && `<p class="per-one">Each course: ${bothPrices(g.each)}</p>`, five = d.five && `<ol class="fives">${c.mini.split(" | ").map((n, i) => { const x = d.five[i]; return `<li><div><h4>${n}</h4><small>${d.codes.split(" ")[i]}</small>${bothPrices(g.each)}</div><div><p>${x.over}</p>${list(x.can, "able")}<p class="use"><strong>Useful for:</strong> ${x.where.split(" | ").map((w, k) => k ? w[0].toLowerCase() + w.slice(1) : w).join(", ")}.</p></div></li>`; }).join("")}</ol>`;
-    const taught = five || (d.weeks ? steps(d.weeks.map((t, i) => [`${d.parts || "Week"} ${i + 1}`, rows(t)]), "pair") : d.modules ? steps(d.modules.map(([n, t], i) => [`${i + 1}. ${n}`, rows(t)]), "trios") : g.id === "diplomas" ? steps([["Foundation Diploma", coded(FOUNDATION, "ENG101 MATH201 PSY201 POL101 CS101"), "General studies. These courses are optional support."], ["Diploma", coded(c.levels[0], d.codes?.[0]), "Finish all five to move up."], ["Advanced Diploma", coded(c.levels[1], d.codes?.[1]), "Finish all five to move up."], ["Professional Diploma", coded(c.levels[2], d.codes?.[2]), "Finish all five to complete the program."]], "") + one : `${list(d.topics, "topics")}<p class="ask-five">The program has 5 advanced courses. Each one is <strong>${usd(g.each[0])}</strong> online or <strong>${usd(g.each[1])}</strong> physical.<br><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, please send me the five courses of ${full} at TPK Academy.`)}">Ask for the list of the five courses on WhatsApp</a></p>`);
+    const facts = short ? [["Length", "2 weeks"], ["Study time", d.hours || "1 to 2 hours a day, 14 to 28 hours in total"], ["You receive", "Professional Certificate of Completion"], ...(d.facts ? [["In the course", d.facts]] : [])] : mini ? [["Courses", "5 advanced courses"], ["Subject", d.area], ["You need", "At least one year of work experience in the field"], ["You receive", "Mini Master's credential, not a degree"]] : [["Levels", "4 levels, one after the other"], ["Courses", "20 courses, 5 in each level"], ...(d.time ? [["Length", d.time]] : []), ["You receive", "Professional Diploma, not a degree"]];
+    const one = g.each && `<p class="per-one">Price of each course ${bothPrices(g.each)}</p>`, five = d.five && `<ol class="fives">${c.mini.split(" | ").map((n, i) => { const x = d.five[i]; return `<li><div><h4>${n}</h4><small>${d.codes.split(" ")[i]}</small>${bothPrices(g.each)}</div><div><p>${x.over}</p>${list(x.can, "able")}<p class="use"><strong>Useful for:</strong> ${x.where.split(" | ").map((w, k) => k ? w[0].toLowerCase() + w.slice(1) : w).join(", ")}.</p></div></li>`; }).join("")}</ol>`;
+    const taught = five || (d.weeks ? steps(d.weeks.map((t, i) => [`${d.parts || "Week"} ${i + 1}`, rows(t)]), "pair") : d.modules ? steps(d.modules.map(([n, t], i) => [`${i + 1}. ${n}`, rows(t)]), "trios") : g.id === "diplomas" ? steps([["Foundation Diploma", coded(FOUNDATION, "ENG101 MATH201 PSY201 POL101 CS101"), "General studies. These courses are optional support."], ["Diploma", coded(c.levels[0], d.codes?.[0]), "Finish all five to move up."], ["Advanced Diploma", coded(c.levels[1], d.codes?.[1]), "Finish all five to move up."], ["Professional Diploma", coded(c.levels[2], d.codes?.[2]), "Finish all five to complete the program."]], "") + one : `${list(d.topics, "topics")}<p class="ask-five">The program has 5 advanced courses. Price of each course ${bothPrices(g.each)}<a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, please send me the five courses of ${full} at TPK Academy.`)}">Ask for the list of the five courses on WhatsApp</a></p>`);
     const jobs = "You can try virtual job simulations through The Forage. They copy real tasks from a workplace.", after = short ? ["You receive your certificate when you have met all the course requirements.", jobs] : mini ? ["You receive your credential when you have completed all five courses.", jobs] : ["You can go on to a Mini Master's program.", jobs];
-    return `<dl class="facts-row">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}${sumOf(g, c) && `<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div>`}</dl>
+    return `<dl class="facts-row">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${factOf(v)}</dd></div>`).join("")}${sumOf(g, c) && `<div><dt>Price</dt><dd>${sumOf(g, c)}</dd></div>`}</dl>
       ${part("What you will be able to do", list(d.can, "able"))}
       ${part(d.weeks ? "What you learn, week by week".replace(/, week by week/, d.parts ? ", module by module" : ", week by week") : d.modules ? "What you learn, module by module" : g.id === "diplomas" ? "Four levels, 20 courses" : c.mini ? "Five advanced courses" : "What the program covers", taught)}
-      ${d.test || d.tools || d.need || d.who ? `<div class="duo-list">${part("How you are graded", list(d.test, "plain"))}${part("Tools you use", list(d.tools, "plain"))}${part("Who it is for", list(d.who, "plain"))}${part("What you need", d.need ? `<p>${d.need}.</p>` : "")}</div>` : ""}
+      ${d.test || d.tools || d.need || d.who ? `<div class="duo-list">${part("How you are graded", list(d.test, "plain"))}${part("Tools you use", d.tools && toolList(d.tools))}${part("Who it is for", list(d.who, "plain"))}${part("What you need", d.need ? `<p>${d.need}.</p>` : "")}</div>` : ""}
       ${part("Where you can use it", list(d.where, "topics"))}
       ${part("When you finish", `<ul class="plain">${after.map(x => `<li>${x}</li>`).join("")}</ul>`)}`; };
     const inside = g.price ? priced() : plainOf(g, c, d);
@@ -867,13 +891,14 @@ if ($("#program")) {
     box.innerHTML = `<div class="ways-back">${g.price ? back(academyUrl(g), g.name) : back("tpk-academy.html", "TPK Academy")}</div><div class="intro"><figure class="${pale || "shaded"}">${cover(c)}${chip(pale ? "plain" : "bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
       <div class="within">${inside}</div>
       <div class="ways-back low">${g.price ? back(academyUrl(g), `All ${g.name}`) : ""}${back("tpk-academy.html", "TPK Academy")}</div>`;
+    evenRows(box);
   };
   const lay = g => {
     document.title = `${g.name} | TPK Academy`; $("#program-name").textContent = g.name;
     $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
     box.innerHTML = `<div class="list-head"><span class="both">${chip("plain", "bright")}</span><p>${g.more}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
       ${g.id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h2 class="mid">How a Mini Master's works</h2><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol>` : ""}
-      ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}">${cover(c, ' loading="lazy"')}<b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span><em>See details</em></a></li>`).join("")}</ul>
+      ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}">${cover(c, ' loading="lazy"')}<b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span>${sumOf(g, c)}<em>See details</em></a></li>`).join("")}</ul>
       ${g.id === "mini-masters" ? `<h2 class="mid">Good to know</h2><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
       <div class="ways-back low">${back("tpk-academy.html", "TPK Academy")}</div>`;
   };
@@ -1261,7 +1286,7 @@ if ($(".why")) {
 
 $$("#main .chat-now, .go-chat").forEach(b => { b.onclick = () => $(".wa").click(); });
 /* names offered while typing in the forms */
-$$("#course-names").forEach(x => { x.innerHTML = [...new Set(COURSES.map(c => c.name))].map(n => `<option value="${n}">`).join(""); });
+$$("#course-names").forEach(x => { x.innerHTML = [...new Set([...PROGRAMS.groups.flatMap(g => g.list.map(c => g.pre + c.name)), ...COURSES.map(c => c.name)])].map(n => `<option value="${n}">`).join(""); });
 
 /* Question form: opens WhatsApp with the message written */
 if ($("#apply")) {
@@ -1321,10 +1346,10 @@ if ($("#application")) {
 
   const names = key => files[key].length ? files[key].map(x => x.name).join(", ") : "Not added, to be sent later";
   const rows = () => [
-    [0, "Name", f.fullname.value.trim()], [0, "Phone or WhatsApp", f.phone.value.trim()], [0, "Email", f.email.value.trim() || "Not given"],
-    [1, "Course", f.course.value.trim() || "Not sure, please advise me"], [1, "Where", f.place.value],
-    [1, "Finished so far", f.finished.value], [1, "Scholarship check", f.scholarship.checked ? "Yes" : "No"],
-    ...(f.note.value.trim() ? [[1, "Message", f.note.value.trim()]] : []),
+    [0, "Course", f.course.value.trim() || "Not sure, please advise me"], [0, "Where", f.place.value],
+    [0, "Finished so far", f.finished.value], [0, "Scholarship check", f.scholarship.checked ? "Yes" : "No"],
+    ...(f.note.value.trim() ? [[0, "Message", f.note.value.trim()]] : []),
+    [1, "Name", f.fullname.value.trim()], [1, "Phone or WhatsApp", f.phone.value.trim()], [1, "Email", f.email.value.trim() || "Not given"],
     [2, "Passport or NIC", names("identity")], [2, "Results sheet", names("results")]
   ];
   const table = (el, only) => el.replaceChildren(...rows().filter(r => only === undefined || r[0] === only).flatMap(r => [text("dt", r[1]), text("dd", r[2])]));
@@ -1377,6 +1402,8 @@ if ($("#application")) {
     send.disabled = false; send.textContent = "Send application";
   };
   go(0, false);
+  /* someone who comes from a course sees it filled in at once */
+  if (f.course.value && !document.documentElement.classList.contains("look")) setTimeout(() => (innerWidth <= 900 ? $("#steps") : f).scrollIntoView({ block: "start" }), 300);
 }
 
 /* Country pages: a question that opens in WhatsApp, already written */
