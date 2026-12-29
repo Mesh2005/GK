@@ -1064,7 +1064,7 @@ $$(".shelf").forEach(box => {
   else new IntersectionObserver((e, me) => { if (e[0].isIntersecting) { me.disconnect(); if (!$(".book.on", box)) open(0); } }, { rootMargin: "0px 0px -35% 0px" }).observe(box);
 });
 
-/* ---------- Courses: one finder, one kind of card, one window for details and comparing ---------- */
+/* ---------- Courses: one finder, one kind of card, one window for the details ---------- */
 const LEVELS = ["Short course", "Certificate", "Diploma", "Bachelor's degree", "Master's degree", "Doctorate"];
 const levelOf = c => {
   const n = c.name;
@@ -1097,34 +1097,33 @@ const seeker = (box, f, changed) => {
 const askUrl = c => waLink(`Hello, I would like to ask about ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")}).`);
 const applyUrl = c => `apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}`;
 
-/* up to three courses wait in a bar at the bottom to be compared */
+/* the chosen courses wait in a bar at the bottom, to ask about all of them in one WhatsApp message */
 const chosen = [];
-const compare = {
+const askAll = list => list.length === 1 ? askUrl(list[0]) : waLink("Hello, I would like to ask about these courses:\n" + list.map(c => `- ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")})`).join("\n"));
+const picks = {
   bar: null, window: null,
   flip(c) {
     const i = chosen.indexOf(c);
-    if (i >= 0) chosen.splice(i, 1); else { if (chosen.length === 3) chosen.shift(); chosen.push(c); }
+    if (i >= 0) chosen.splice(i, 1); else chosen.push(c);
     this.show();
   },
   show() {
-    if (!this.bar) { document.body.insertAdjacentHTML("beforeend", '<div class="tray" role="region" aria-label="Courses to compare" hidden></div>'); this.bar = $(".tray"); }
+    if (!this.bar) { document.body.insertAdjacentHTML("beforeend", '<div class="tray" role="region" aria-label="Chosen courses" hidden></div>'); this.bar = $(".tray"); }
     this.bar.hidden = !chosen.length;
-    this.bar.innerHTML = `<span role="status">${chosen.length === 1 ? "1 course chosen. Add one more to compare." : `${chosen.length} courses chosen`}</span>${chosen.length > 1 ? '<button class="btn go">Compare</button>' : ""}<button class="btn line">Clear</button>`;
+    this.bar.innerHTML = `<span role="status">${chosen.length} ${chosen.length === 1 ? "course" : "courses"} chosen</span>${chosen.length ? `<a class="btn go" target="_blank" rel="noopener" href="${askAll(chosen)}">Ask on WhatsApp</a>` : ""}<button class="btn line">Clear</button>`;
     $(".line", this.bar).onclick = () => { chosen.length = 0; this.show(); };
-    if ($(".go", this.bar)) $(".go", this.bar).onclick = () => this.open(chosen);
     document.documentElement.classList.toggle("choosing", !!chosen.length);
-    $$(".course").forEach(x => { const on = chosen.includes(x.course), b = $(".vs-add", x); x.classList.toggle("chosen", on); if (b) { b.setAttribute("aria-pressed", on); b.textContent = on ? "Added" : "Compare"; } });
+    $$(".course").forEach(x => { const on = chosen.includes(x.course), b = $(".vs-add", x); x.classList.toggle("chosen", on); if (b) { b.setAttribute("aria-pressed", on); b.textContent = on ? "Chosen" : "Choose"; } });
   },
-  /* one course: its details. Two or three: side by side */
-  open(list) {
+  /* the details of one course */
+  open(c) {
     let w = this.window;
-    if (!w) { document.body.insertAdjacentHTML("beforeend", '<dialog class="window"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="vs"></div></dialog>'); w = this.window = $(".window"); $(".shut", w).onclick = () => w.close(); w.onclick = e => { if (e.target === w) w.close(); }; }
+    if (!w) { document.body.insertAdjacentHTML("beforeend", '<dialog class="window"><button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="vs" style="--n:1"></div></dialog>'); w = this.window = $(".vs").closest(".window"); $(".shut", w).onclick = () => w.close(); w.onclick = e => { if (e.target === w) w.close(); }; }
     const say = v => v || "Ask a counsellor";
-    w.setAttribute("aria-label", list.length > 1 ? "Compare courses" : list[0].name);
-    $(".vs", w).style.setProperty("--n", list.length);
-    $(".vs", w).innerHTML = list.map((c, i) => `<section style="--i:${i}"><h3>${c.name}</h3>
+    w.setAttribute("aria-label", c.name);
+    $(".vs", w).innerHTML = `<section style="--i:0"><h3>${c.name}</h3>
       <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "TPK" ? "TPK Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
-      <div><a class="btn" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`).join("");
+      <div><a class="btn" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`;
     w.showModal();
   }
 };
@@ -1136,9 +1135,9 @@ const cardOf = (c, onSave) => {
   x.className = "course"; x.course = c; x.dataset.l = LEVELS.indexOf(levelOf(c));
   x.innerHTML = `<button class="name"><h3>${c.name}</h3></button><p class="by">${c.university ? `${c.university}, ${whereOf(c)}` : whereOf(c)}<br>${levelOf(c)}${c.time ? `, ${c.time}` : ""}</p>
     <dl><div><dt>Level</dt><dd>${levelOf(c)}</dd></div><div><dt>Length</dt><dd>${c.time || "Ask us"}</dd></div><div><dt>Where</dt><dd>${whereOf(c)}</dd></div></dl>
-    <div class="do"><button class="vs-add" aria-pressed="false">Compare</button><button class="heart" aria-label="Save ${c.name}" aria-pressed="${saved.has(c)}">${HEART}</button></div>`;
-  $(".name", x).onclick = () => compare.open([c]);
-  $(".vs-add", x).onclick = () => compare.flip(c);
+    <div class="do"><button class="vs-add" aria-pressed="false">Choose</button><button class="heart" aria-label="Save ${c.name}" aria-pressed="${saved.has(c)}">${HEART}</button></div>`;
+  $(".name", x).onclick = () => picks.open(c);
+  $(".vs-add", x).onclick = () => picks.flip(c);
   $(".heart", x).onclick = () => { saved.flip(c); $(".heart", x).setAttribute("aria-pressed", saved.has(c)); onSave?.(); };
   cards.set(c, x);
   return x;
@@ -1231,7 +1230,7 @@ $$(".course-list").forEach(box => {
     every.hidden = list.length === hits.length;
     every.textContent = `Show all ${hits.length} courses`;
     send.hidden = !mine || !hits.length;
-    send.href = waLink("Hello, I would like to ask about these courses:\n" + hits.map(c => `- ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")})`).join("\n"));
+    if (!send.hidden) send.href = askAll(hits);
   };
   if (!place) {
     const s = query.get("subject");
@@ -1249,7 +1248,7 @@ addEventListener("tpk-find", e => { Object.assign(f, blank(), e.detail); q.value
   draw();
   if (wanted || mine || !place && ["subject", "country", "level"].some(k => query.get(k))) box.scrollIntoView({ block: "start", behavior: "instant" });
   const exact = wanted && all.find(c => c.name === wanted);
-  if (exact && !document.documentElement.classList.contains("look")) setTimeout(() => compare.open([exact]), 700);
+  if (exact && !document.documentElement.classList.contains("look")) setTimeout(() => picks.open(exact), 700);
 });
 
 /* About us: the drawing beside the five points is the one of the point in the middle of the screen, or under the mouse */
