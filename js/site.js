@@ -819,7 +819,7 @@ const LOGOS = { "Excel": "excel.svg", "Google Sheets": "sheets.svg", "Power BI":
 const DRAWN = [[/test/i, "M9 4h6v3H9zM15 5.500h3V20H6V5.500h3M9 13.500l2 2 4-4"], [/case|role/i, "M4 5h12v8H9l-4 3v-3H4zM19 9h1v8h-1v3l-4-3h-4"], [/journal/i, "M6 4h12v16H6zM9 4v16M12 9h3M12 12.500h3"], [/calculator/i, "M6 3.500h12v17H6zM9 7h6v3H9zM9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01"], [/spreadsheet/i, "M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14"], [/./, "M12 4a8 8 0 1 1-8 8M4 12a8 8 0 0 1 3-6.200M4 5h3.500v3.500M12 8v4l3 2"]];
 const toolList = t => {
   const all = t.split(" | ").map(x => [x, Object.keys(LOGOS).filter(k => x.includes(k)).sort((a, b) => x.indexOf(a) - x.indexOf(b))]);
-  return `<ul class="plain tools">${all.map(([x, have]) => `<li><span class="brands">${have.length ? have.map(k => `<i><img src="assets/tools/${LOGOS[k]}" alt="" loading="lazy"></i>`).join("") : `<i class="drawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DRAWN.find(d => d[0].test(x))[1]}"/></svg></i>`}</span><span>${x}</span></li>`).join("")}</ul>`;
+  return `<ul class="plain toolset">${all.map(([x, have]) => `<li><span class="brands">${have.length ? have.map(k => `<i><img src="assets/tools/${LOGOS[k]}" alt="" loading="lazy"></i>`).join("") : `<i class="drawn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${DRAWN.find(d => d[0].test(x))[1]}"/></svg></i>`}</span><span>${x}</span></li>`).join("")}</ul>`;
 };
 /* rows of boxes that always fill the width: 7 becomes 4 and 3, 11 becomes 4, 4 and 3 */
 const evenRows = root => $$(".topics", root).forEach(box => {
@@ -1101,26 +1101,35 @@ const levelOf = c => {
   return /^(M\.|MSc|MBA|MCA|MSW|MD$|MS$|MA\b|Master|General MBA)/.test(n) ? LEVELS[4] : LEVELS[3];
 };
 const whereOf = c => c.place === "TPK" ? "TPK Academy" : c.place;
-/* what is chosen in the finder: { subject: number in AREAS, country, level }, each may be empty */
-const fits = (c, f) => (f.subject === "" || AREAS[f.subject].match.test(c.name)) && (!f.country || c.place === f.country) && (!f.level || levelOf(c) === f.level);
-const blank = () => ({ subject: "", country: "", level: "" });
+/* what is chosen in the finder: { subject: number in AREAS, country, uni }, each may be empty */
+const fits = (c, f) => (f.subject === "" || AREAS[f.subject].match.test(c.name)) && (!f.country || c.place === f.country) && (!f.uni || c.university === f.uni);
+const blank = () => ({ subject: "", country: "", uni: "" });
+/* every university of the finder with its country: those with courses here, then the top universities of each country */
+const SCHOOLS = [...new Map([...COURSES.filter(c => c.university).map(c => [c.university, c.place]), ...LANDS.flatMap(l => (TOP[l.name] || []).map(u => [u[0], spot(l)]))].reverse()).entries()].reverse();
 /* the three questions of the finder. Choices without a course say so before they are picked */
 const seeker = (box, f, changed) => {
   const opt = (v, t, now) => `<option value="${v}"${String(now) === String(v) ? " selected" : ""}>${t}</option>`;
   const draw = () => {
     const n = g => COURSES.filter(c => fits(c, { ...f, ...g })).length, tail = k => k ? ` (${k})` : " (ask us)";
-    const lands = [["TPK", "TPK Academy"], ...LANDS.map(l => [spot(l), l.name])].map(([v, t]) => [v, t, n({ country: v })]);
+    const lands = [["TPK", "TPK Academy"], ...LANDS.map(l => [spot(l), l.name])].map(([v, t]) => [v, t, n({ country: v, uni: "" })]);
     lands.sort((a, b) => !a[2] - !b[2]);
+    /* only the universities of the chosen country, and for all countries a heading for each */
+    const schools = SCHOOLS.filter(x => !f.country || x[1] === f.country).map(([v, p]) => [v, p, n({ country: p, uni: v })]).sort((a, b) => !a[2] - !b[2]), list = all => all.map(([v, , k]) => opt(v, v + tail(k), f.uni)).join("");
+    const groups = f.country ? list(schools) : lands.map(([v, t]) => [t, schools.filter(x => x[1] === v)]).filter(x => x[1].length).map(([t, all]) => `<optgroup label="${t}">${list(all)}</optgroup>`).join("");
     box.innerHTML = `<label>Subject<select data-k="subject">${opt("", "Any subject", f.subject)}${AREAS.map((a, i) => opt(i, a.name + tail(n({ subject: i })), f.subject)).join("")}</select></label>
       <label>Where<select data-k="country">${opt("", "Any country", f.country)}${lands.map(([v, t, k]) => opt(v, t + tail(k), f.country)).join("")}</select></label>
-      <label>Level<select data-k="level">${opt("", "Any level", f.level)}${LEVELS.map(l => opt(l, l + tail(n({ level: l })), f.level)).join("")}</select></label>`;
-    $$("select", box).forEach(s => { s.classList.toggle("set", s.value !== ""); s.onchange = () => { const k = s.dataset.k; f[k] = k === "subject" && s.value !== "" ? +s.value : s.value; draw(); $(`[data-k=${k}]`, box).focus({ preventScroll: true }); changed(); }; });
+      <label>University<select data-k="uni"${f.country && !schools.length ? " disabled" : ""}>${opt("", f.country === "TPK" ? "TPK Academy" : "Any university", f.uni)}${groups}</select></label>`;
+    $$("select", box).forEach(s => { s.classList.toggle("set", s.value !== ""); s.onchange = () => { const k = s.dataset.k; f[k] = k === "subject" && s.value !== "" ? +s.value : s.value;
+      /* a university brings its country along, and another country lets go of the university */
+      if (k === "uni" && f.uni) { f.country = SCHOOLS.find(x => x[0] === f.uni)[1]; window.girl?.meet(f.uni); } else if (k === "country") f.uni = "";
+      draw(); $(`[data-k=${k}]`, box).focus({ preventScroll: true }); changed(); }; });
   };
   draw();
   return draw;
 };
 const askUrl = c => waLink(`Hello, I would like to ask about ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")}).`);
-const applyUrl = c => `apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}`;
+/* Apply in the course list goes straight to WhatsApp */
+const applyUrl = c => waLink(`Hello, I would like to apply for ${c.name} at ${[c.university, whereOf(c)].filter(Boolean).join(", ")}.`);
 
 /* the chosen courses wait in a bar at the bottom, to ask about all of them in one WhatsApp message */
 const chosen = [];
@@ -1148,7 +1157,7 @@ const picks = {
     w.setAttribute("aria-label", c.name);
     $(".vs", w).innerHTML = `<section style="--i:0"><h3>${c.name}</h3>
       <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "TPK" ? "TPK Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
-      <div><a class="btn" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`;
+      <div><a class="btn" target="_blank" rel="noopener" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`;
     w.showModal();
   }
 };
@@ -1183,8 +1192,14 @@ const deal = (box, list, onSave) => {
 };
 /* when nothing matches: say why, and lead to someone who can help */
 const nothing = (box, f, clear) => {
-  const land = LANDS.find(l => spot(l) === f.country), none = land && !COURSES.some(c => c.place === f.country);
-  box.innerHTML = `<h3>${none ? `No courses in ${land.name} are listed yet` : "No course on this site matches that"}</h3><p>${none ? "They will be listed here once the academy confirms them. Until then, ask us what is open to you." : "Try another level or country, or ask us. A counsellor may know of one."}</p><div><button class="btn chat-now">Chat with Agent</button>${none ? `<a class="btn line" href="${landUrl(land)}">About ${land.name}</a>` : ""}<button class="btn line clear">Start again</button></div>`;
+  const land = LANDS.find(l => spot(l) === f.country), none = land && !COURSES.some(c => c.place === f.country), top = land && f.uni && TOP[land.name]?.find(u => u[0] === f.uni);
+  if (top) {
+    box.innerHTML = `<h3>${top[0]}</h3><p>Some of its courses are in the list of top universities above. Ask us what is open to you.</p><div><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about studying at ${top[0]}, ${land.name}.`)}">Ask on WhatsApp</a><button class="btn line see">See its courses</button><button class="btn line clear">Start again</button></div>`;
+    $(".see", box).onclick = () => { $(`#top-lands [data-land="${land.name}"]`)?.click(); $("#universities").scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); };
+    $(".clear", box).onclick = clear;
+    return;
+  }
+  box.innerHTML = `<h3>${none ? `No courses in ${land.name} are listed yet` : "No course on this site matches that"}</h3><p>${none ? "They will be listed here once the academy confirms them. Until then, ask us what is open to you." : "Try another subject or university, or ask us. A counsellor may know of one."}</p><div><button class="btn chat-now">Chat with Agent</button>${none ? `<a class="btn line" href="${landUrl(land)}">About ${land.name}</a>` : ""}<button class="btn line clear">Start again</button></div>`;
   $(".chat-now", box).onclick = () => $(".wa").click();
   $(".clear", box).onclick = clear;
 };
@@ -1207,10 +1222,10 @@ if ($("#pass")) {
   };
   const show = i => {
     now = i; spent = 0;
-    const k = order[i % order.length], a = AREAS[k], l = lands[i % lands.length], n = COURSES.filter(c => fits(c, { subject: k, country: spot(l), level: "" })).length;
+    const k = order[i % order.length], a = AREAS[k], l = lands[i % lands.length], n = COURSES.filter(c => fits(c, { subject: k, country: spot(l), uni: "" })).length;
     
     flip(flaps[0], `${flag(l.name)}${spot(l)}`); setTimeout(() => flip(flaps[1], a.name), calm ? 0 : 140); setTimeout(() => flip(flaps[2], n ? `${n} ${n === 1 ? "course" : "courses"}` : "Ask us"), calm ? 0 : 280);
-    link.href = `study-abroad.html?subject=${k}&country=${encodeURIComponent(spot(l))}&level=#find`; link.pick = { subject: k, country: spot(l) };
+    link.href = `study-abroad.html?subject=${k}&country=${encodeURIComponent(spot(l))}#find`; link.pick = { subject: k, country: spot(l) };
     link.setAttribute("aria-label", `${a.name} in ${l.name}: open the course finder`);
     document.documentElement.style.setProperty("--tint", TINT[i % 4]);
     if (!calm) plane.animate([{ transform: "translateX(-40%)", opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .88 }, { transform: "translateX(40%)", opacity: 0 }], { duration: 3600, easing: "cubic-bezier(.45,0,.4,1)" });
@@ -1246,7 +1261,7 @@ $$(".course-list").forEach(box => {
       && words.every(w => `${c.name} ${/\bIT\b|Comput|CSE|Information/.test(c.name) ? "IT computing information technology" : ""} ${c.place} ${c.university || ""} ${c.level || ""} ${c.about || ""}`.toLowerCase().includes(w)));
     /* names that match come before courses that only mention the word */
     if (words.length) { const rank = c => { const n = c.name.toLowerCase(); return n === exact ? 0 : words.every(w => n.includes(w)) ? 1 : 2; }; hits.sort((a, b) => rank(a) - rank(b)); }
-    const idle = !place && !full && !mine && !words.length && f.subject === "" && !f.country && !f.level, list = idle ? [] : full || mine ? hits : hits.slice(0, STEP);
+    const idle = !place && !full && !mine && !words.length && f.subject === "" && !f.country && !f.uni, list = idle ? [] : full || mine ? hits : hits.slice(0, STEP);
     if (only) only.setAttribute("aria-pressed", mine);
     $("#count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? "course" : "courses"}` : mine ? "Nothing saved yet. Tap the heart on a course to keep it here." : "";
     deal(hitsBox, list, () => { if (mine) draw(); });
@@ -1260,7 +1275,7 @@ $$(".course-list").forEach(box => {
   if (!place) {
     const s = query.get("subject");
     if (s && AREAS[s]) f.subject = +s;
-    f.country = query.get("country") || ""; f.level = LEVELS.includes(query.get("level")) ? query.get("level") : "";
+    f.country = query.get("country") || ""; const u = SCHOOLS.find(x => x[0] === query.get("university")); if (u) [f.uni, f.country] = u;
     redo = seeker($(".seeker", box), f, () => { full = mine = false; draw(); });
 addEventListener("tpk-find", e => { Object.assign(f, blank(), e.detail); q.value = ""; full = mine = false; redo(); draw(); box.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); });
   }
@@ -1271,7 +1286,7 @@ addEventListener("tpk-find", e => { Object.assign(f, blank(), e.detail); q.value
   const wanted = !place && query.get("find");
   if (wanted) q.value = wanted;
   draw();
-  if (wanted || mine || !place && ["subject", "country", "level"].some(k => query.get(k))) box.scrollIntoView({ block: "start", behavior: "instant" });
+  if (wanted || mine || !place && ["subject", "country", "university"].some(k => query.get(k))) box.scrollIntoView({ block: "start", behavior: "instant" });
   const exact = wanted && all.find(c => c.name === wanted);
   if (exact && !document.documentElement.classList.contains("look")) setTimeout(() => picks.open(exact), 700);
 });
