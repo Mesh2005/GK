@@ -198,6 +198,49 @@ const TOP = {
     ["KAIST", "Daejeon", "https://www.kaist.ac.kr/en/", "School of Computing;Electrical Engineering;Mechanical Engineering;Mathematical Sciences;Physics;Biological Sciences"]
   ]
 };
+/* The logos in the boxes of TOP: the file in assets/unis and its width, so that all look the same size. A university without a line here shows only its name */
+const TOP_LOGOS = {
+  "University of Cambridge": ["cambridge", 13.2],
+  "The University of Edinburgh": ["edinburgh", 12.2],
+  "UNSW Sydney": ["unsw", 9.3],
+  "The University of Sydney": ["sydney", 10.2],
+  "University of Toronto": ["toronto", 10.0],
+  "University of British Columbia": ["ubc", 13.1],
+  "Harvard University": ["harvard", 12.0],
+  "Stanford University": ["stanford", 13.1],
+  "University of Auckland": ["auckland", 9.6],
+  "University of Canterbury": ["canterbury", 13.5],
+  "Technical University of Munich": ["tum", 8.3],
+  "Freie Universität Berlin": ["fuberlin", 10.4],
+  "Trinity College Dublin": ["trinity", 11.6],
+  "University of Galway": ["galway", 8.8],
+  "University of Helsinki": ["helsinki", 4.6],
+  "Aalto University": ["aalto", 5.4],
+  "KTH Royal Institute of Technology": ["kth", 4.4],
+  "Lund University": ["lund", 4.0],
+  "Delft University of Technology": ["delft", 9.6],
+  "University of Amsterdam": ["amsterdam", 4.9],
+  "Université PSL": ["psl", 8.0],
+  "Institut Polytechnique de Paris": ["ipparis", 4.9],
+  "Politecnico di Milano": ["polimi", 10.6],
+  "University of Padua": ["padua", 10.6],
+  "University of Vienna": ["vienna", 11.5],
+  "TU Wien": ["tuwien", 4.9],
+  "ETH Zurich": ["eth", 13.5],
+  "EPFL": ["epfl", 11.1],
+  "University of Nicosia": ["nicosia", 4.8],
+  "Cyprus University of Technology": ["cut", 9.4],
+  "Universiti Malaya": ["um", 10.8],
+  "Universiti Kebangsaan Malaysia": ["ukm", 8.8],
+  "National University of Singapore": ["nus", 8.9],
+  "Nanyang Technological University": ["ntu", 10.0],
+  "Khalifa University": ["khalifa", 12.8],
+  "American University of Sharjah": ["aus", 13.5],
+  "The University of Tokyo": ["tokyo", 12.2],
+  "Kyoto University": ["kyoto", 11.8],
+  "Seoul National University": ["seoul", 12.1],
+  "KAIST": ["kaist", 4.9]
+};
 
 /* The organization chart on the Staff page. `people` are the ones in that position: their names in TEAM. A position without people says that its details come soon */
 const TEAM = {
