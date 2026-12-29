@@ -505,7 +505,7 @@ else if ($("#route")) {
   }
 }
 
-/* The staircase, the intakes and the accreditations lie on each other like cards: each one waits while the next slides over it.
+/* The globe card and the accreditations lie on each other like cards: each one waits while the next slides over it.
    A card taller than the screen waits only after its end has been seen */
 $$(".pile > *").forEach((x, i) => { x.style.setProperty("--n", i); new ResizeObserver(() => x.style.setProperty("--tall", `${x.offsetHeight}px`)).observe(x); });
 
@@ -564,10 +564,18 @@ $$(".totals").forEach(box => {
   });
 });
 
+/* The intakes on the globe card: every country with its usual months, the main one first. A month lights up its countries, and the globe flies to the country under the mouse */
+if ($("#when-list")) {
+  const list = $("#when-list"), mons = $("#mons"), short = m => MONTHS[m - 1].slice(0, 3);
+  list.innerHTML = LANDS.map(c => `<a href="${landUrl(c)}" data-m="${c.intake.join(" ")}" aria-label="${c.name}: ${monthsOf(c)}">${flag(c.name)}<span>${c.name.replace("United Arab Emirates", "UAE")}</span><b>${c.intake.map(short).join(", ")}</b></a>`).join("");
+  mons.innerHTML = MONTHS.map((m, i) => `<button aria-pressed="false" aria-label="${m}"${LANDS.some(c => c.intake.includes(i + 1)) ? "" : " disabled"}>${m.slice(0, 3)}</button>`).join("");
+  [...mons.children].forEach((x, i) => { x.onclick = () => { const on = x.getAttribute("aria-pressed") !== "true"; [...mons.children].forEach(y => y.setAttribute("aria-pressed", on && y === x)); list.classList.toggle("some", on); [...list.children].forEach(a => a.classList.toggle("lit", on && a.dataset.m.split(" ").includes(String(i + 1)))); }; });
+}
+
 const PLANE = new Path2D("M21.5 12c0-.9-.9-1.500-2-1.500h-5L9.200 2.500H7l2.300 8H4.900L3.200 8.200H1.500L2.600 12l-1.100 3.800h1.700l1.700-2.300h4.400l-2.300 8h2.200l5.300-8h5c1.100 0 2-.6 2-1.500Z");
 /* The globe. Routes leave Sri Lanka; the globe turns to one country after another, or to the one you point at */
 if ($("#globe") && typeof LAND !== "undefined") {
-  const cv = $("#globe"), g = cv.getContext("2d"), rows = $$("#lands a"), R = Math.PI / 180;
+  const cv = $("#globe"), g = cv.getContext("2d"), rows = $$("#lands a, #when-list a"), R = Math.PI / 180;
   const vec = (lon, lat) => [Math.cos(lat * R) * Math.sin(lon * R), Math.sin(lat * R), Math.cos(lat * R) * Math.cos(lon * R)];
   const mix = (a, b, t) => { const w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), s = Math.sin(w), p = Math.sin((1 - t) * w) / s, q = Math.sin(t * w) / s; return a.map((v, i) => v * p + b[i] * q); };
   const small = innerWidth <= 900, dots = [];
@@ -747,9 +755,10 @@ if (!document.documentElement.classList.contains("look")) {
     [".upto", "You can get a scholarship of up to 100% of your tuition fee. Ask us about it."],
     [".gift", "Our service is 100% free for you. It is sponsored by Ganesh Ullam Charity."],
     [".help-list", "We help you with admission, visa, costs, scholarships, flight tickets and accommodation."],
-    [".entry", "With three A/L passes, you can start a degree."],
+    ["#entry", "With three A/L passes, you can start a degree."],
     [".earth", () => { const b = $("#now b"); return `You can study abroad from Sri Lanka.${b ? ` The plane is flying to ${/^(United|Netherlands)/.test(b.textContent) ? "the " : ""}${b.textContent} now.` : ""}`; }],
-    ["#intake", "Here you can see in which month universities take new students. Move along the months."],
+    ["#when-list a", x => `The usual intake for ${/^(United|Netherlands)/.test(x.ariaLabel) ? "the " : ""}${x.getAttribute("aria-label").replace(": ", " is ")}.`],
+    ["#intake", "Here you can see in which month universities take new students. Press a month to see its countries."],
     [".certs", "Our academy is recognized and certified in international student counseling."],
     ["#recognition", "Here are our accreditations and recognitions."],
     [".tile.chat", "Talk to our counsellors, Kusala and Dilushani, before you choose."],
@@ -771,7 +780,7 @@ if (!document.documentElement.classList.contains("look")) {
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { clearTimeout(wait); now = last = null; window.girl?.hush?.(); });
   /* a tap on something that opens or moves only does that */
-  addEventListener("click", e => { if (e.pointerType !== "touch" || e.defaultPrevented || e.target.closest("a, button, input, select, textarea, label, summary, canvas, .girl, .agent, .panel:not(.aid), .atlas, .reel")) return; const [el, text] = find(e.target); if (el) say(el, text, 4000); });
+  addEventListener("click", e => { if (e.pointerType !== "touch" || e.defaultPrevented || e.target.closest("a, button, input, select, textarea, label, summary, canvas, .girl, .agent, .panel:not(.aid), .atlas")) return; const [el, text] = find(e.target); if (el) say(el, text, 4000); });
 }
 
 /* The wave of light at the top of every page: a bundle of fine bright lines in a blue glow, crossed by a softer dark green one.
@@ -984,41 +993,6 @@ if ($("#uni-rows")) {
   box.addEventListener("pointerleave", () => { over = null; clearTimeout(wait); });
   box.addEventListener("click", e => { const a = of(e); if (a) { clearTimeout(wait); tell(a); if (e.detail) a.blur(); } });
   box.addEventListener("focusin", e => { const a = of(e); if (a?.matches(":focus-visible")) tell(a); });
-}
-
-/* Intakes: a row of cards over a ruler of months. The card in the middle grows, and the ruler shows its month.
-   It moves by itself, by dragging, with the arrow keys or by pressing a month */
-if ($("#reel")) {
-  const reel = $("#reel"), all = LANDS.flatMap(c => c.intake.map((m, k) => ({ c, m, main: !k }))).sort((a, b) => a.m - b.m || b.main - a.main);
-  reel.innerHTML = all.map(({ c, m, main }, i) => `<a class="slot${i % 2 ? " g" : ""}" href="${landUrl(c)}" draggable="false"><span class="leaf"><span class="month">${MONTHS[m - 1].slice(0, 3)}</span>${flag(c.name)}</span><b>${c.name}</b><small>${main ? `Main intake${c.intake[1] ? `, also ${MONTHS[c.intake[1] - 1]}` : ""}` : `Second intake, main one in ${MONTHS[c.intake[0] - 1]}`}</small></a>`).join("");
-  const slots = $$(".slot", reel), ticks = $("#ticks"), names = $("#months"), PER = 6;
-  ticks.innerHTML = "<i></i>".repeat(12 * PER); const bars = [...ticks.children];
-  names.innerHTML = MONTHS.map((m, i) => `<button ${all.some(x => x.m === i + 1) ? "" : "disabled"}><span>${m}</span><span aria-hidden="true">${m.slice(0, 3)}</span></button>`).join("");
-  let at = all.findIndex(x => x.m === 9) - 3, goal = at, w = 0, raf = 0, drag = null, moved = false, rest = 0, seen = false;
-  const gap = () => w * .1;
-  const put = () => {
-    raf = 0; at += (goal - at) * (drag ? .35 : .085); if (Math.abs(goal - at) < .002) at = goal;
-    slots.forEach((x, i) => {
-      const d = i - at, far = Math.abs(d), big = 1 + .5 * Math.max(0, 1 - far);
-      x.style.visibility = far > 6 ? "hidden" : ""; if (far > 6) return;
-      x.style.transform = `translate(${(d * (w + gap()) + Math.max(-1, Math.min(1, d)) * w * .25).toFixed(1)}px) scale(${big.toFixed(3)})`; x.classList.toggle("on", far < .5);
-    });
-    const lo = Math.max(0, Math.min(all.length - 1, Math.floor(at))), hi = Math.min(all.length - 1, lo + 1), m = all[lo].m + (all[hi].m - all[lo].m) * Math.max(0, Math.min(1, at - lo)), y = (m - .5) * PER - .5;
-    bars.forEach((x, i) => { x.style.transform = `scaleY(${(1 + 2.6 * Math.exp(-((i - y) ** 2) / 5)).toFixed(3)})`; });
-    [...names.children].forEach((x, i) => { const on = Math.round(m) === i + 1; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
-    if (at !== goal) go();
-  };
-  const go = () => { if (!raf) raf = requestAnimationFrame(put); }, to = i => { goal = Math.max(0, Math.min(all.length - 1, i)); rest = 0; go(); };
-  [...names.children].forEach((x, i) => { x.onclick = () => { const k = all.findIndex(v => v.m === i + 1); rest = -9000; goal = k; go(); }; });
-  slots.forEach((x, i) => { x.addEventListener("focus", () => { if (x.matches(":focus-visible")) to(i); }); x.addEventListener("click", e => { if (moved) { e.preventDefault(); e.stopPropagation(); } else if (Math.round(goal) !== i) { e.preventDefault(); e.stopPropagation(); to(i); } }); });
-  reel.addEventListener("scroll", () => { reel.scrollLeft = 0; });
-  reel.addEventListener("pointerdown", e => { if (e.button) return; drag = { x: e.clientX, from: goal, id: e.pointerId }; moved = false; });
-  addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true; if (moved) { goal = Math.max(-.4, Math.min(all.length - .6, drag.from - dx / (w + gap()))); go(); } });
-  const drop = () => { if (!drag) return; drag = null; if (moved) to(Math.round(goal)); };
-  addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
-  new ResizeObserver(() => { w = slots[0].offsetWidth; put(); }).observe(reel);
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; }, { threshold: .3 }).observe(reel);
-  if (!calm) setInterval(() => { if (!seen || drag || document.hidden || reel.matches(":hover, :has(:focus-visible)")) return; if ((rest += 250) >= 2500) { rest = 0; goal = goal >= all.length - 1 ? 0 : Math.round(goal) + 1; go(); } }, 250);
 }
 
 /* The story from applying to graduating: a line that draws itself through the stops while the page is scrolled */
@@ -1591,7 +1565,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches && !document.docume
     if (!el || !el.closest) m = "none";
     else if (el.closest("input:not([type=checkbox], [type=file]), textarea, iframe")) m = "type";
     else {
-      const hit = el.closest("a, button, summary, select, label, [role=button], .frame"), slide = el.closest(".globe canvas, .reel, .world"), book = el.closest(".leaves"), card = el.closest(".panel:not(.aid)");
+      const hit = el.closest("a, button, summary, select, label, [role=button], .frame"), slide = el.closest(".globe canvas, .world"), book = el.closest(".leaves"), card = el.closest(".panel:not(.aid)");
       if (hit) { const r = hit.getBoundingClientRect(); m = "press"; if (!hit.matches("button, summary, label, select, .rows a") && r.height > 90 && r.width > 200 || hit.matches(".frame")) { m = "card"; text = hit.matches(".frame") ? "Open" : "View"; } }
       else if (book) { m = "card"; text = "Turn"; }
       else if (slide) { m = "card"; text = "Drag"; }
