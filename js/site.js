@@ -892,11 +892,9 @@ const evenRows = root => $$(".topics", root).forEach(box => {
 const chip = (...looks) => looks.map(x => `<img class="tpk-chip ${x}" src="assets/img/logo-clear${x === "bright" ? "-light" : ""}.webp" alt="The Pacific Kalvin Academy" width="480" height="214">`).join("");
 /* the card of a category */
 const kindCard = (g, i, price = "") => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${price}<em class="btn">${g.open}</em></span></a>`;
-/* the drawn pictures have a light ground, green or blue */
-const paleOf = c => /^(pmp|fidic)/.test(slug(c)) ? "pale blue" : /^othm/.test(slug(c)) ? "pale" : "";
 if ($("#programs")) {
   const first = PROGRAMS.groups.filter(g => g.price), own = PROGRAMS.main.map((m, k) => { const g = PROGRAMS.groups.find(g => g.list.some(c => c.name === m.name)), c = g.list.find(c => c.name === m.name);
-    return `<a class="kind one" style="--i:${(first.length + k) % 4}" href="${academyUrl(g, c)}"><span class="cover ${paleOf(c)}"><img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667" loading="lazy">${chip("plain")}</span><span class="about"><b>${c.name}</b><span class="ticked">${m.facts.map(x => `<span>${x}</span>`).join("")}</span>${bothPrices(c.price)}<em class="btn">See details</em></span></a>`; });
+    return `<a class="kind one" style="--i:${(first.length + k) % 4}" href="${academyUrl(g, c)}"><span class="cover"><img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${c.name}</b><span class="ticked">${m.facts.map(x => `<span>${x}</span>`).join("")}</span>${bothPrices(c.price)}<em class="btn">See details</em></span></a>`; });
   $("#programs").innerHTML = `<h2>Choose a program</h2><div class="trio shown">${first.map((g, i) => kindCard(g, i, bothPrices(g.price))).join("")}${own.join("")}</div>`;
 }
 /* The page of a category, and the page of one course */
@@ -945,9 +943,7 @@ if ($("#program")) {
       ${part("When you finish", `<ul class="plain">${after.map(x => `<li>${x}</li>`).join("")}</ul>`)}`; };
     const inside = g.price ? priced() : plainOf(g, c, d);
     document.title = `${full} | TPK Academy`;
-    /* the drawn pictures have a light ground */
-    const pale = paleOf(c);
-    box.innerHTML = `<div class="ways-back">${g.price ? back(academyUrl(g), g.name) : back("tpk-academy.html", "TPK Academy")}</div><div class="intro"><figure class="${pale || "shaded"}">${cover(c)}${chip(pale ? "plain" : "bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
+    box.innerHTML = `<div class="ways-back">${g.price ? back(academyUrl(g), g.name) : back("tpk-academy.html", "TPK Academy")}</div><div class="intro"><figure class="shaded">${cover(c)}${chip("bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
       <div class="within">${inside}</div>
       <div class="ways-back low">${g.price ? back(academyUrl(g), `All ${g.name}`) : ""}${back("tpk-academy.html", "TPK Academy")}</div>`;
     evenRows(box);
