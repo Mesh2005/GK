@@ -12,11 +12,11 @@
 <meta property="og:description" content="Choose a university in India, fill in your name and phone number, and send the form to The Pacific Kalvin Academy on WhatsApp.">
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest-96.png">
-<script src="js/data.js?v=103"></script>
+<script src="js/data.js?v=104"></script>
 <script>document.documentElement.classList.add("js"); let look = null; try { look = localStorage.getItem("tpk-colours"); } catch {} if (look ? look === "dark" : SITE.startsDark) document.documentElement.classList.add("dark"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); else if (performance.getEntriesByType("navigation")[0]?.type === "reload" || !sessionStorage.getItem("tpk-seen")) document.documentElement.classList.add("loading"); sessionStorage.setItem("tpk-seen", 1); } catch {}</script>
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap">
-<link rel="stylesheet" href="css/style.css?v=103">
+<link rel="stylesheet" href="css/style.css?v=104">
 </head>
 <body data-page="india-form.html">
 <a class="skip" href="#main">Skip to content</a>
@@ -34,12 +34,13 @@
       <div class="drop" data-key="identity"><h3>NIC or passport photo</h3><small>PDF, JPG or PNG, up to 3 files.</small><label class="btn">Choose files<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose NIC or passport photos"></label><ul></ul><p class="drop-note" role="alert"></p></div>
       <div class="drop" data-key="results"><h3>A/L certificate and O/L certificate</h3><small>PDF, JPG or PNG, up to 3 files.</small><label class="btn">Choose files<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose A/L and O/L certificates"></label><ul></ul><p class="drop-note" role="alert"></p></div>
     </div>
-    <p class="hint">WhatsApp opens with your details written. You add the files in the chat, because a website cannot attach them for you.</p>
-    <button class="btn">Send on WhatsApp</button>
+    <p class="hint" id="india-how"><b>Your files do not go with the message.</b> WhatsApp opens with your details written. After you press send there, add your files in the same chat.</p>
+    <button class="btn" id="india-send">Send on WhatsApp</button>
+    <p id="india-problem" role="alert"></p>
   </form>
   <div id="india-next" class="box" hidden>
     <h2 tabindex="-1">Now finish in WhatsApp</h2>
-    <p>WhatsApp has opened with your details written. Press send there.</p>
+    <p id="india-say">WhatsApp has opened with your details written. Press send there.</p>
     <div class="have"><p><b>Your files are not sent yet.</b> Add them in the same chat:</p><ul></ul></div>
     <p class="none-yet">Then send your NIC or passport photo and your A/L and O/L certificates in the same chat.</p>
     <div class="hand-over" hidden><button type="button" class="btn" id="india-share">Share my files</button><p>Choose WhatsApp, then the chat with 071&nbsp;8830&nbsp;555.</p></div>
@@ -48,7 +49,7 @@
 </section>
 </main>
 <footer id="footer"></footer>
-<script src="js/site.js?v=103"></script>
-<script src="js/girl.js?v=103" defer></script>
+<script src="js/site.js?v=104"></script>
+<script src="js/girl.js?v=104" defer></script>
 </body>
 </html>

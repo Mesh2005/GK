@@ -1416,23 +1416,71 @@ const dropBoxes = (f, files, most) => {
   });
 };
 
-/* Study In India: a form that opens WhatsApp with the message written. A website cannot attach files to a WhatsApp message,
-   so the student adds them in the chat. Phones that can hand files to another app get a button for it */
+/* a file as text, the only form in which the academy's Google script can take it */
+const asText = x => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.split(",")[1] || "");
+  r.onerror = no;
+  r.readAsDataURL(x);
+});
+/* sent as plain text, because the Google script accepts no other kind from a website */
+const toAcademy = async what => {
+  const r = await fetch(SITE.applyUrl, { method: "POST", body: JSON.stringify(what) }), a = r.ok && await r.json();
+  if (!a || !a.ok) throw new Error("not sent");
+  return a;
+};
+
+/* Study In India: a form that opens WhatsApp with the message written. A website cannot attach files to a WhatsApp message.
+   With the Google script, the files go to a private folder of the academy and the message holds the link to it.
+   Without it, the student adds them in the chat, and phones that can hand files to another app get a button for that */
 if ($("#india")) {
   const f = $("#india"), done = $("#india-next"), files = { identity: [], results: [] }, all = () => Object.values(files).flat();
   BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
   dropBoxes(f, files, 60);
   const of = key => files[key].length ? files[key].map(x => x.name).join(", ") : "To be sent later";
-  let url = "";
-  f.onsubmit = e => {
+  const problem = $("#india-problem"), button = $("#india-send");
+  if (SITE.applyUrl) $("#india-how").textContent = "Your files are saved in a private folder that only the academy can open. Then WhatsApp opens with your details written.";
+  /* what has reached the academy already, so that a second try sends only the rest */
+  let place = null, who = "", there = new Set();
+  const upload = async some => {
+    const now = [f.university.value, f.fullname.value.trim(), f.phone.value.trim()], key = now.join("|");
+    if (!place || who !== key || [...there].some(x => !some.includes(x))) {
+      place = null; there = new Set();
+      place = await toAcademy({ form: "india", university: now[0], name: now[1], phone: now[2] }); who = key;
+    }
+    for (const [box, title] of [["identity", "NIC or passport"], ["results", "A/L and O/L"]]) for (const x of files[box]) {
+      if (there.has(x)) continue;
+      button.textContent = `Sending file ${there.size + 1} of ${some.length}`;
+      await toAcademy({ form: "india", folder: place.folder, box: title, file: x.name, data: await asText(x) });
+      there.add(x);
+    }
+    return place.link;
+  };
+  f.onsubmit = async e => {
     e.preventDefault();
-    url = waLink(`Hello, I would like to study in India.\n\n*Study In India*\nUniversity: ${f.university.value}\nName: ${f.fullname.value.trim()}\nPhone number: ${f.phone.value.trim()}\n\nI will send my files in this chat.\nNIC or passport: ${of("identity")}\nA/L and O/L certificates: ${of("results")}`);
-    window.open(url, "_blank", "noopener");
+    if (button.disabled) return;
     const some = all();
+    let link = "";
+    problem.textContent = "";
+    if (SITE.applyUrl && some.length) {
+      /* nothing may change while the files are on their way */
+      f.inert = true; button.disabled = true; button.textContent = "Sending your files";
+      try { link = await upload(some); } catch { problem.textContent = `Your files were not sent. Check your internet connection and try again, or call ${SITE.phone}.`; }
+      f.inert = false; button.disabled = false; button.textContent = "Send on WhatsApp";
+      if (!link) return button.focus();
+    }
+    const url = waLink(`Hello, I would like to study in India.\n\n*Study In India*\nUniversity: ${f.university.value}\nName: ${f.fullname.value.trim()}\nPhone number: ${f.phone.value.trim()}\n\n${link ? "" : "I will send my files in this chat.\n"}NIC or passport: ${of("identity")}\nA/L and O/L certificates: ${of("results")}${link ? `\n\nMy files (only the academy can open this link):\n${link}` : ""}`);
+    /* after sending files the browser would block a new tab, so the student opens WhatsApp with the button */
+    if (!link) window.open(url, "_blank", "noopener");
+    done.classList.toggle("sent", !!link);
+    $("h2", done).textContent = link ? "Your files reached the academy" : "Now finish in WhatsApp";
+    $("#india-say").textContent = link ? "One step left. Open WhatsApp and press send, so that the academy gets your details." : "WhatsApp has opened with your details written. Press send there.";
+    $("#india-wa").textContent = link ? "Open WhatsApp" : "Open WhatsApp again";
+    $("#india-wa").classList.toggle("line", !link);
     $("#india-wa").href = url;
-    $(".have", done).hidden = !some.length; $(".none-yet", done).hidden = !!some.length;
+    $(".have", done).hidden = !!link || !some.length; $(".none-yet", done).hidden = !!some.length;
     $("ul", done).replaceChildren(...some.map(x => text("li", x.name)));
-    let can = false; try { can = !!some.length && matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: some }); } catch {}
+    let can = false; try { can = !link && !!some.length && matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: some }); } catch {}
     $(".hand-over", done).hidden = !can;
     f.hidden = true; done.hidden = false;
     $("h2", done).focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
@@ -1501,19 +1549,11 @@ if ($("#application")) {
     if (!SITE.applyUrl) return finish(false);
     const send = $("#send"), problem = $("#app-problem");
     if (send.disabled) return;
-    const pack = (x, box) => new Promise((ok, no) => {
-      const r = new FileReader();
-      r.onload = () => ok({ box, name: x.name, data: r.result.split(",")[1] || "" });
-      r.onerror = no;
-      r.readAsDataURL(x);
-    });
+    const pack = async (x, box) => ({ box, name: x.name, data: await asText(x) });
     send.disabled = true; send.textContent = "Sending"; problem.textContent = "";
     try {
       const packed = await Promise.all([...files.identity.map(x => pack(x, "Passport or NIC")), ...files.results.map(x => pack(x, "Results sheet"))]);
-      /* sent as plain text, because the academy's Google script accepts no other kind from a website */
-      const r = await fetch(SITE.applyUrl, { method: "POST", body: JSON.stringify({
-        name: f.fullname.value.trim(), course: f.course.value.trim(), email: f.email.value.trim(), rows: rows().map(x => [x[1], x[2]]), files: packed }) });
-      if (!r.ok || !(await r.json()).ok) throw new Error("not sent");
+      await toAcademy({ name: f.fullname.value.trim(), course: f.course.value.trim(), email: f.email.value.trim(), rows: rows().map(x => [x[1], x[2]]), files: packed });
       finish(true);
     } catch {
       problem.textContent = `Your application was not sent. Check your internet connection and try again, or call ${SITE.phone}.`;
