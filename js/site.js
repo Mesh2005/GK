@@ -461,6 +461,19 @@ $("#footer").innerHTML = `<div class="foot-top"><p>Affordable education. Global 
   place();
 }
 
+/* The home page: one round button that opens to Facebook, Instagram and WhatsApp */
+if (page === "index.html") {
+  const all = [["Facebook", SITE.facebook, "fb", '<path d="M14 8.200h3.200V4.200H14c-2.900 0-4.900 2-4.900 4.900v2.300H6.300v4h2.800V24h4.100v-8.600h3.100l.700-4h-3.800V9.300c0-.700.400-1.100.800-1.100z"/>'],
+    ["Instagram", SITE.instagram, "ig", '<path fill-rule="evenodd" d="M7 1h10a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H7a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6zm0 2.200A3.800 3.800 0 0 0 3.200 7v10A3.800 3.800 0 0 0 7 20.800h10a3.800 3.800 0 0 0 3.800-3.800V7A3.800 3.800 0 0 0 17 3.200zm5 3.200a5.600 5.600 0 1 1 0 11.200 5.600 5.600 0 0 1 0-11.200zm0 2.200a3.400 3.400 0 1 0 0 6.800 3.400 3.400 0 0 0 0-6.800zm5.900-3.900a1.350 1.350 0 1 1 0 2.700 1.350 1.350 0 0 1 0-2.700z"/>'],
+    ["WhatsApp", `https://wa.me/${SITE.whatsapp}`, "wa-dot", '<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/>']];
+  $("#header .side").insertAdjacentHTML("afterbegin", `<div class="social"><button class="lamp" aria-label="Social media" aria-expanded="false" aria-controls="social"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="M8.500 10.600l7-4.100M8.500 13.400l7 4.100"/></svg></button>
+    <div id="social">${all.map(([name, url, cls, art], i) => `<a class="${cls}" style="--i:${i}" href="${url}" target="_blank" rel="noopener" aria-label="${name}" title="${name}"><svg viewBox="0 0 24 24" aria-hidden="true">${art}</svg></a>`).join("")}</div></div>`);
+  const box = $(".social"), b = $("button", box), show = on => { box.classList.toggle("on", on); b.setAttribute("aria-expanded", on); };
+  b.onclick = () => show(!box.classList.contains("on")); addEventListener("scroll", () => { if (box.classList.contains("on")) show(false); }, { passive: true });
+  addEventListener("pointerdown", e => { if (!box.contains(e.target)) show(false); });
+  box.addEventListener("keydown", e => { if (e.key === "Escape") { show(false); b.focus(); } });
+}
+
 /* The staircase: every level is a solid step. The chosen step slides forward */
 if ($("#stairs")) {
   const box = $("#stairs"), text = $("#step-text"), n = STEPS.length;
@@ -717,6 +730,7 @@ if (!document.documentElement.classList.contains("look")) {
     [".spine", x => line(read(x, "b"))],
     ["#steps li", x => `Step ${[...x.parentElement.children].indexOf(x) + 1}. ${line(read(x))}`],
     [".drop", x => line(read(x, "h3"), read(x, "small"))],
+    ["#abroad", "Tell us your name, email and phone number."],
     ["#student", "Fill in this form and add your photos. They go to our academy."],
     ["#application .field", x => line(read(x, "label"), read(x, "small"))],
     [".faq details", x => line(read(x, "summary"), cut(read(x, "p")))],
@@ -1146,7 +1160,7 @@ $$(".shelf").forEach(box => {
     const list = inside(b), times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
     return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${b.count || list.length}</span></button>
       ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "TPK" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
-      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="${place === "India" ? formUrl(c, true) : `apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}`}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
+      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="${applyUrl(c)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
   }).join("");
   const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; const paper = $(".reader:empty", x); if (on && paper) brochure(paper, books[k]); });
   all.forEach((x, i) => { $(".spine", x).onclick = () => { open(i); if (place !== "TPK" && x.classList.contains("on")) window.girl?.meet(books[i].name); if (innerWidth <= 900 && x.classList.contains("on")) { const y = x.getBoundingClientRect().top; if (y < 10 || y > innerHeight * .5) scrollBy({ top: y - 80, behavior: "smooth" }); } }; $(".pages", x).inert = true; });
@@ -1194,11 +1208,13 @@ const seeker = (box, f, changed) => {
   return draw;
 };
 const askUrl = c => waLink(`Hello, I would like to ask about ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")}).`);
-/* Apply opens a form with the course filled in, which goes to the academy by email: the academy's own courses have the application form,
-   courses on the Study in India page the Study In India form, and all others the Study Abroad form */
-const formUrl = (c, india) => c.place === "TPK" ? `apply.html?course=${encodeURIComponent(c.name)}&where=TPK`
-  : `${india ? "india" : "abroad"}-form.html?${new URLSearchParams({ course: c.name, university: c.university || "", ...(india ? {} : { country: c.place }) })}`;
-const applyUrl = c => formUrl(c, c.place === "India" && page === "study-in-india.html");
+/* Apply opens a form that knows the course already: the academy's own courses the application form (email), courses on the Study in India
+   page the Study In India form (email), and all others the short Study Abroad form (WhatsApp). A function, because the bookshelf above needs it too */
+function applyUrl(c) {
+  return c.place === "TPK" ? `apply.html?course=${encodeURIComponent(c.name)}&where=TPK`
+  : c.place === "India" && page === "study-in-india.html" ? `india-form.html?${new URLSearchParams({ course: c.name, university: c.university || "" })}`
+  : `abroad-form.html?${new URLSearchParams({ course: c.name, university: c.university || "", country: c.place })}`;
+}
 
 /* the chosen courses wait in a bar at the bottom, to ask about all of them in one WhatsApp message */
 const chosen = [];
@@ -1433,22 +1449,34 @@ const toAcademy = async what => {
   return a;
 };
 
-/* The Study In India form and the Study Abroad form: the details and the files go to the academy in one email, with a PDF of everything (js/student-pdf.js) */
+/* A form as one email to the academy: the details, a PDF of the details and photos (js/student-pdf.js), and the files as they are.
+   `all` is [{ box, file }]. Gives back the PDF. Without the Google address in js/data.js nothing is sent */
+const TOO_LARGE = "Your files are too large for one email. Remove the largest one, or add a smaller copy of it.";
+const sendForm = async ({ title, name, email, course, rows, all }) => {
+  const MB = 1048576, isPhoto = x => !/\.pdf$/i.test(x.name);
+  const pdf = await studentPdf({ title, name, rows: [...rows, ["Date", new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Colombo" })]], photos: all.filter(x => isPhoto(x.file)) });
+  if (!SITE.applyUrl) return pdf;
+  /* one email holds 17 MB. Large photos are made smaller only when they would not fit */
+  const total = list => list.reduce((n, x) => n + x.file.size, pdf.size);
+  let list = all;
+  for (const side of [2800, 1900]) if (total(list) > 16.5 * MB) list = await Promise.all(all.map(async x => isPhoto(x.file) ? { ...x, file: await lighterPhoto(x.file, side).catch(() => x.file) } : x));
+  if (total(list) > 16.5 * MB) throw new Error(TOO_LARGE);
+  await toAcademy({ title, name, email, course, rows, files: [{ name: pdf.name, data: await asText(pdf) }, ...await Promise.all(list.map(async x => ({ box: x.box, name: x.file.name, data: await asText(x.file) })))] });
+  return pdf;
+};
+
+/* The Study In India form: the details and the files go to the academy in one email, with a PDF of everything (js/student-pdf.js) */
 if ($("#student")) {
   const f = $("#student"), done = $("#student-next"), files = { identity: [], al: [], ol: [] };
-  const BOXES = [["identity", "NIC or passport"], ["al", "A/L certificate"], ["ol", "O/L certificate"]], MB = 1048576;
-  const problem = $("#student-problem"), button = $("#student-send"), isPhoto = x => !/\.pdf$/i.test(x.name);
+  const BOXES = [["identity", "NIC or passport"], ["al", "A/L certificate"], ["ol", "O/L certificate"]];
+  const problem = $("#student-problem"), button = $("#student-send");
   const title = f.dataset.title, asked = key => (query.get(key) || "").trim().slice(0, 150);
-  /* the lists: the universities in India, or the countries */
-  if (f.university.options) BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
-  if (f.country) LANDS.forEach(l => f.country.add(new Option(l.name, l.name)));
+  BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
   /* a course that was chosen on another page is filled in already, and can be changed */
-  const land = LANDS.find(l => spot(l) === asked("country"));
   f.course.value = asked("course");
-  if (!f.university.options || [...f.university.options].some(o => o.value === asked("university"))) f.university.value = asked("university");
-  if (f.country && land) f.country.value = land.name;
-  /* India: the course is only asked about when one was chosen */
-  if (!f.country) $(".field:has([name=course])", f).hidden = !f.course.value;
+  if ([...f.university.options].some(o => o.value === asked("university"))) f.university.value = asked("university");
+  /* the course is only asked about when one was chosen */
+  $(".field:has([name=course])", f).hidden = !f.course.value;
   /* the Google script takes 8 files: the PDF and 2 from each box */
   dropBoxes(f, files, 60, 2);
   $("#student-preview").hidden = !!SITE.applyUrl; $(".hint", f).hidden = !SITE.applyUrl;
@@ -1462,15 +1490,8 @@ if ($("#student")) {
     /* nothing may change while the form is on its way */
     f.inert = true; button.disabled = true; button.textContent = SITE.applyUrl ? "Sending" : "Making the PDF";
     try {
-      const pdf = await studentPdf({ title, name, rows: [...rows, ["Date", new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Colombo" })]], photos: all.filter(x => isPhoto(x.file)) });
-      if (SITE.applyUrl) {
-        /* one email holds 17 MB. Large photos are made smaller only when they would not fit */
-        const total = list => list.reduce((n, x) => n + x.file.size, pdf.size);
-        let list = all;
-        for (const side of [2800, 1900]) if (total(list) > 16.5 * MB) list = await Promise.all(all.map(async x => isPhoto(x.file) ? { ...x, file: await lighterPhoto(x.file, side).catch(() => x.file) } : x));
-        if (total(list) > 16.5 * MB) { say("Your files are too large for one email. Remove the largest one, or add a smaller copy of it."); return; }
-        await toAcademy({ title, name, email: f.email.value.trim(), course: f.course.value.trim() || f.university.value.trim(), rows, files: [{ name: pdf.name, data: await asText(pdf) }, ...await Promise.all(list.map(async x => ({ box: x.box, name: x.file.name, data: await asText(x.file) })))] });
-      } else {
+      const pdf = await sendForm({ title, name, email: f.email.value.trim(), course: f.course.value.trim() || f.university.value.trim(), rows, all });
+      if (!SITE.applyUrl) {
         const see = $("#student-pdf");
         if (see.href) URL.revokeObjectURL(see.href);
         see.href = URL.createObjectURL(pdf); see.download = pdf.name;
@@ -1482,13 +1503,37 @@ if ($("#student")) {
       $("#student-moves").hidden = sent;
       f.hidden = true; $("#student-preview").hidden = true; done.hidden = false;
       $("h2", done).focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
-    } catch {
-      say(`Your form was not sent. Check your internet connection and try again, or call ${SITE.phone}.`);
+    } catch (wrong) {
+      say(wrong.message === TOO_LARGE ? TOO_LARGE : `Your form was not sent. Check your internet connection and try again, or call ${SITE.phone}.`);
     } finally {
       f.inert = false; button.disabled = false; button.textContent = "Send";
     }
   };
   $("#student-back").onclick = () => { done.hidden = true; f.hidden = false; $("#student-preview").hidden = false; f.scrollIntoView({ block: "start" }); };
+}
+
+/* The Study Abroad form: the chosen course on top, then name, email and phone number, no documents.
+   It opens WhatsApp with everything written in. SITE.abroadBy = "email" in js/data.js sends it to the academy by email instead */
+if ($("#abroad")) {
+  const f = $("#abroad"), button = $("#abroad-send"), problem = $("#abroad-problem"), done = $("#abroad-next"), byEmail = SITE.abroadBy === "email" && !!SITE.applyUrl;
+  const [course, university, country] = ["course", "university", "country"].map(key => (query.get(key) || "").trim().slice(0, 150)), where = [university, country].filter(Boolean).join(", ");
+  if (course) { $("#abroad-course b").textContent = course; $("#abroad-course span").textContent = where; $("#abroad-course").hidden = false; }
+  if (byEmail) button.textContent = "Send";
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (button.disabled) return;
+    const rows = [["Course", course], ["University", university], ["Country", country], ["Name", f.fullname.value.trim()], ["Email", f.email.value.trim()], ["Phone number", f.phone.value.trim()]].filter(x => x[1]);
+    problem.textContent = "";
+    if (!byEmail) return void window.open(waLink(`Study Abroad\n\nHello, I would like to apply${course ? "" : " to study abroad"}.\n${rows.map(x => x.join(": ")).join("\n")}`), "_blank", "noopener");
+    f.inert = true; button.disabled = true; button.textContent = "Sending";
+    try {
+      await toAcademy({ title: "Study Abroad", name: f.fullname.value.trim(), email: f.email.value.trim(), course, rows, files: [] });
+      f.hidden = true; done.hidden = false; $("h2", done).focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
+    } catch {
+      problem.textContent = `Your form was not sent. Check your internet connection and try again, or call ${SITE.phone}.`;
+    }
+    f.inert = false; button.disabled = false; button.textContent = "Send";
+  };
 }
 
 /* The application: three steps, then a check before sending */
@@ -1506,6 +1551,8 @@ if ($("#application")) {
 
   dropBoxes(f, files, 15);
 
+  /* the email is titled TPK Academy, unless another country was chosen */
+  const titleOf = () => f.place.value.startsWith("TPK") ? "TPK Academy" : "New application";
   const names = key => files[key].length ? files[key].map(x => x.name).join(", ") : "Not added, to be sent later";
   const rows = () => [
     [0, "Course", f.course.value.trim() || "Not sure, please advise me"], [0, "Where", f.place.value],
@@ -1533,7 +1580,7 @@ if ($("#application")) {
     $(".mail", done).hidden = sent;
     $("#again").hidden = sent;
     if (!sent) {
-      $(".mail-top", done).textContent = `New application: ${f.fullname.value.trim()}${f.course.value.trim() ? `, ${f.course.value.trim()}` : ""}`;
+      $(".mail-top", done).textContent = `${titleOf()}: ${f.fullname.value.trim()}${f.course.value.trim() ? `, ${f.course.value.trim()}` : ""}`;
       table($(".mail dl", done));
       $("#app-wa").href = waLink("Hello, I would like to apply.\n" + rows().filter(r => r[0] < 2).map(r => `${r[1]}: ${r[2]}`).join("\n"));
     }
@@ -1551,14 +1598,13 @@ if ($("#application")) {
     if (!SITE.applyUrl) return finish(false);
     const send = $("#send"), problem = $("#app-problem");
     if (send.disabled) return;
-    const pack = async (x, box) => ({ box, name: x.name, data: await asText(x) });
     send.disabled = true; send.textContent = "Sending"; problem.textContent = "";
     try {
-      const packed = await Promise.all([...files.identity.map(x => pack(x, "Passport or NIC")), ...files.results.map(x => pack(x, "Results sheet"))]);
-      await toAcademy({ name: f.fullname.value.trim(), course: f.course.value.trim(), email: f.email.value.trim(), rows: rows().filter(x => x[0] < 2 || !files[x[1] === "Results sheet" ? "results" : "identity"].length).map(x => [x[1], x[2]]), files: packed });
+      const all = [["identity", "Passport or NIC"], ["results", "Results sheet"]].flatMap(([key, box]) => files[key].map(file => ({ box, file })));
+      await sendForm({ title: titleOf(), name: f.fullname.value.trim(), course: f.course.value.trim(), email: f.email.value.trim(), all, rows: rows().filter(x => x[0] < 2 || !files[x[1] === "Results sheet" ? "results" : "identity"].length).map(x => [x[1], x[2]]) });
       finish(true);
-    } catch {
-      problem.textContent = `Your application was not sent. Check your internet connection and try again, or call ${SITE.phone}.`;
+    } catch (wrong) {
+      problem.textContent = wrong.message === TOO_LARGE ? TOO_LARGE : `Your application was not sent. Check your internet connection and try again, or call ${SITE.phone}.`;
     }
     send.disabled = false; send.textContent = "Send application";
   };

@@ -5,56 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Study Abroad form | The Pacific Kalvin Academy, Sri Lanka</title>
-<meta name="description" content="Write the course you would like to study abroad, fill in your details, add your photos and send the form to The Pacific Kalvin Academy.">
+<meta name="description" content="Apply to study abroad with The Pacific Kalvin Academy. Only your name, email and phone number are needed.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Pacific Kalvin Academy">
 <meta property="og:title" content="Study Abroad form | The Pacific Kalvin Academy, Sri Lanka">
-<meta property="og:description" content="Write the course you would like to study abroad, fill in your details, add your photos and send the form to The Pacific Kalvin Academy.">
+<meta property="og:description" content="Apply to study abroad with The Pacific Kalvin Academy. Only your name, email and phone number are needed.">
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest-96.png">
-<script src="js/data.js?v=111"></script>
+<script src="js/data.js?v=112"></script>
 <script>document.documentElement.classList.add("js"); let look = null; try { look = localStorage.getItem("tpk-colours"); } catch {} if (look ? look === "dark" : SITE.startsDark) document.documentElement.classList.add("dark"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); else if (performance.getEntriesByType("navigation")[0]?.type === "reload" || !sessionStorage.getItem("tpk-seen")) document.documentElement.classList.add("loading"); sessionStorage.setItem("tpk-seen", 1); } catch {}</script>
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap">
-<link rel="stylesheet" href="css/style.css?v=111">
+<link rel="stylesheet" href="css/style.css?v=112">
 </head>
 <body data-page="abroad-form.html">
 <a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<section class="top"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas><h1>Study Abroad</h1><div><p class="lead">Fill in this form, add your photos and send it to the academy.</p></div></section>
+<section class="top"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas><h1>Study Abroad</h1><div><p class="lead">Fill in your name, email and phone number. A student counsellor will help you with the rest.</p></div></section>
 <section class="sec near student-page">
-  <p id="student-preview" hidden>Preview version. This form does not send anything yet.</p>
-  <form id="student" data-title="Study Abroad" class="box">
-    <div class="field"><label for="i-course">Course</label><input id="i-course" name="course" maxlength="150" required pattern=".*\S.*"></div>
-    <div class="pair">
-      <div class="field"><label for="i-uni">University</label><input id="i-uni" name="university" maxlength="150"></div>
-      <div class="field"><label for="i-country">Country</label><select id="i-country" name="country" required><option value="">Select a country</option></select></div>
-    </div>
-    <div class="field"><label for="i-name">Name</label><input id="i-name" name="fullname" autocomplete="name" required pattern=".*\S.*"></div>
-    <div class="pair">
-      <div class="field"><label for="i-phone">Phone number</label><input id="i-phone" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+\(\) \-]{9,20}" title="Enter a phone number, such as 071 234 5678"></div>
-      <div class="field"><label for="i-email">Email</label><input id="i-email" name="email" type="email" autocomplete="email" required></div>
-    </div>
-    <div class="trio-drop">
-      <div class="drop" data-key="identity"><h3>NIC or passport photo</h3><small>PDF, JPG or PNG, up to 2 files.</small><label class="btn">Choose files<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose NIC or passport photos"></label><ul></ul><p class="drop-note" role="alert"></p></div>
-      <div class="drop" data-key="al"><h3>A/L certificate photo</h3><small>PDF, JPG or PNG, up to 2 files.</small><label class="btn">Choose files<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose A/L certificate photos"></label><ul></ul><p class="drop-note" role="alert"></p></div>
-      <div class="drop" data-key="ol"><h3>O/L certificate photo</h3><small>PDF, JPG or PNG, up to 2 files.</small><label class="btn">Choose files<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose O/L certificate photos"></label><ul></ul><p class="drop-note" role="alert"></p></div>
-    </div>
-    <p class="hint">Your details and files go to the academy by email.</p>
-    <button class="btn" id="student-send">Send</button>
-    <p id="student-problem" role="alert"></p>
+  <form id="abroad" class="box">
+    <p id="abroad-course" hidden><b></b><span></span></p>
+    <div class="field"><label for="b-name">Name</label><input id="b-name" name="fullname" autocomplete="name" required pattern=".*\S.*"></div>
+    <div class="field"><label for="b-email">Email</label><input id="b-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="b-phone">Phone number</label><input id="b-phone" name="phone" type="tel" autocomplete="tel" required pattern="[0-9+\(\) \-]{9,20}" title="Enter a phone number, such as 071 234 5678"></div>
+    <button class="btn" id="abroad-send">Send on WhatsApp</button>
+    <p id="abroad-problem" role="alert"></p>
   </form>
-  <div id="student-next" class="box" hidden>
-    <h2 tabindex="-1">Your form was sent</h2>
-    <p id="student-say"></p>
-    <div class="moves" id="student-moves"><a class="btn" id="student-pdf">Download the PDF</a><button type="button" class="btn line" id="student-back">Back to the form</button></div>
-  </div>
+  <div id="abroad-next" class="box" hidden><h2 tabindex="-1">Your form was sent</h2><p>A student counsellor will contact you during office hours, Monday to Friday, 9:00 am to 5:00 pm.</p></div>
 </section>
 </main>
 <footer id="footer"></footer>
-<script src="js/student-pdf.js?v=111"></script>
-<script src="js/site.js?v=111"></script>
-<script src="js/girl.js?v=111" defer></script>
+<script src="js/site.js?v=112"></script>
+<script src="js/girl.js?v=112" defer></script>
 </body>
 </html>
