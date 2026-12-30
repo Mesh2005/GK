@@ -717,7 +717,7 @@ if (!document.documentElement.classList.contains("look")) {
     [".spine", x => line(read(x, "b"))],
     ["#steps li", x => `Step ${[...x.parentElement.children].indexOf(x) + 1}. ${line(read(x))}`],
     [".drop", x => line(read(x, "h3"), read(x, "small"))],
-    ["#india", "Fill in this form, and send it to us on WhatsApp."],
+    ["#india", "Fill in this form and add your photos. They go to our academy."],
     ["#application .field", x => line(read(x, "label"), read(x, "small"))],
     [".faq details", x => line(read(x, "summary"), cut(read(x, "p")))],
     [".mark, .aids li, .path li, .three-steps li, .tile, .why li, .sheet > div, .credits dl > div", x => { const h = $("h3, h4, b, dt", x); return h ? line(read(h), cut(read(x).replace(read(h), "").trim())) : cut(line(read(x))); }],
@@ -1430,63 +1430,51 @@ const toAcademy = async what => {
   return a;
 };
 
-/* Study In India: a form that opens WhatsApp with the message written. A website cannot attach files to a WhatsApp message.
-   With the Google script, the files go to a private folder of the academy and the message holds the link to it.
-   Without it, the student adds them in the chat, and phones that can hand files to another app get a button for that */
+/* Study In India: the details and the files go to the academy in one email, with a PDF of everything (js/student-pdf.js) */
 if ($("#india")) {
-  const f = $("#india"), done = $("#india-next"), files = { identity: [], results: [] }, all = () => Object.values(files).flat();
+  const f = $("#india"), done = $("#india-next"), files = { identity: [], results: [] };
+  const BOXES = [["identity", "NIC or passport"], ["results", "A/L and O/L certificates"]], MB = 1048576;
+  const problem = $("#india-problem"), button = $("#india-send"), isPhoto = x => !/\.pdf$/i.test(x.name);
   BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
   dropBoxes(f, files, 60);
-  const of = key => files[key].length ? files[key].map(x => x.name).join(", ") : "To be sent later";
-  const problem = $("#india-problem"), button = $("#india-send");
-  if (SITE.applyUrl) $("#india-how").textContent = "Your files are saved in a private folder that only the academy can open. Then WhatsApp opens with your details written.";
-  /* what has reached the academy already, so that a second try sends only the rest */
-  let place = null, who = "", there = new Set();
-  const upload = async some => {
-    const now = [f.university.value, f.fullname.value.trim(), f.phone.value.trim()], key = now.join("|");
-    if (!place || who !== key || [...there].some(x => !some.includes(x))) {
-      place = null; there = new Set();
-      place = await toAcademy({ form: "india", university: now[0], name: now[1], phone: now[2] }); who = key;
-    }
-    for (const [box, title] of [["identity", "NIC or passport"], ["results", "A/L and O/L"]]) for (const x of files[box]) {
-      if (there.has(x)) continue;
-      button.textContent = `Sending file ${there.size + 1} of ${some.length}`;
-      await toAcademy({ form: "india", folder: place.folder, box: title, file: x.name, data: await asText(x) });
-      there.add(x);
-    }
-    return place.link;
-  };
+  $("#india-preview").hidden = !!SITE.applyUrl; $(".hint", f).hidden = !SITE.applyUrl;
   f.onsubmit = async e => {
     e.preventDefault();
     if (button.disabled) return;
-    const some = all();
-    let link = "";
-    problem.textContent = "";
-    if (SITE.applyUrl && some.length) {
-      /* nothing may change while the files are on their way */
-      f.inert = true; button.disabled = true; button.textContent = "Sending your files";
-      try { link = await upload(some); } catch { problem.textContent = `Your files were not sent. Check your internet connection and try again, or call ${SITE.phone}.`; }
-      f.inert = false; button.disabled = false; button.textContent = "Send on WhatsApp";
-      if (!link) return button.focus();
+    const name = f.fullname.value.trim(), all = BOXES.flatMap(([key, box]) => files[key].map(file => ({ box, file }))), title = "Study In India";
+    const rows = [["University", f.university.value], ["Name", name], ["Phone number", f.phone.value.trim()], ...BOXES.map(([key, box]) => [box, files[key].map(x => x.name).join(", ") || "Not added"])];
+    const say = text => { problem.textContent = text; };
+    say("");
+    /* nothing may change while the form is on its way */
+    f.inert = true; button.disabled = true; button.textContent = SITE.applyUrl ? "Sending" : "Making the PDF";
+    try {
+      const pdf = await studentPdf({ title, name, rows: [...rows, ["Date", new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Colombo" })]], photos: all.filter(x => isPhoto(x.file)) });
+      if (SITE.applyUrl) {
+        /* one email holds 17 MB. Large photos are made smaller only when they would not fit */
+        const total = list => list.reduce((n, x) => n + x.file.size, pdf.size);
+        let list = all;
+        if (total(list) > 16 * MB) list = await Promise.all(all.map(async x => isPhoto(x.file) ? { ...x, file: await lighterPhoto(x.file).catch(() => x.file) } : x));
+        if (total(list) > 16.5 * MB) { say("Your files are too large for one email. Remove a large PDF, or add a smaller copy of it."); return; }
+        await toAcademy({ title, name, course: f.university.value, rows, files: [{ name: pdf.name, data: await asText(pdf) }, ...await Promise.all(list.map(async x => ({ box: x.box, name: x.file.name, data: await asText(x.file) })))] });
+      } else {
+        const see = $("#india-pdf");
+        if (see.href) URL.revokeObjectURL(see.href);
+        see.href = URL.createObjectURL(pdf); see.download = pdf.name;
+      }
+      const sent = !!SITE.applyUrl;
+      $("h2", done).textContent = sent ? "Your form was sent" : "This is a preview";
+      $("#india-say").textContent = sent ? "A student counsellor will contact you during office hours, Monday to Friday, 9:00 am to 5:00 pm."
+        : "Nothing was sent, and your files did not leave this device. When the form is ready, the academy will receive this PDF by email.";
+      $("#india-moves").hidden = sent;
+      f.hidden = true; $("#india-preview").hidden = true; done.hidden = false;
+      $("h2", done).focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
+    } catch {
+      say(`Your form was not sent. Check your internet connection and try again, or call ${SITE.phone}.`);
+    } finally {
+      f.inert = false; button.disabled = false; button.textContent = "Send";
     }
-    const url = waLink(`Hello, I would like to study in India.\n\n*Study In India*\nUniversity: ${f.university.value}\nName: ${f.fullname.value.trim()}\nPhone number: ${f.phone.value.trim()}\n\n${link ? "" : "I will send my files in this chat.\n"}NIC or passport: ${of("identity")}\nA/L and O/L certificates: ${of("results")}${link ? `\n\nMy files (only the academy can open this link):\n${link}` : ""}`);
-    /* after sending files the browser would block a new tab, so the student opens WhatsApp with the button */
-    if (!link) window.open(url, "_blank", "noopener");
-    done.classList.toggle("sent", !!link);
-    $("h2", done).textContent = link ? "Your files reached the academy" : "Now finish in WhatsApp";
-    $("#india-say").textContent = link ? "One step left. Open WhatsApp and press send, so that the academy gets your details." : "WhatsApp has opened with your details written. Press send there.";
-    $("#india-wa").textContent = link ? "Open WhatsApp" : "Open WhatsApp again";
-    $("#india-wa").classList.toggle("line", !link);
-    $("#india-wa").href = url;
-    $(".have", done).hidden = !!link || !some.length; $(".none-yet", done).hidden = !!some.length;
-    $("ul", done).replaceChildren(...some.map(x => text("li", x.name)));
-    let can = false; try { can = !link && !!some.length && matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: some }); } catch {}
-    $(".hand-over", done).hidden = !can;
-    f.hidden = true; done.hidden = false;
-    $("h2", done).focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
   };
-  $("#india-share").onclick = () => navigator.share({ files: all() }).catch(() => {});
-  $("#india-back").onclick = () => { done.hidden = true; f.hidden = false; f.scrollIntoView({ block: "start" }); };
+  $("#india-back").onclick = () => { done.hidden = true; f.hidden = false; $("#india-preview").hidden = false; f.scrollIntoView({ block: "start" }); };
 }
 
 /* The application: three steps, then a check before sending */

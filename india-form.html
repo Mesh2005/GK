@@ -5,25 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Study In India form | The Pacific Kalvin Academy, Sri Lanka</title>
-<meta name="description" content="Choose a university in India, fill in your name and phone number, and send the form to The Pacific Kalvin Academy on WhatsApp.">
+<meta name="description" content="Choose a university in India, fill in your details, add your photos and send the form to The Pacific Kalvin Academy.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The Pacific Kalvin Academy">
 <meta property="og:title" content="Study In India form | The Pacific Kalvin Academy, Sri Lanka">
-<meta property="og:description" content="Choose a university in India, fill in your name and phone number, and send the form to The Pacific Kalvin Academy on WhatsApp.">
+<meta property="og:description" content="Choose a university in India, fill in your details, add your photos and send the form to The Pacific Kalvin Academy.">
 <meta property="og:locale" content="en_LK">
 <link rel="icon" href="assets/img/crest-96.png">
-<script src="js/data.js?v=104"></script>
+<script src="js/data.js?v=105"></script>
 <script>document.documentElement.classList.add("js"); let look = null; try { look = localStorage.getItem("tpk-colours"); } catch {} if (look ? look === "dark" : SITE.startsDark) document.documentElement.classList.add("dark"); if (!SITE.alwaysAnimate && matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("calm"); if (window.name === "tpk-look" && parent !== window) document.documentElement.classList.add("look"); else try { if (sessionStorage.getItem("tpk-jump")) document.documentElement.classList.add("landing"); else if (performance.getEntriesByType("navigation")[0]?.type === "reload" || !sessionStorage.getItem("tpk-seen")) document.documentElement.classList.add("loading"); sessionStorage.setItem("tpk-seen", 1); } catch {}</script>
 <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap">
-<link rel="stylesheet" href="css/style.css?v=104">
+<link rel="stylesheet" href="css/style.css?v=105">
 </head>
 <body data-page="india-form.html">
 <a class="skip" href="#main">Skip to content</a>
 <header id="header"></header>
 <main id="main">
-<section class="top"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas><h1>Study In India</h1><div><p class="lead">Fill in this form and send it to us on WhatsApp.</p></div></section>
+<section class="top"><canvas class="ribbon" id="ribbon" aria-hidden="true"></canvas><h1>Study In India</h1><div><p class="lead">Fill in this form, add your photos and send it to the academy.</p></div></section>
 <section class="sec near india-page">
+  <p id="india-preview" hidden>Preview version. This form does not send anything yet.</p>
   <form id="india" class="box">
     <div class="field"><label for="i-uni">University</label><select id="i-uni" name="university" required><option value="">Select a university</option></select></div>
     <div class="pair">
@@ -34,22 +35,20 @@
       <div class="drop" data-key="identity"><h3>NIC or passport photo</h3><small>PDF, JPG or PNG, up to 3 files.</small><label class="btn">Choose files<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose NIC or passport photos"></label><ul></ul><p class="drop-note" role="alert"></p></div>
       <div class="drop" data-key="results"><h3>A/L certificate and O/L certificate</h3><small>PDF, JPG or PNG, up to 3 files.</small><label class="btn">Choose files<input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Choose A/L and O/L certificates"></label><ul></ul><p class="drop-note" role="alert"></p></div>
     </div>
-    <p class="hint" id="india-how"><b>Your files do not go with the message.</b> WhatsApp opens with your details written. After you press send there, add your files in the same chat.</p>
-    <button class="btn" id="india-send">Send on WhatsApp</button>
+    <p class="hint">Your details and files go to the academy by email.</p>
+    <button class="btn" id="india-send">Send</button>
     <p id="india-problem" role="alert"></p>
   </form>
   <div id="india-next" class="box" hidden>
-    <h2 tabindex="-1">Now finish in WhatsApp</h2>
-    <p id="india-say">WhatsApp has opened with your details written. Press send there.</p>
-    <div class="have"><p><b>Your files are not sent yet.</b> Add them in the same chat:</p><ul></ul></div>
-    <p class="none-yet">Then send your NIC or passport photo and your A/L and O/L certificates in the same chat.</p>
-    <div class="hand-over" hidden><button type="button" class="btn" id="india-share">Share my files</button><p>Choose WhatsApp, then the chat with 071&nbsp;8830&nbsp;555.</p></div>
-    <div class="moves"><a class="btn line" id="india-wa" target="_blank" rel="noopener">Open WhatsApp again</a><button type="button" class="btn line" id="india-back">Back to the form</button></div>
+    <h2 tabindex="-1">Your form was sent</h2>
+    <p id="india-say"></p>
+    <div class="moves" id="india-moves"><a class="btn" id="india-pdf">Download the PDF</a><button type="button" class="btn line" id="india-back">Back to the form</button></div>
   </div>
 </section>
 </main>
 <footer id="footer"></footer>
-<script src="js/site.js?v=104"></script>
-<script src="js/girl.js?v=104" defer></script>
+<script src="js/student-pdf.js?v=105"></script>
+<script src="js/site.js?v=105"></script>
+<script src="js/girl.js?v=105" defer></script>
 </body>
 </html>

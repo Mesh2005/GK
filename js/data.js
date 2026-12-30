@@ -8,9 +8,8 @@ const SITE = {
   startsDark: true,
   /* how the logo at the top appears: "draw" (a line of light draws it), "glass" (clear glass with the wave inside) or "both" */
   logo: "3d",
-  /* The web app link of the Google script in the academy's own account. It emails each application form to the academy,
-     and saves the files of the Study In India form in a private folder there. Empty: the application form is a preview and
-     sends nothing, and the Study In India form asks students to add their files in the WhatsApp chat. */
+  /* The web app link of the Google script in the academy's own account. It emails the application form and the
+     Study In India form to the academy. Empty: both forms are previews and send nothing. */
   applyUrl: "",
   /* what the site says about how the academy's own courses are taught. Change it here only */
   ownCourses: "At our academy in Sri Lanka, we offer University Bridge courses, Hybrid programs in partnership with universities, as well as Certificate, Diploma, and Mini Master's programs.",
