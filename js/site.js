@@ -1377,7 +1377,7 @@ if ($("#apply")) {
 /* The application: three steps, then a check before sending */
 if ($("#application")) {
   const f = $("#application"), parts = $$("fieldset", f), marks = $$("#steps li"), done = $("#app-done");
-  const MAX = 10, TYPES = ["pdf", "jpg", "jpeg", "png"], files = { identity: [], results: [] };
+  const MAX = 10, ALL = 15, TYPES = ["pdf", "jpg", "jpeg", "png"], files = { identity: [], results: [] };
   const text = (tag, value, cls) => { const e = document.createElement(tag); e.textContent = value; if (cls) e.className = cls; return e; };
   const size = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
   let step = 0;
@@ -1407,6 +1407,7 @@ if ($("#application")) {
         if (!TYPES.includes(x.name.split(".").pop().toLowerCase())) bad.push(`${x.name} is not a PDF, JPG or PNG.`);
         else if (x.size > MAX * 1048576) bad.push(`${x.name} is larger than ${MAX} MB.`);
         else if (files[key].length === 3) bad.push(`You can add up to 3 files here, so ${x.name} was left out.`);
+        else if ([...files.identity, ...files.results].reduce((n, y) => n + y.size, x.size) > ALL * 1048576) bad.push(`All files together can be up to ${ALL} MB, so ${x.name} was left out.`);
         else if (!files[key].some(y => y.name === x.name && y.size === x.size)) files[key].push(x);
       });
       note.textContent = bad.join(" ");
@@ -1461,14 +1462,21 @@ if ($("#application")) {
     if (wrong) return wrong.reportValidity();
     if (step < 3) return go(step + 1);
     if (!SITE.applyUrl) return finish(false);
-    const body = new FormData(), send = $("#send"), problem = $("#app-problem");
-    rows().slice(0, -2).forEach(r => body.append(r[1], r[2]));
-    files.identity.forEach(x => body.append("identity", x));
-    files.results.forEach(x => body.append("results", x));
+    const send = $("#send"), problem = $("#app-problem");
+    if (send.disabled) return;
+    const pack = (x, box) => new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok({ box, name: x.name, data: r.result.split(",")[1] || "" });
+      r.onerror = no;
+      r.readAsDataURL(x);
+    });
     send.disabled = true; send.textContent = "Sending"; problem.textContent = "";
     try {
-      const r = await fetch(SITE.applyUrl, { method: "POST", body });
-      if (!r.ok) throw new Error(r.status);
+      const packed = await Promise.all([...files.identity.map(x => pack(x, "Passport or NIC")), ...files.results.map(x => pack(x, "Results sheet"))]);
+      /* sent as plain text, because the academy's Google script accepts no other kind from a website */
+      const r = await fetch(SITE.applyUrl, { method: "POST", body: JSON.stringify({
+        name: f.fullname.value.trim(), course: f.course.value.trim(), email: f.email.value.trim(), rows: rows().map(x => [x[1], x[2]]), files: packed }) });
+      if (!r.ok || !(await r.json()).ok) throw new Error("not sent");
       finish(true);
     } catch {
       problem.textContent = `Your application was not sent. Check your internet connection and try again, or call ${SITE.phone}.`;

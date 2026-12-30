@@ -9,7 +9,7 @@ const SITE = {
   /* how the logo at the top appears: "draw" (a line of light draws it), "glass" (clear glass with the wave inside) or "both" */
   logo: "3d",
   /* Address that receives application forms. Empty: the form is a preview and sends nothing.
-     Add it at hosting, once the academy's email and document storage are connected. */
+     It is the web app link of the Google script in the academy's own account, which emails each application to the academy. */
   applyUrl: "",
   /* what the site says about how the academy's own courses are taught. Change it here only */
   ownCourses: "At our academy in Sri Lanka, we offer University Bridge courses, Hybrid programs in partnership with universities, as well as Certificate, Diploma, and Mini Master's programs.",
