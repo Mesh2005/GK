@@ -926,6 +926,8 @@ if ($("#program")) {
   /* the picture of a course, or a cover with its short name */
   const cover = (c, lazy = "") => `<img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667"${lazy}>`;
   const sumOf = (g, c) => { const p = c.price || g.price; return p ? bothPrices(p) : ""; };
+  /* the application form to fill in, for Certificate Courses, Professional Diplomas and Mini Master's and the courses in them */
+  const formFile = '<a class="btn line" href="assets/files/AIES-Student-Application-2027.pdf" download>Download application form</a>';
   /* the short facts on a course card */
   const factsOf = (g, c) => { const d = DETAILS[g.id][slug(c)] || {}; if (d.card) return d.card;
     return (g.id === "certificates" ? ["2 weeks", d.facts ? d.facts.split(" | ")[0] : (d.hours || "14 to 28 hours of study in total").replace(/^.*?, /, ""), "Professional Certificate of Completion"]
@@ -963,7 +965,7 @@ if ($("#program")) {
       ${part("When you finish", `<ul class="plain">${after.map(x => `<li>${x}</li>`).join("")}</ul>`)}`; };
     const inside = g.price ? priced() : plainOf(g, c, d);
     document.title = `${full} | TPK Academy`;
-    box.innerHTML = `<div class="ways-back">${g.price ? back(academyUrl(g), g.name) : back("tpk-academy.html", "TPK Academy")}</div><div class="intro"><figure class="shaded">${cover(c)}${chip("bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a><a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
+    box.innerHTML = `<div class="ways-back">${g.price ? back(academyUrl(g), g.name) : back("tpk-academy.html", "TPK Academy")}</div><div class="intro"><figure class="shaded">${cover(c)}${chip("bright")}</figure><div><h1>${full}</h1><p class="lead">${d.over || c.about}</p><p class="byline">At TPK Academy.</p><p class="acts"><a class="btn" href="apply.html?course=${encodeURIComponent(g.id === "certificates" ? g.pre + c.name : full)}">Apply for this course</a>${g.price ? formFile : ""}<a class="btn line" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${full} at TPK Academy.`)}">Ask on WhatsApp</a></p></div></div>
       <div class="within">${inside}</div>
       <div class="ways-back low">${g.price ? back(academyUrl(g), `All ${g.name}`) : ""}${back("tpk-academy.html", "TPK Academy")}</div>`;
     evenRows(box);
@@ -971,7 +973,7 @@ if ($("#program")) {
   const lay = g => {
     document.title = `${g.name} | TPK Academy`; $("#program-name").textContent = g.name;
     $("#program-back").innerHTML = back("tpk-academy.html", "TPK Academy");
-    box.innerHTML = `<div class="list-head"><span class="both">${chip("plain", "bright")}</span><p>${g.more}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a></div>
+    box.innerHTML = `<div class="list-head"><span class="both">${chip("plain", "bright")}</span><p>${g.more}</p><span class="pair-btn"><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about the ${g.name} at TPK Academy.`)}">Ask about these</a>${formFile}</span></div>
       ${g.id === "mini-masters" ? `<p class="mini-lead">${MINI_INFO.lead}</p><h2 class="mid">How a Mini Master's works</h2><ol class="three-steps">${MINI_INFO.steps.map(([n, t]) => `<li><h4>${n}</h4><p>${t}</p></li>`).join("")}</ol>` : ""}
       ${g.id === "mini-masters" ? `<h2 class="mid">All ${g.list.length} programs</h2>` : ""}<ul class="titles">${g.list.map((c, i) => `<li style="--i:${i}"><a href="${academyUrl(g, c)}">${cover(c, ' loading="lazy"')}<b>${c.name}</b><span class="ticked">${factsOf(g, c).map(x => `<span>${x}</span>`).join("")}</span>${sumOf(g, c)}<em>See details</em></a></li>`).join("")}</ul>
       ${g.id === "mini-masters" ? `<h2 class="mid">Good to know</h2><dl class="know">${MINI_INFO.facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>` : ""}
