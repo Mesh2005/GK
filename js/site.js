@@ -62,7 +62,7 @@ const ICONS = {
 const icon = name => `<svg class="flat" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
 /* the countries belong to the Study Abroad icon */
 const ITEMS = PAGES.filter(p => !p.inside && !p.quiet);
-const itemOf = file => { const p = PAGES.find(p => p.page === (file === "tpk-courses.html" ? "tpk-academy.html" : file === "india-form.html" ? "study-in-india.html" : file)); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
+const itemOf = file => { const p = PAGES.find(p => p.page === (file === "tpk-courses.html" ? "tpk-academy.html" : file === "india-form.html" ? "study-in-india.html" : file === "abroad-form.html" ? "study-abroad.html" : file)); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
 const here = p => p === itemOf(page);
 /* The client's logo as sharp shapes. `draw`: a line of light draws TPK, then colour fills it. `glass`: clear letters with the blue and
    green wave moving inside. `both`: glass letters that draw themselves */
@@ -717,7 +717,7 @@ if (!document.documentElement.classList.contains("look")) {
     [".spine", x => line(read(x, "b"))],
     ["#steps li", x => `Step ${[...x.parentElement.children].indexOf(x) + 1}. ${line(read(x))}`],
     [".drop", x => line(read(x, "h3"), read(x, "small"))],
-    ["#india", "Fill in this form and add your photos. They go to our academy."],
+    ["#student", "Fill in this form and add your photos. They go to our academy."],
     ["#application .field", x => line(read(x, "label"), read(x, "small"))],
     [".faq details", x => line(read(x, "summary"), cut(read(x, "p")))],
     [".mark, .aids li, .path li, .three-steps li, .tile, .why li, .sheet > div, .credits dl > div", x => { const h = $("h3, h4, b, dt", x); return h ? line(read(h), cut(read(x).replace(read(h), "").trim())) : cut(line(read(x))); }],
@@ -1146,7 +1146,7 @@ $$(".shelf").forEach(box => {
     const list = inside(b), times = [...new Set(list.map(c => c.time).filter(Boolean))], same = place !== "India" && times.length === 1;
     return `<article class="book" style="--i:${i};--tall:${[100, 91, 96, 87, 94, 89, 98][i % 7]}%"><button class="spine" aria-expanded="false"><b>${b.short}</b><span>${b.count || list.length}</span></button>
       ${b.brochure ? '<div class="pages"><div class="reader"></div></div></article>' : `<div class="pages"><div class="page"><h3${/\w{13}/.test(b.name) ? ' class="long"' : ""}>${b.title || b.name}</h3><p class="at">${b.where}</p><p>${b.about}</p><a class="btn" target="_blank" rel="noopener" href="${waLink(`Hello, I would like to ask about ${b.title || b.name}${place === "TPK" ? " courses at TPK Academy" : ""}.`)}">Ask about this</a></div>
-      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
+      <ul class="page" tabindex="0" aria-label="${b.title || b.name}: courses">${list.map(c => `<li><a href="${place === "India" ? formUrl(c, true) : `apply.html?course=${encodeURIComponent(c.name)}&where=${encodeURIComponent(c.place)}`}"><b>${short(c, b)}</b><small>${same ? "" : c.time || ""}</small></a></li>`).join("")}</ul></div></article>`}`;
   }).join("");
   const all = $$(".book", box), open = i => all.forEach((x, k) => { const on = k === i && !(x.classList.contains("on") && all.length > 1 && innerWidth <= 900); x.classList.toggle("on", on); $(".spine", x).setAttribute("aria-expanded", on); $(".pages", x).inert = !on; const paper = $(".reader:empty", x); if (on && paper) brochure(paper, books[k]); });
   all.forEach((x, i) => { $(".spine", x).onclick = () => { open(i); if (place !== "TPK" && x.classList.contains("on")) window.girl?.meet(books[i].name); if (innerWidth <= 900 && x.classList.contains("on")) { const y = x.getBoundingClientRect().top; if (y < 10 || y > innerHeight * .5) scrollBy({ top: y - 80, behavior: "smooth" }); } }; $(".pages", x).inert = true; });
@@ -1194,8 +1194,11 @@ const seeker = (box, f, changed) => {
   return draw;
 };
 const askUrl = c => waLink(`Hello, I would like to ask about ${c.name} (${[whereOf(c), c.university].filter(Boolean).join(", ")}).`);
-/* Apply in the course list goes straight to WhatsApp */
-const applyUrl = c => waLink(`Hello, I would like to apply for ${c.name} at ${[c.university, whereOf(c)].filter(Boolean).join(", ")}.`);
+/* Apply opens a form with the course filled in, which goes to the academy by email: the academy's own courses have the application form,
+   courses on the Study in India page the Study In India form, and all others the Study Abroad form */
+const formUrl = (c, india) => c.place === "TPK" ? `apply.html?course=${encodeURIComponent(c.name)}&where=TPK`
+  : `${india ? "india" : "abroad"}-form.html?${new URLSearchParams({ course: c.name, university: c.university || "", ...(india ? {} : { country: c.place }) })}`;
+const applyUrl = c => formUrl(c, c.place === "India" && page === "study-in-india.html");
 
 /* the chosen courses wait in a bar at the bottom, to ask about all of them in one WhatsApp message */
 const chosen = [];
@@ -1223,7 +1226,7 @@ const picks = {
     w.setAttribute("aria-label", c.name);
     $(".vs", w).innerHTML = `<section style="--i:0"><h3>${c.name}</h3>
       <p><small>Level</small>${levelOf(c)}</p><p><small>Length</small>${say(c.time)}</p><p><small>Where</small>${whereOf(c)}</p><p><small>University or institute</small>${c.university || (c.place === "TPK" ? "TPK Academy" : say())}</p><p><small>About</small>${c.about || "A counsellor can tell you what is taught and how to get in."}</p>
-      <div><a class="btn" target="_blank" rel="noopener" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`;
+      <div><a class="btn" href="${applyUrl(c)}">Apply</a><a class="btn line" target="_blank" rel="noopener" href="${askUrl(c)}">Ask on WhatsApp</a></div></section>`;
     w.showModal();
   }
 };
@@ -1381,9 +1384,9 @@ if ($("#apply")) {
   };
 }
 
-/* Boxes for documents. `files` holds what was added, `most` is the limit for all files together in MB */
+/* Boxes for documents. `files` holds what was added, `most` is the limit for all files together in MB, `each` the number of files in a box */
 const text = (tag, value, cls) => { const e = document.createElement(tag); e.textContent = value; if (cls) e.className = cls; return e; };
-const dropBoxes = (f, files, most) => {
+const dropBoxes = (f, files, most, each = 3) => {
   const MAX = 10, TYPES = ["pdf", "jpg", "jpeg", "png"], size = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
   /* documents stay in the browser until the student sends them */
   $$(".drop", f).forEach(box => {
@@ -1402,7 +1405,7 @@ const dropBoxes = (f, files, most) => {
       [...chosen].forEach(x => {
         if (!TYPES.includes(x.name.split(".").pop().toLowerCase())) bad.push(`${x.name} is not a PDF, JPG or PNG.`);
         else if (x.size > MAX * 1048576) bad.push(`${x.name} is larger than ${MAX} MB.`);
-        else if (files[key].length === 3) bad.push(`You can add up to 3 files here, so ${x.name} was left out.`);
+        else if (files[key].length === each) bad.push(`You can add up to ${each} files here, so ${x.name} was left out.`);
         else if (Object.values(files).flat().reduce((n, y) => n + y.size, x.size) > most * 1048576) bad.push(`All files together can be up to ${most} MB, so ${x.name} was left out.`);
         else if (!files[key].some(y => y.name === x.name && y.size === x.size)) files[key].push(x);
       });
@@ -1430,19 +1433,30 @@ const toAcademy = async what => {
   return a;
 };
 
-/* Study In India: the details and the files go to the academy in one email, with a PDF of everything (js/student-pdf.js) */
-if ($("#india")) {
-  const f = $("#india"), done = $("#india-next"), files = { identity: [], results: [] };
-  const BOXES = [["identity", "NIC or passport"], ["results", "A/L and O/L certificates"]], MB = 1048576;
-  const problem = $("#india-problem"), button = $("#india-send"), isPhoto = x => !/\.pdf$/i.test(x.name);
-  BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
-  dropBoxes(f, files, 60);
-  $("#india-preview").hidden = !!SITE.applyUrl; $(".hint", f).hidden = !SITE.applyUrl;
+/* The Study In India form and the Study Abroad form: the details and the files go to the academy in one email, with a PDF of everything (js/student-pdf.js) */
+if ($("#student")) {
+  const f = $("#student"), done = $("#student-next"), files = { identity: [], al: [], ol: [] };
+  const BOXES = [["identity", "NIC or passport"], ["al", "A/L certificate"], ["ol", "O/L certificate"]], MB = 1048576;
+  const problem = $("#student-problem"), button = $("#student-send"), isPhoto = x => !/\.pdf$/i.test(x.name);
+  const title = f.dataset.title, asked = key => (query.get(key) || "").trim().slice(0, 150);
+  /* the lists: the universities in India, or the countries */
+  if (f.university.options) BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
+  if (f.country) LANDS.forEach(l => f.country.add(new Option(l.name, l.name)));
+  /* a course that was chosen on another page is filled in already, and can be changed */
+  const land = LANDS.find(l => spot(l) === asked("country"));
+  f.course.value = asked("course");
+  if (!f.university.options || [...f.university.options].some(o => o.value === asked("university"))) f.university.value = asked("university");
+  if (f.country && land) f.country.value = land.name;
+  /* India: the course is only asked about when one was chosen */
+  if (!f.country) $(".field:has([name=course])", f).hidden = !f.course.value;
+  /* the Google script takes 8 files: the PDF and 2 from each box */
+  dropBoxes(f, files, 60, 2);
+  $("#student-preview").hidden = !!SITE.applyUrl; $(".hint", f).hidden = !SITE.applyUrl;
   f.onsubmit = async e => {
     e.preventDefault();
     if (button.disabled) return;
-    const name = f.fullname.value.trim(), all = BOXES.flatMap(([key, box]) => files[key].map(file => ({ box, file }))), title = "Study In India";
-    const rows = [["University", f.university.value], ["Name", name], ["Phone number", f.phone.value.trim()], ...BOXES.filter(([key]) => !files[key].length).map(([, box]) => [box, "Not added"])];
+    const name = f.fullname.value.trim(), all = BOXES.flatMap(([key, box]) => files[key].map(file => ({ box, file })));
+    const rows = [...$$(".field:not([hidden])", f).map(x => [$("label", x).firstChild.data.trim(), $("input, select", x).value.trim()]).filter(x => x[1]), ...BOXES.filter(([key]) => !files[key].length).map(([, box]) => [box, "Not added"])];
     const say = text => { problem.textContent = text; };
     say("");
     /* nothing may change while the form is on its way */
@@ -1453,20 +1467,20 @@ if ($("#india")) {
         /* one email holds 17 MB. Large photos are made smaller only when they would not fit */
         const total = list => list.reduce((n, x) => n + x.file.size, pdf.size);
         let list = all;
-        if (total(list) > 16 * MB) list = await Promise.all(all.map(async x => isPhoto(x.file) ? { ...x, file: await lighterPhoto(x.file).catch(() => x.file) } : x));
-        if (total(list) > 16.5 * MB) { say("Your files are too large for one email. Remove a large PDF, or add a smaller copy of it."); return; }
-        await toAcademy({ title, name, course: f.university.value, rows, files: [{ name: pdf.name, data: await asText(pdf) }, ...await Promise.all(list.map(async x => ({ box: x.box, name: x.file.name, data: await asText(x.file) })))] });
+        for (const side of [2800, 1900]) if (total(list) > 16.5 * MB) list = await Promise.all(all.map(async x => isPhoto(x.file) ? { ...x, file: await lighterPhoto(x.file, side).catch(() => x.file) } : x));
+        if (total(list) > 16.5 * MB) { say("Your files are too large for one email. Remove the largest one, or add a smaller copy of it."); return; }
+        await toAcademy({ title, name, email: f.email.value.trim(), course: f.course.value.trim() || f.university.value.trim(), rows, files: [{ name: pdf.name, data: await asText(pdf) }, ...await Promise.all(list.map(async x => ({ box: x.box, name: x.file.name, data: await asText(x.file) })))] });
       } else {
-        const see = $("#india-pdf");
+        const see = $("#student-pdf");
         if (see.href) URL.revokeObjectURL(see.href);
         see.href = URL.createObjectURL(pdf); see.download = pdf.name;
       }
       const sent = !!SITE.applyUrl;
       $("h2", done).textContent = sent ? "Your form was sent" : "This is a preview";
-      $("#india-say").textContent = sent ? "A student counsellor will contact you during office hours, Monday to Friday, 9:00 am to 5:00 pm."
+      $("#student-say").textContent = sent ? "A student counsellor will contact you during office hours, Monday to Friday, 9:00 am to 5:00 pm."
         : "Nothing was sent, and your files did not leave this device. When the form is ready, the academy will receive this PDF by email.";
-      $("#india-moves").hidden = sent;
-      f.hidden = true; $("#india-preview").hidden = true; done.hidden = false;
+      $("#student-moves").hidden = sent;
+      f.hidden = true; $("#student-preview").hidden = true; done.hidden = false;
       $("h2", done).focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
     } catch {
       say(`Your form was not sent. Check your internet connection and try again, or call ${SITE.phone}.`);
@@ -1474,7 +1488,7 @@ if ($("#india")) {
       f.inert = false; button.disabled = false; button.textContent = "Send";
     }
   };
-  $("#india-back").onclick = () => { done.hidden = true; f.hidden = false; $("#india-preview").hidden = false; f.scrollIntoView({ block: "start" }); };
+  $("#student-back").onclick = () => { done.hidden = true; f.hidden = false; $("#student-preview").hidden = false; f.scrollIntoView({ block: "start" }); };
 }
 
 /* The application: three steps, then a check before sending */

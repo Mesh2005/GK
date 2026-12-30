@@ -9,7 +9,7 @@ const SITE = {
   /* how the logo at the top appears: "draw" (a line of light draws it), "glass" (clear glass with the wave inside) or "both" */
   logo: "3d",
   /* The web app link of the Google script in the academy's own account. It emails the application form and the
-     Study In India form to the academy. Empty: both forms are previews and send nothing. */
+     Study In India and Study Abroad forms to the academy. Empty: the forms are previews and send nothing. */
   applyUrl: "https://script.google.com/macros/s/AKfycbx_rbYuo1QNBOQ0OVa_pm1aM3gSomxrIQBQfC-XNwZ5dQiYv0racUUOVLgbtMOVXFyENw/exec",
   /* what the site says about how the academy's own courses are taught. Change it here only */
   ownCourses: "At our academy in Sri Lanka, we offer University Bridge courses, Hybrid programs in partnership with universities, as well as Certificate, Diploma, and Mini Master's programs.",

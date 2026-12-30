@@ -7,10 +7,10 @@ const jpegOf = (canvas, quality) => new Promise((ok, no) => canvas.toBlob(b => b
 const sheetOf = (w, h) => { const c = document.createElement("canvas"), x = Object.assign(c, { width: w, height: h }).getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.textBaseline = "top"; x.imageSmoothingQuality = "high"; return [c, x]; };
 
 /* a photo made smaller, for when all files together are too large for one email */
-const lighterPhoto = async file => {
-  const i = await photoOf(file), k = Math.min(1, 2800 / Math.max(i.naturalWidth, i.naturalHeight)), [c, x] = sheetOf(Math.round(i.naturalWidth * k), Math.round(i.naturalHeight * k));
+const lighterPhoto = async (file, side) => {
+  const i = await photoOf(file), k = Math.min(1, side / Math.max(i.naturalWidth, i.naturalHeight)), [c, x] = sheetOf(Math.round(i.naturalWidth * k), Math.round(i.naturalHeight * k));
   x.drawImage(i, 0, 0, c.width, c.height);
-  const b = await jpegOf(c, .85);
+  const b = await jpegOf(c, .8);
   return b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
 };
 
