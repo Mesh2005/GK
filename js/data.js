@@ -21,6 +21,8 @@ const SITE = {
   /* the pages behind the social media button on the home page */
   facebook: "https://www.facebook.com/share/1L2aHJpvNV/",
   instagram: "https://www.instagram.com/tpk_academy/",
+  email: "pacifickalvin@gmail.com",
+  youtube: "", /* paste the address of the channel here and its icon appears */
   hours: "Monday to Friday, 9:00 am to 5:00 pm"
 };
 
