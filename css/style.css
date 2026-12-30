@@ -914,3 +914,6 @@ html:not(.calm) .services:not(.in) :is(.board li, .stage) { opacity: 0; } html:n
 
 /* home page: the logo is one and a half times bigger until the page moves. Folded, it has the same size as on the other pages */
 body[data-page="index.html"] header > .logo:not(.small) { --w: 12.6rem; } @media (max-width: 760px) { body[data-page="index.html"] header > .logo:not(.small) { --w: min(11.4rem, 100vw - var(--left) - 13.4rem); } }
+
+/* whose courses these are: the institute's round logo with a line, just above the prices */
+.programs .kind .about > .whose { display: flex; align-items: center; gap: .9rem; margin-top: auto; padding-top: .3rem; color: var(--text); font-weight: 500; font-size: max(1rem, 1vw); line-height: 1.35; } .whose img { flex: none; width: clamp(4.2rem, 5.2vw, 6.4rem); height: auto; border-radius: 50%; } .whose span { max-width: 15em; text-wrap: balance; } .programs .kind .whose + .fee-line { margin-top: 0; }

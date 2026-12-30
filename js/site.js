@@ -692,7 +692,7 @@ if (!document.documentElement.classList.contains("look")) {
   const the = n => /^(United|Netherlands|Philippines)/.test(n) ? `the ${n}` : n;
   const READ = [
     [".course", x => { const c = x.course; return line(`${c.name}${c.university ? ` at ${c.university}` : ""}, ${whereOf(c)}`, `${levelOf(c)}${c.time ? `, ${c.time}` : ""}`); }],
-    [".kind", x => line(read(x, ".about > b"), cut($(".ticked", x) ? names($$(".ticked > span", x), 4) : read(x, ".about > span:not(.fee-line)")), price(x))],
+    [".kind", x => line(read(x, ".about > b"), cut($(".ticked", x) ? names($$(".ticked > span", x), 4) : read(x, ".about > span:not(.fee-line, .whose)")), price(x))],
     [".titles li", x => line(read(x, "b"), names($$(".ticked > span", x), 3), price(x))],
     [".top-uni", x => line(`${read(x, "h3")}, ${read(x, ".head p")}`, `Courses such as ${names($$("li b", x))}`)],
     [".lands a", x => `Study in ${the(read(x, "span"))}.`],
@@ -893,7 +893,7 @@ const evenRows = root => $$(".topics", root).forEach(box => {
 /* the logo without a ground: `plain` in its own colours for a light picture, `bright` for a photo, and both for the page, which shows the one that suits its colours */
 const chip = (...looks) => looks.map(x => `<img class="tpk-chip ${x}" src="assets/img/logo-clear${x === "bright" ? "-light" : ""}.webp" alt="The Pacific Kalvin Academy" width="480" height="214">`).join("");
 /* the card of a category */
-const kindCard = (g, i, price = "") => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${g.name}</b><span>${g.about}</span>${price}<em class="btn">${g.open}</em></span></a>`;
+const kindCard = (g, i, price = "") => `<a class="kind" style="--i:${i % 4}" href="${academyUrl(g)}"><span class="cover"><img src="assets/courses/${g.id}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${g.name}</b><span>${g.about}</span><span class="whose"><img src="assets/img/aies.webp" alt="" width="392" height="392" loading="lazy"><span>Courses by American Institute of Extended Studies</span></span>${price}<em class="btn">${g.open}</em></span></a>`;
 if ($("#programs")) {
   const first = PROGRAMS.groups.filter(g => g.price), own = PROGRAMS.main.map((m, k) => { const g = PROGRAMS.groups.find(g => g.list.some(c => c.name === m.name)), c = g.list.find(c => c.name === m.name);
     return `<a class="kind one" style="--i:${(first.length + k) % 4}" href="${academyUrl(g, c)}"><span class="cover"><img src="assets/courses/${slug(c)}.webp" alt="" width="1000" height="667" loading="lazy">${chip("bright")}</span><span class="about"><b>${c.name}</b><span class="ticked">${m.facts.map(x => `<span>${x}</span>`).join("")}</span>${bothPrices(c.price)}<em class="btn">See details</em></span></a>`; });
