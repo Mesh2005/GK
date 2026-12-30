@@ -1442,7 +1442,7 @@ if ($("#india")) {
     e.preventDefault();
     if (button.disabled) return;
     const name = f.fullname.value.trim(), all = BOXES.flatMap(([key, box]) => files[key].map(file => ({ box, file }))), title = "Study In India";
-    const rows = [["University", f.university.value], ["Name", name], ["Phone number", f.phone.value.trim()], ...BOXES.map(([key, box]) => [box, files[key].map(x => x.name).join(", ") || "Not added"])];
+    const rows = [["University", f.university.value], ["Name", name], ["Phone number", f.phone.value.trim()], ...BOXES.filter(([key]) => !files[key].length).map(([, box]) => [box, "Not added"])];
     const say = text => { problem.textContent = text; };
     say("");
     /* nothing may change while the form is on its way */
@@ -1541,7 +1541,7 @@ if ($("#application")) {
     send.disabled = true; send.textContent = "Sending"; problem.textContent = "";
     try {
       const packed = await Promise.all([...files.identity.map(x => pack(x, "Passport or NIC")), ...files.results.map(x => pack(x, "Results sheet"))]);
-      await toAcademy({ name: f.fullname.value.trim(), course: f.course.value.trim(), email: f.email.value.trim(), rows: rows().map(x => [x[1], x[2]]), files: packed });
+      await toAcademy({ name: f.fullname.value.trim(), course: f.course.value.trim(), email: f.email.value.trim(), rows: rows().filter(x => x[0] < 2 || !files[x[1] === "Results sheet" ? "results" : "identity"].length).map(x => [x[1], x[2]]), files: packed });
       finish(true);
     } catch {
       problem.textContent = `Your application was not sent. Check your internet connection and try again, or call ${SITE.phone}.`;
