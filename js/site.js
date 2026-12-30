@@ -4,6 +4,8 @@ const waLink = text => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent
 const calm = document.documentElement.classList.contains("calm");
 const page = document.body.dataset.page;
 const query = new URLSearchParams(location.search);
+/* Tells Google the one right address of a page that is made from its link, such as a course or a country */
+const mainAddress = url => document.head.append(Object.assign(document.createElement("link"), { rel: "canonical", href: `https://tpkacademy.com/${url}` }));
 /* The pages of the TPK Academy: tpk-courses.html?program=… has the courses of a category, and &course=… is one course */
 const slug = c => c.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), academyUrl = (g, c) => `tpk-courses.html?program=${g.id}${c ? `&course=${slug(c)}` : ""}`;
 /* a category and a course by their names in the address. "uk-diplomas-pmp-fidic" was a category before. The two without a price have only the pages of their courses */
@@ -512,7 +514,7 @@ else if ($("#route")) {
   if ($("#others")) $("#others").innerHTML = LANDS.filter(l => l !== c).map(l => `<a href="${landUrl(l)}">${flag(l.name)}<span>${l.name}</span></a>`).join("");
   if (page === "country.html") {
     const the = c.name === "United Kingdom" || c.name === "Netherlands" ? "the " : "", title = $("#to-name");
-    document.title = `Study in ${the}${c.name} from Sri Lanka | TPK Academy`;
+    document.title = `Study in ${the}${c.name} from Sri Lanka | TPK Academy`; mainAddress(landUrl(c));
     title.textContent = `Study in ${the}${c.name}`;
     title.style.setProperty("--f", `${Math.min(13, 118 / Math.max(...c.name.split(" ").map(w => w.length))).toFixed(1)}vw`);
     $("#to-lead").textContent = `Thinking about ${the}${c.name}? Tell us what you want to study and a counsellor will go through your options with you.`;
@@ -919,7 +921,7 @@ if ($("#programs")) {
 /* The page of a category, and the page of one course */
 if ($("#program")) {
   const box = $("#program"), [g, c] = placeOf(query.get("program"), query.get("course"));
-  if (!g) location.replace("tpk-academy.html");
+  if (!g) location.replace("tpk-academy.html"); else mainAddress(academyUrl(g, c));
   const back = (url, text) => `<a class="way-back" href="${url}">${text}</a>`;
   const rows = (t, tag = "ul") => `<${tag}>${t.split(" | ").map(x => `<li>${x}</li>`).join("")}</${tag}>`;
   /* the picture of a course, or a cover with its short name */
