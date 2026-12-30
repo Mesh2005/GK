@@ -62,7 +62,7 @@ const ICONS = {
 const icon = name => `<svg class="flat" viewBox="0 0 32 32" aria-hidden="true">${ICONS[name]}</svg>`;
 /* the countries belong to the Study Abroad icon */
 const ITEMS = PAGES.filter(p => !p.inside && !p.quiet);
-const itemOf = file => { const p = PAGES.find(p => p.page === (file === "tpk-courses.html" ? "tpk-academy.html" : file)); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
+const itemOf = file => { const p = PAGES.find(p => p.page === (file === "tpk-courses.html" ? "tpk-academy.html" : file === "india-form.html" ? "study-in-india.html" : file)); return p && (p.inside ? ITEMS.find(x => x.name === "Study Abroad") : p); };
 const here = p => p === itemOf(page);
 /* The client's logo as sharp shapes. `draw`: a line of light draws TPK, then colour fills it. `glass`: clear letters with the blue and
    green wave moving inside. `both`: glass letters that draw themselves */
@@ -717,6 +717,7 @@ if (!document.documentElement.classList.contains("look")) {
     [".spine", x => line(read(x, "b"))],
     ["#steps li", x => `Step ${[...x.parentElement.children].indexOf(x) + 1}. ${line(read(x))}`],
     [".drop", x => line(read(x, "h3"), read(x, "small"))],
+    ["#india", "Fill in this form, and send it to us on WhatsApp."],
     ["#application .field", x => line(read(x, "label"), read(x, "small"))],
     [".faq details", x => line(read(x, "summary"), cut(read(x, "p")))],
     [".mark, .aids li, .path li, .three-steps li, .tile, .why li, .sheet > div, .credits dl > div", x => { const h = $("h3, h4, b, dt", x); return h ? line(read(h), cut(read(x).replace(read(h), "").trim())) : cut(line(read(x))); }],
@@ -733,7 +734,7 @@ if (!document.documentElement.classList.contains("look")) {
   const SAYS = page !== "index.html" ? READ : [
     [".mark", x => { const t = $("p", x).textContent; return t === "University Grants Commission, Sri Lanka" ? "This opens the website of the University Grants Commission of Sri Lanka." : t; }],
     [".step", x => { const l = STEPS[[...x.parentNode.children].indexOf(x)]; return `${l.name}. It takes ${l.time}. ${l.focus}`; }],
-    [".way li", x => `${$("h3", x).textContent}. ${$("p", x).textContent}`],
+    ["#services li", x => `Service ${[...x.parentNode.children].indexOf(x) + 1}: ${x.textContent}.`],
     [".faq details", x => `${$("summary", x).textContent} ${$("p", x).textContent}`],
     [".routes .yes", "With three A/L passes you can go straight to your degree."],
     [".routes .no", "No A/L yet? Take a bridge course first, and then start your degree."],
@@ -756,7 +757,8 @@ if (!document.documentElement.classList.contains("look")) {
     ["#recognition", "Here are our accreditations and recognitions."],
     [".tile.chat", "Talk to our counsellors, Kusala and Dilushani, before you choose."],
     [".rise-card", "Climb one level at a time, from a certificate to a Ph.D. Point at a step, and I will explain it."],
-    [".story", "These are the steps from applying to graduating."],
+    ["#services", "These are the services The Pacific Kalvin Academy provides to students, from registration to campus admissions."],
+    [".company", "You won't study alone. Our counsellors are here for you."],
     [".ask", "Ask us anything on WhatsApp, or give us a call."]
   ].filter(([q]) => $(q));
   const find = el => { if (!el.closest?.("#uni-rows, dialog, .loader")) for (let n = el; n && n.id !== "main" && n !== document.body; n = n.parentElement) { const f = SAYS.find(([q]) => n.matches?.(q)); if (f) return [n, f[1]]; } return [null]; };
@@ -1019,35 +1021,44 @@ if ($("#reel")) {
   if (!calm) setInterval(() => { if (!seen || drag || document.hidden || reel.matches(":hover, :has(:focus-visible)")) return; if ((rest += 250) >= 2500) { rest = 0; goal = goal >= all.length - 1 ? 0 : Math.round(goal) + 1; go(); } }, 250);
 }
 
-/* The story from applying to graduating: a line that draws itself through the stops while the page is scrolled */
-if ($("#way")) {
-  const box = $("#way"), svg = $("svg", box), [bed, ink] = $$("path", svg), ball = $("circle", svg), stops = $$("li", box);
-  let len = 0, table = [], spots = [], at = 0, goal = 0, raf = 0;
-  const lay = () => {
-    const r = box.getBoundingClientRect(), k = stops.map(x => { const b = $("i", x).getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
-    const d = k.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = k[i - 1], m = (y - b) * .5; return `C${a} ${b + m} ${x} ${y - m} ${x} ${y}`; }).join("");
-    svg.setAttribute("viewBox", `0 0 ${r.width} ${r.height}`);
-    bed.setAttribute("d", d); ink.setAttribute("d", d);
-    len = ink.getTotalLength(); ink.style.strokeDasharray = `${len} ${len}`;
-    spots = Array.from({ length: 641 }, (_, i) => { const p = ink.getPointAtLength(len * i / 640); return [p.x, p.y]; }); table = Array.from({ length: 161 }, (_, i) => spots[i * 4][1]);
-    stops.forEach((x, i) => { x.y = k[i][1]; });
-    aim(); at = goal; put();
+/* The services: the chosen one is shown large. Its icon draws itself, and a small plane moves on along a ring of 15 parts */
+if ($("#services")) {
+  const DRAW = [
+    '<rect x="13" y="11" width="38" height="46" rx="5"/><path d="M24 11V8h16v3a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z"/><circle cx="32" cy="28" r="5.500"/><path d="M22 43a10 10 0 0 1 20 0"/><path d="M23 50h18"/>',
+    '<path d="M38 7H18a5 5 0 0 0-5 5v40a5 5 0 0 0 5 5h28a5 5 0 0 0 5-5V20z"/><path d="M38 7v13h13"/><path d="M32 49V30"/><path d="M24 37l8-8 8 8"/>',
+    '<path d="M32 6l21 8v15c0 14-9 24-21 29C20 53 11 43 11 29V14z"/><path d="M22 31l7.500 7.500L43 24"/>',
+    '<path d="M44 34v18a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5h22"/><path d="M18 22h14"/><path d="M18 32h9"/><path d="M18 47h16"/><path d="M52 9l6 6-22 22-8 2 2-8z"/><path d="M47 14l6 6"/>',
+    '<path d="M8 24L32 9l24 15z"/><path d="M14 24v24"/><path d="M26 24v24"/><path d="M38 24v24"/><path d="M50 24v24"/><path d="M9 48h46"/><path d="M6 56h52"/>',
+    '<path d="M4 25l28-13 28 13-28 13z"/><path d="M16 31v14c8 8 24 8 32 0V31"/><path d="M60 25v17"/><circle cx="60" cy="46" r="2.500"/>',
+    '<rect x="9" y="9" width="46" height="36" rx="4"/><path d="M4 54h56"/><path d="M21 16h22a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H31l-7 6v-6h-3a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z"/><path d="M24 22h16"/><path d="M24 27h10"/>',
+    '<path d="M7 26v27a4 4 0 0 0 4 4h42a4 4 0 0 0 4-4V26"/><path d="M7 27l25 17 25-17"/><path d="M14 31V11a4 4 0 0 1 4-4h28a4 4 0 0 1 4 4v20"/><path d="M24 22l6 6 11-12"/>',
+    '<rect x="6" y="10" width="44" height="26" rx="4"/><circle cx="28" cy="23" r="6"/><path d="M13 17v12"/><path d="M43 17v12"/><path d="M10 48c8-6 14-4 18 0h10c4 0 4 6 0 6H27"/><path d="M40 49l12-6c4-1 6 3 3 6L42 58H20l-10-3"/>',
+    '<rect x="12" y="6" width="40" height="52" rx="5"/><circle cx="32" cy="27" r="11"/><path d="M21 27h22"/><path d="M32 16c-7 7-7 15 0 22"/><path d="M32 16c7 7 7 15 0 22"/><path d="M23 48h18"/>',
+    '<path d="M54 26A23 23 0 0 0 12 21"/><path d="M12 9v12h12"/><path d="M10 38a23 23 0 0 0 42 5"/><path d="M52 55V43H40"/><path d="M39 25c-2-5-13-5-13 1 0 7 13 4 13 11 0 6-12 6-14 0"/><path d="M32 18v28"/>',
+    '<path d="M8 44l5-13a5 5 0 0 1 5-3h28a5 5 0 0 1 5 3l5 13v10H8z"/><path d="M11 43h42"/><circle cx="18" cy="49" r="2"/><circle cx="46" cy="49" r="2"/><path d="M12 54v4h7v-4"/><path d="M45 54v4h7v-4"/><path d="M20 14l24-6-7 12-5-4-5 5-1-6z"/>',
+    '<path d="M7 30L32 9l25 21"/><path d="M13 26v30h38V26"/><path d="M20 50V36"/><path d="M20 45h24v5"/><path d="M44 45v-2a5 5 0 0 0-5-5H27v7"/><path d="M28 24h8"/>',
+    '<path d="M9 8h28a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5H22l-9 8v-8H9a5 5 0 0 1-5-5V13a5 5 0 0 1 5-5z"/><path d="M14 17h18"/><path d="M14 23h11"/><path d="M49 24h6a5 5 0 0 1 5 5v13a5 5 0 0 1-5 5h-4v8l-9-8H30a5 5 0 0 1-5-5v-3"/><path d="M37 39h14"/>',
+    '<path d="M32 58C20 45 13 36 13 26a19 19 0 0 1 38 0c0 10-7 19-19 32z"/><path d="M18 24l14-7 14 7-14 7z"/><path d="M25 28v7c4 4 10 4 14 0v-7"/>'
+  ];
+  const box = $("#services"), stage = $(".stage", box), list = $("ol", box), all = $$("li", list), n = all.length;
+  all.forEach((x, i) => x.style.setProperty("--i", i));
+  stage.innerHTML = `<div class="dial"><svg class="ring" viewBox="0 0 200 200">${all.map((_, i) => `<circle cx="100" cy="100" r="90" pathLength="360" stroke-dasharray="17 343" transform="rotate(${i * 24 - 90} 100 100)" style="--i:${i}"/>`).join("")}</svg><div class="jet"><svg viewBox="0 0 24 24"><path d="M22 12c0-1-1-1.700-2-1.700h-5L9.500 2H7.300l2.600 8.300H5.200L3.400 8H1.800l1 4-1 4h1.600l1.800-2.300h4.700L7.300 22h2.200l5.500-8.300h5c1 0 2-.7 2-1.700z"/></svg></div><div class="pic"></div></div><p><b></b><span></span></p>`;
+  const parts = $$(".ring circle", stage), pic = $(".pic", stage), jet = $(".jet", stage), WAIT = 2600;
+  let at = -1, turn = 0, seen = false, held = false, timer = 0;
+  const show = i => {
+    if (i === at) return;
+    turn += at < 0 ? i : ((i - at) % n + n) % n > n / 2 ? ((i - at) % n + n) % n - n : ((i - at) % n + n) % n;
+    at = i; stage.style.setProperty("--i", i); jet.style.rotate = `${turn * 24 + 8}deg`;
+    all.forEach((x, k) => x.classList.toggle("on", k === i)); parts.forEach((x, k) => x.classList.toggle("on", k <= i));
+    pic.innerHTML = `<svg viewBox="0 0 64 64">${DRAW[i].replace(/<(path|circle|rect) /g, '<$1 pathLength="1" ')}</svg>`;
+    const words = $("p", stage); words.innerHTML = `<b>${i + 1}</b><span>${all[i].textContent}</span>`;
   };
-  const aim = () => {
-    const y = innerHeight * .62 - box.getBoundingClientRect().top;
-    let i = table.findIndex(v => v >= y); if (i < 0) i = 160;
-    goal = calm ? len : len * i / 160;
-    if (!raf && at !== goal) raf = requestAnimationFrame(put);
-  };
-  const put = () => {
-    raf = 0; at += (goal - at) * .16; if (Math.abs(goal - at) < .6) at = goal;
-    const q = Math.min(639.999, at / (len || 1) * 640), k = Math.floor(q), [ax, ay] = spots[k], [bx, by] = spots[k + 1], y = ay + (by - ay) * (q - k);
-    ink.style.strokeDashoffset = len - at; ball.setAttribute("cx", ax + (bx - ax) * (q - k)); ball.setAttribute("cy", y);
-    stops.forEach(x => x.classList.toggle("lit", y >= x.y - 6));
-    if (at !== goal) raf = requestAnimationFrame(put);
-  };
-  new ResizeObserver(lay).observe(box);
-  addEventListener("scroll", aim, { passive: true });
+  const next = () => { clearTimeout(timer); box.classList.toggle("runs", seen && !held && !calm); if (seen && !held && !calm) timer = setTimeout(() => { if (!document.hidden) show((at + 1) % n); next(); }, WAIT); };
+  const hold = x => { held = x; next(); };
+  all.forEach((x, i) => { x.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { show(i); hold(true); } }); x.addEventListener("click", () => { show(i); next(); }); });
+  list.addEventListener("pointerleave", () => hold(false));
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) box.classList.add("in"); next(); }, { threshold: .15 }).observe($(".board", box));
+  show(0);
 }
 
 /* Counsellor card: a tapped question is sent like a chat message, then answered */
@@ -1370,22 +1381,11 @@ if ($("#apply")) {
   };
 }
 
-/* The application: three steps, then a check before sending */
-if ($("#application")) {
-  const f = $("#application"), parts = $$("fieldset", f), marks = $$("#steps li"), done = $("#app-done");
-  const MAX = 10, ALL = 15, TYPES = ["pdf", "jpg", "jpeg", "png"], files = { identity: [], results: [] };
-  const text = (tag, value, cls) => { const e = document.createElement(tag); e.textContent = value; if (cls) e.className = cls; return e; };
-  const size = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
-  let step = 0;
-
-  /* links can fill in the course and the place */
-  COUNTRIES.forEach(c => f.place.add(new Option(c.name, c.name)));
-  LANDS.filter(c => !c.page).forEach(c => f.place.add(new Option(c.name, c.name)));
-  f.course.value = query.get("course") || "";
-  if ([...f.place.options].some(o => o.value === query.get("where"))) f.place.value = query.get("where");
-  if (!SITE.applyUrl) $("#app-preview").hidden = false;
-
-  /* documents stay in the browser until the application is sent */
+/* Boxes for documents. `files` holds what was added, `most` is the limit for all files together in MB */
+const text = (tag, value, cls) => { const e = document.createElement(tag); e.textContent = value; if (cls) e.className = cls; return e; };
+const dropBoxes = (f, files, most) => {
+  const MAX = 10, TYPES = ["pdf", "jpg", "jpeg", "png"], size = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
+  /* documents stay in the browser until the student sends them */
   $$(".drop", f).forEach(box => {
     const key = box.dataset.key, input = $("input", box), list = $("ul", box), note = $(".drop-note", box);
     const draw = () => {
@@ -1403,7 +1403,7 @@ if ($("#application")) {
         if (!TYPES.includes(x.name.split(".").pop().toLowerCase())) bad.push(`${x.name} is not a PDF, JPG or PNG.`);
         else if (x.size > MAX * 1048576) bad.push(`${x.name} is larger than ${MAX} MB.`);
         else if (files[key].length === 3) bad.push(`You can add up to 3 files here, so ${x.name} was left out.`);
-        else if ([...files.identity, ...files.results].reduce((n, y) => n + y.size, x.size) > ALL * 1048576) bad.push(`All files together can be up to ${ALL} MB, so ${x.name} was left out.`);
+        else if (Object.values(files).flat().reduce((n, y) => n + y.size, x.size) > most * 1048576) bad.push(`All files together can be up to ${most} MB, so ${x.name} was left out.`);
         else if (!files[key].some(y => y.name === x.name && y.size === x.size)) files[key].push(x);
       });
       note.textContent = bad.join(" ");
@@ -1414,6 +1414,47 @@ if ($("#application")) {
     box.ondragleave = () => box.classList.remove("over");
     box.ondrop = e => { e.preventDefault(); box.classList.remove("over"); add(e.dataTransfer.files); };
   });
+};
+
+/* Study In India: a form that opens WhatsApp with the message written. A website cannot attach files to a WhatsApp message,
+   so the student adds them in the chat. Phones that can hand files to another app get a button for it */
+if ($("#india")) {
+  const f = $("#india"), done = $("#india-next"), files = { identity: [], results: [] }, all = () => Object.values(files).flat();
+  BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
+  dropBoxes(f, files, 60);
+  const of = key => files[key].length ? files[key].map(x => x.name).join(", ") : "To be sent later";
+  let url = "";
+  f.onsubmit = e => {
+    e.preventDefault();
+    url = waLink(`Hello, I would like to study in India.\n\n*Study In India*\nUniversity: ${f.university.value}\nName: ${f.fullname.value.trim()}\nPhone number: ${f.phone.value.trim()}\n\nI will send my files in this chat.\nNIC or passport: ${of("identity")}\nA/L and O/L certificates: ${of("results")}`);
+    window.open(url, "_blank", "noopener");
+    const some = all();
+    $("#india-wa").href = url;
+    $(".have", done).hidden = !some.length; $(".none-yet", done).hidden = !!some.length;
+    $("ul", done).replaceChildren(...some.map(x => text("li", x.name)));
+    let can = false; try { can = !!some.length && matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: some }); } catch {}
+    $(".hand-over", done).hidden = !can;
+    f.hidden = true; done.hidden = false;
+    $("h2", done).focus({ preventScroll: true }); done.scrollIntoView({ block: "center" });
+  };
+  $("#india-share").onclick = () => navigator.share({ files: all() }).catch(() => {});
+  $("#india-back").onclick = () => { done.hidden = true; f.hidden = false; f.scrollIntoView({ block: "start" }); };
+}
+
+/* The application: three steps, then a check before sending */
+if ($("#application")) {
+  const f = $("#application"), parts = $$("fieldset", f), marks = $$("#steps li"), done = $("#app-done");
+  const files = { identity: [], results: [] };
+  let step = 0;
+
+  /* links can fill in the course and the place */
+  COUNTRIES.forEach(c => f.place.add(new Option(c.name, c.name)));
+  LANDS.filter(c => !c.page).forEach(c => f.place.add(new Option(c.name, c.name)));
+  f.course.value = query.get("course") || "";
+  if ([...f.place.options].some(o => o.value === query.get("where"))) f.place.value = query.get("where");
+  if (!SITE.applyUrl) $("#app-preview").hidden = false;
+
+  dropBoxes(f, files, 15);
 
   const names = key => files[key].length ? files[key].map(x => x.name).join(", ") : "Not added, to be sent later";
   const rows = () => [
