@@ -1479,11 +1479,23 @@ if ($("#student")) {
   const problem = $("#student-problem"), button = $("#student-send");
   const title = f.dataset.title, asked = key => (query.get(key) || "").trim().slice(0, 150);
   BOOKS.filter(b => b.place === "India").forEach(b => f.university.add(new Option(b.name, b.name)));
-  /* a course that was chosen on another page is filled in already, and can be changed */
-  f.course.value = asked("course");
+  /* only the courses of the chosen university, in groups from Diploma to Doctorate */
+  const fillCourses = () => {
+    const uni = f.university.value, all = COURSES.filter(c => c.place === "India" && c.university === uni);
+    f.course.replaceChildren(new Option(uni ? "Select a course" : "Select a university first", ""));
+    LEVELS.forEach(level => {
+      const group = Object.assign(document.createElement("optgroup"), { label: level });
+      all.filter(c => levelOf(c) === level).forEach(c => group.append(new Option(c.name, c.name)));
+      if (group.children.length) f.course.append(group);
+    });
+    if (uni) f.course.add(new Option("Not decided yet", "Not decided yet"));
+    f.course.disabled = !uni;
+  };
+  /* a university and a course that were chosen on another page are filled in already, and can be changed */
   if ([...f.university.options].some(o => o.value === asked("university"))) f.university.value = asked("university");
-  /* the course is only asked about when one was chosen */
-  $(".field:has([name=course])", f).hidden = !f.course.value;
+  fillCourses();
+  if ([...f.course.options].some(o => o.value === asked("course"))) f.course.value = asked("course");
+  f.university.onchange = fillCourses;
   /* the Google script takes 8 files: the PDF and 2 from each box */
   dropBoxes(f, files, 60, 2);
   $("#student-preview").hidden = !!SITE.applyUrl; $(".hint", f).hidden = !SITE.applyUrl;
@@ -1497,7 +1509,7 @@ if ($("#student")) {
     /* nothing may change while the form is on its way */
     f.inert = true; button.disabled = true; button.textContent = SITE.applyUrl ? "Sending" : "Making the PDF";
     try {
-      const pdf = await sendForm({ title, name, email: f.email.value.trim(), course: f.course.value.trim() || f.university.value.trim(), rows, all });
+      const pdf = await sendForm({ title, name, email: f.email.value.trim(), course: f.course.selectedOptions[0].parentElement === f.course ? f.university.value : f.course.value, rows, all });
       if (!SITE.applyUrl) {
         const see = $("#student-pdf");
         if (see.href) URL.revokeObjectURL(see.href);
